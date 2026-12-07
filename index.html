@@ -126,14 +126,6 @@
           </button>
         </div>
 
-        <div id="existing-profiles-section" class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">Saved Grower Profiles</label>
-            <button type="button" onclick="manualRefreshCloudProfiles()" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">Sync Profiles</button>
-          </div>
-          <div id="saved-profiles-list" class="flex flex-wrap gap-2"></div>
-        </div>
-
         <form id="login-profile-form" onsubmit="handleProfileLogin(event)" class="space-y-3.5">
           <div>
             <label for="login-username" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Profile Name *</label>
@@ -1111,7 +1103,6 @@
 
     function saveProfilesList(profiles, syncCloud = true) {
       writeStorage(PROFILES_KEY, JSON.stringify(profiles));
-      refreshAuthGateProfilesUI();
       if (syncCloud && state.cloud.connected) {
         withTimeout(pushProfilesToCloud(profiles), CLOUD_TIMEOUT_MS, null);
       }
@@ -1130,7 +1121,6 @@
 
       const mergedList = Array.from(mergedMap.values());
       writeStorage(PROFILES_KEY, JSON.stringify(mergedList));
-      refreshAuthGateProfilesUI();
 
       if (syncBackToCloud && state.cloud.connected && JSON.stringify(mergedList) !== JSON.stringify(safeRemote)) {
         withTimeout(pushProfilesToCloud(mergedList), CLOUD_TIMEOUT_MS, null);
@@ -1139,35 +1129,17 @@
       return mergedList;
     }
 
-    async function manualRefreshCloudProfiles() {
-      try {
-        await withTimeout(initCloudSync(false, true), CLOUD_TIMEOUT_MS, null);
-        if (state.cloud.connected) {
-          const list = await withTimeout(syncProfilesFromCloud(), CLOUD_TIMEOUT_MS, getSavedProfiles());
-          showToast(`Synced ${list.length} profile${list.length === 1 ? '' : 's'}.`, 'success');
-        } else {
-          refreshAuthGateProfilesUI();
-          showToast('Using local profiles.', 'info');
-        }
-      } catch (_) {
-        refreshAuthGateProfilesUI();
-      }
-    }
-
     function switchAuthTab(mode) {
       const loginBtn = document.getElementById('tab-login-btn');
       const registerBtn = document.getElementById('tab-register-btn');
       const loginForm = document.getElementById('login-profile-form');
       const registerForm = document.getElementById('register-profile-form');
-      const existingSection = document.getElementById('existing-profiles-section');
-      const profiles = getSavedProfiles();
 
       if (mode === 'register') {
         registerBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1a1917] text-[#1e1b18] dark:text-stone-100 shadow-2xs transition-colors';
         loginBtn.className = 'py-2 rounded-lg text-xs font-semibold text-stone-600 dark:text-stone-400 hover:text-[#1e1b18] dark:hover:text-stone-200 transition-colors';
         registerForm.classList.remove('hidden');
         loginForm.classList.add('hidden');
-        existingSection.classList.add('hidden');
         document.getElementById('register-error-msg').classList.add('hidden');
       } else {
         loginBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1a1917] text-[#1e1b18] dark:text-stone-100 shadow-2xs transition-colors';
@@ -1175,49 +1147,7 @@
         loginForm.classList.remove('hidden');
         registerForm.classList.add('hidden');
         document.getElementById('login-error-msg').classList.add('hidden');
-        if (profiles.length > 0) {
-          existingSection.classList.remove('hidden');
-          refreshAuthGateProfilesUI();
-        } else {
-          existingSection.classList.add('hidden');
-        }
       }
-    }
-
-    function refreshAuthGateProfilesUI() {
-      const authGate = document.getElementById('auth-gate');
-      if (!authGate || authGate.classList.contains('hidden')) return;
-      const profiles = getSavedProfiles();
-      const listEl = document.getElementById('saved-profiles-list');
-      const sectionEl = document.getElementById('existing-profiles-section');
-      if (!listEl || !sectionEl) return;
-
-      const loginForm = document.getElementById('login-profile-form');
-      if (loginForm && loginForm.classList.contains('hidden')) {
-        sectionEl.classList.add('hidden');
-        return;
-      }
-
-      if (profiles.length === 0) {
-        sectionEl.classList.add('hidden');
-      } else {
-        sectionEl.classList.remove('hidden');
-        listEl.innerHTML = '';
-        profiles.forEach(p => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'px-3 py-1.5 rounded-xl bg-[#faf7f2] hover:bg-emerald-700/10 dark:bg-[#23211e] dark:hover:bg-emerald-500/15 border border-[#a68246]/35 text-xs font-semibold text-[#1e1b18] dark:text-stone-100 flex items-center gap-1.5 transition-colors';
-          btn.innerHTML = `<span class="w-5 h-5 rounded-full bg-emerald-700 text-white text-[10px] font-bold flex items-center justify-center">${escapeHTML((p.displayName || p.username).charAt(0).toUpperCase())}</span><span>${escapeHTML(p.displayName || p.username)}</span>`;
-          btn.addEventListener('click', () => selectQuickProfile(p.username));
-          listEl.appendChild(btn);
-        });
-      }
-    }
-
-    function selectQuickProfile(username) {
-      document.getElementById('login-username').value = username;
-      document.getElementById('login-password').value = '';
-      document.getElementById('login-password').focus();
     }
 
     function showAuthGate(mode = 'login', prefillUsername = '') {
@@ -2886,8 +2816,6 @@
     }
 
     window.switchAuthTab = switchAuthTab;
-    window.selectQuickProfile = selectQuickProfile;
-    window.manualRefreshCloudProfiles = manualRefreshCloudProfiles;
     window.handleProfileLogin = handleProfileLogin;
     window.handleProfileRegister = handleProfileRegister;
     window.openProfileSettingsModal = openProfileSettingsModal;
