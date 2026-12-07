@@ -692,9 +692,14 @@
         <p id="profile-settings-error" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>
 
         <div class="pt-3 border-t border-[#a68246]/20 flex items-center justify-between gap-2 flex-wrap">
-          <button type="button" onclick="lockAndSwitchProfile()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-xs font-semibold transition-colors">
-            Lock / Switch Profile
-          </button>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="lockAndSwitchProfile()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-xs font-semibold transition-colors">
+              Lock / Switch Profile
+            </button>
+            <button type="button" onclick="deleteCurrentProfile()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 text-xs font-semibold transition-colors">
+              Delete Profile
+            </button>
+          </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="closeModal('profile-settings-modal')" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-[#a68246]/15">
               Close
@@ -1217,7 +1222,7 @@
           return;
         }
 
-        activateUserWorkspace(user);
+        activateUserWorkspace(user, false);
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -1281,8 +1286,8 @@
         const updatedProfiles = [...profiles, newProfile];
         saveProfilesList(updatedProfiles, true);
         document.getElementById('register-profile-form').reset();
-        activateUserWorkspace(newProfile);
-        showToast(`Welcome, ${displayName}!`, 'success');
+        activateUserWorkspace(newProfile, true);
+        showToast(`Welcome, ${displayName}! Starting with a blank calendar.`, 'success');
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -1291,7 +1296,7 @@
       }
     }
 
-    function activateUserWorkspace(user) {
+    function activateUserWorkspace(user, isNewProfile = false) {
       state.currentUser = user;
       writeStorage(ACTIVE_USER_KEY, user.id);
 
@@ -1313,13 +1318,13 @@
 
       state.selectedTentId = 'ALL';
       state.selectedPlantId = 'ALL';
-      loadUserData();
+      loadUserData(isNewProfile);
       renderAll();
 
       if (window.__CANNALOG_CLOUD__) {
-        withTimeout(initCloudSync(false, false), CLOUD_TIMEOUT_MS, null);
+        withTimeout(initCloudSync(false, false, isNewProfile), CLOUD_TIMEOUT_MS, null);
       } else {
-        window.__onCloudModuleReady = () => withTimeout(initCloudSync(false, false), CLOUD_TIMEOUT_MS, null);
+        window.__onCloudModuleReady = () => withTimeout(initCloudSync(false, false, isNewProfile), CLOUD_TIMEOUT_MS, null);
       }
     }
 
@@ -1336,6 +1341,30 @@
       if (window.__CANNALOG_CLOUD__) {
         withTimeout(initCloudSync(false, true), CLOUD_TIMEOUT_MS, null);
       }
+    }
+
+    function deleteCurrentProfile() {
+      if (!state.currentUser) return;
+      const targetUser = state.currentUser;
+      const confirmed = window.confirm(`Delete profile "${targetUser.displayName}" (@${targetUser.username}) and its local grow data?`);
+      if (!confirmed) return;
+
+      if (typeof state.cloud.unsubscribe === 'function') {
+        state.cloud.unsubscribe();
+        state.cloud.unsubscribe = null;
+      }
+
+      const remainingProfiles = getSavedProfiles().filter(p => p.id !== targetUser.id);
+      removeStorage(`${BASE_STORAGE_KEY}_${targetUser.id}`);
+      removeStorage(`${BASE_CLOUD_CONFIG_KEY}_${targetUser.id}`);
+      removeStorage(ACTIVE_USER_KEY);
+
+      state.currentUser = null;
+      state.data = createBlankData();
+      saveProfilesList(remainingProfiles, false);
+      closeModal('profile-settings-modal');
+      showAuthGate(remainingProfiles.length > 0 ? 'login' : 'register');
+      showToast('Profile deleted.', 'info');
     }
 
     function openProfileSettingsModal() {
@@ -1412,6 +1441,15 @@
       return `${BASE_STORAGE_KEY}_${uid}`;
     }
 
+    function createBlankData() {
+      return {
+        tents: [...DEFAULT_TENTS],
+        plants: [],
+        logs: [],
+        updatedAt: new Date().toISOString()
+      };
+    }
+
     function seedDemoData() {
       const today = getTodayISO();
       const d = new Date();
@@ -1483,21 +1521,23 @@
       };
     }
 
-    function loadUserData() {
-      try {
-        const raw = readStorage(getUserStorageKey());
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.data = {
-            tents: Array.isArray(parsed.tents) && parsed.tents.length ? parsed.tents : [...DEFAULT_TENTS],
-            plants: Array.isArray(parsed.plants) ? parsed.plants : [],
-            logs: Array.isArray(parsed.logs) ? parsed.logs : [],
-            updatedAt: parsed.updatedAt || new Date().toISOString()
-          };
-          return;
-        }
-      } catch (_) {}
-      state.data = seedDemoData();
+    function loadUserData(isNewProfile = false) {
+      if (!isNewProfile) {
+        try {
+          const raw = readStorage(getUserStorageKey());
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.data = {
+              tents: Array.isArray(parsed.tents) && parsed.tents.length ? parsed.tents : [...DEFAULT_TENTS],
+              plants: Array.isArray(parsed.plants) ? parsed.plants : [],
+              logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+              updatedAt: parsed.updatedAt || new Date().toISOString()
+            };
+            return;
+          }
+        } catch (_) {}
+      }
+      state.data = createBlankData();
       saveData(state.data, false);
     }
 
@@ -1675,7 +1715,7 @@
       }
     }
 
-    async function initCloudSync(showSuccessToast = false, profilesOnly = false) {
+    async function initCloudSync(showSuccessToast = false, profilesOnly = false, isNewProfile = false) {
       const mod = window.__CANNALOG_CLOUD__;
       if (!mod) return;
 
@@ -1749,7 +1789,7 @@
         const docRef = getSharedCloudDocRef(mod, docId);
         const snap = await withTimeout(mod.getDoc(docRef), CLOUD_TIMEOUT_MS, null);
 
-        if (snap && snap.exists()) {
+        if (!isNewProfile && snap && snap.exists()) {
           const remoteData = snap.data();
           if (remoteData && Array.isArray(remoteData.plants)) {
             const merged = {
@@ -1761,7 +1801,7 @@
             saveData(merged, true);
             renderAll();
           }
-        } else if (state.data.plants.length > 0 || state.data.logs.length > 0) {
+        } else if (isNewProfile || state.data.plants.length > 0 || state.data.logs.length > 0) {
           await withTimeout(pushLocalDataToCloud(), CLOUD_TIMEOUT_MS, null);
         }
 
@@ -1826,7 +1866,7 @@
       }));
 
       closeModal('cloud-modal');
-      await initCloudSync(true, false);
+      await initCloudSync(true, false, false);
     }
 
     function disconnectCloudSync() {
@@ -2821,6 +2861,7 @@
     window.openProfileSettingsModal = openProfileSettingsModal;
     window.saveProfileSettings = saveProfileSettings;
     window.lockAndSwitchProfile = lockAndSwitchProfile;
+    window.deleteCurrentProfile = deleteCurrentProfile;
     window.toggleSidebar = toggleSidebar;
     window.selectTentFilter = selectTentFilter;
     window.selectPlantFilter = selectPlantFilter;
@@ -2877,7 +2918,7 @@
       const matchedUser = profiles.find(u => u.id === activeUserId);
 
       if (matchedUser) {
-        activateUserWorkspace(matchedUser);
+        activateUserWorkspace(matchedUser, false);
       } else {
         showAuthGate('login');
         if (window.__CANNALOG_CLOUD__) {
