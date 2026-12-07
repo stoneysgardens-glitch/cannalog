@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CultiDate — Cultivation & Growth Tracker</title>
+  <link rel="icon" type="image/png" href="./cultidate.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -43,12 +44,17 @@
   <!-- AUTH GATE OVERLAY -->
   <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#1b1917] border border-[#a68246]/40 shadow-2xl overflow-hidden">
-      <div class="px-6 pt-6 pb-4 border-b border-[#a68246]/25 flex items-center justify-between">
-        <div>
-          <p class="text-[11px] font-bold uppercase tracking-widest text-[#8f6d34] dark:text-[#c8a258]">CultiDate</p>
-          <h1 class="text-xl font-bold mt-0.5">Grower Workspace Access</h1>
+      <div class="px-6 pt-6 pb-4 border-b border-[#a68246]/25 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl overflow-hidden bg-[#141312] shrink-0 guild-crest-ring">
+            <img src="./cultidate.png" alt="CultiDate Logo" class="w-full h-full object-cover" />
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold uppercase tracking-widest text-[#8f6d34] dark:text-[#c8a258]">CultiDate</p>
+            <h1 class="text-xl font-bold mt-0.5 truncate">Grower Workspace Access</h1>
+          </div>
         </div>
-        <button type="button" onclick="toggleTheme()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#a68246]/35 bg-[#faf7f2] dark:bg-[#24211e] hover:border-[#c8a258] transition-colors">
+        <button type="button" onclick="toggleTheme()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#a68246]/35 bg-[#faf7f2] dark:bg-[#24211e] hover:border-[#c8a258] transition-colors shrink-0">
           Theme
         </button>
       </div>
@@ -119,8 +125,8 @@
         <!-- Brand Crest -->
         <div class="p-4 border-b border-[#a68246]/20">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl guild-btn-primary flex items-center justify-center text-white font-bold text-base shadow guild-crest-ring">
-              CD
+            <div class="w-10 h-10 rounded-xl overflow-hidden bg-[#141312] shadow guild-crest-ring shrink-0">
+              <img src="./cultidate.png" alt="CultiDate Logo" class="w-full h-full object-cover" />
             </div>
             <div class="min-w-0">
               <h2 class="text-base font-bold tracking-tight truncate">CultiDate</h2>
@@ -495,7 +501,6 @@
         const cleanSync = String(syncId || 'cultidate-ec090-main').replace(/[^a-z0-9_-]/g, '_');
         const vaultDocRef = doc(db, 'artifacts', 'cannalog-default', 'public', 'data', 'cultidate_vaults', `vault_u_${cleanUser}_${cleanSync}`);
 
-        // Strip local data: image URLs so Firestore stays small and fast; keep external http(s) URLs if used
         const sanitizedPlants = (data.plants || []).map(p => ({
           ...p,
           photo: typeof p.photo === 'string' && p.photo.startsWith('http') ? p.photo : ''
@@ -631,7 +636,6 @@
         if (!existing) {
           map.set(item.id, { ...item });
         } else {
-          // Keep the local photo on this device when cloud stripped data: URLs, or adopt cloud https:// URL
           const bestPhoto =
             (item.photo && item.photo.startsWith('data:')) ? item.photo :
             (existing.photo && existing.photo.startsWith('http')) ? existing.photo :
@@ -672,7 +676,6 @@
           data: growData,
           configOverride: cloudConfig.firebaseConfigJson
         });
-        // Merge while preserving local data: photos on this device
         growData = mergeGrowData(growData, pushed);
         saveLocalGrowData();
         updateCloudStatusUI('synced', `Cloud Synced (${cloudConfig.syncId})`);
