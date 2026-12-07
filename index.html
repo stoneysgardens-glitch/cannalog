@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CultiDate — Interactive Grow & Cultivation Calendar</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23164e34'/%3E%3Cstop offset='100%25' stop-color='%23141816'/%3E%3C/linearGradient%3E%3ClinearGradient id='gold' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%239b7438'/%3E%3Cstop offset='100%25' stop-color='%23e2c275'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23bg)' stroke='%23c8a258' stroke-width='2'/%3E%3Cpath d='M22 21h22a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H28' fill='none' stroke='url(%23gold)' stroke-width='2.4' stroke-linecap='round'/%3E%3Cline x1='22' y1='26' x2='47' y2='26' stroke='url(%23gold)' stroke-width='2'/%3E%3Cline x1='26' y1='18' x2='26' y2='23' stroke='%236ee7b7' stroke-width='2.4' stroke-linecap='round'/%3E%3Cline x1='40' y1='18' x2='40' y2='23' stroke='%236ee7b7' stroke-width='2.4' stroke-linecap='round'/%3E%3Cg fill='%234ade80' opacity='0.85'%3E%3Crect x='30' y='30' width='3.2' height='3.2' rx='0.7'/%3E%3Crect x='35.5' y='30' width='3.2' height='3.2' rx='0.7'/%3E%3Crect x='41' y='30' width='3.2' height='3.2' rx='0.7'/%3E%3Crect x='30' y='35.5' width='3.2' height='3.2' rx='0.7'/%3E%3Crect x='35.5' y='35.5' width='3.2' height='3.2' rx='0.7'/%3E%3Crect x='41' y='35.5' width='3.2' height='3.2' rx='0.7'/%3E%3Crect x='35.5' y='41' width='3.2' height='3.2' rx='0.7'/%3E%3Crect x='41' y='41' width='3.2' height='3.2' rx='0.7'/%3E%3C/g%3E%3Cpath d='M30 51C22 46 16 37 18 22c9 3 15 11 13 24' fill='%231ea362' stroke='%2386efac' stroke-width='1.5'/%3E%3Cpath d='M30 51c5-5 13-7 19-12-2 9-8 14-19 12z' fill='%2315803d' stroke='%2386efac' stroke-width='1.3'/%3E%3Cpath d='M21 29c4 5 7 12 9 22' fill='none' stroke='url(%23gold)' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M47 26V14M47 14c-3 0-5 2-5 5 3 0 5-2 5-5zm0 2c3 0 5-2 5-5-3 0-5 2-5 5z' fill='%2386efac' stroke='url(%23gold)' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/jpeg" href="./cultidatelogo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -109,55 +109,8 @@
     <div class="guild-panel border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden my-auto">
       <div class="px-6 py-5 border-b border-[#a68246]/25 bg-gradient-to-b from-[#f3ede2] to-[#faf7f2] dark:from-[#24211e] dark:to-[#1b1917] flex items-center justify-between gap-3">
         <div class="flex items-center gap-3.5 min-w-0">
-          <!-- CultiDate Leaf + Calendar + Sprout Logo Emblem -->
-          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#164b33] via-[#132920] to-[#141618] guild-crest-ring flex items-center justify-center shrink-0 overflow-hidden p-1">
-            <svg class="w-full h-full" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <defs>
-                <linearGradient id="authGold" x1="12" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#9e7638" />
-                  <stop offset="55%" stop-color="#d4b168" />
-                  <stop offset="100%" stop-color="#f0d592" />
-                </linearGradient>
-                <linearGradient id="authLeafMain" x1="15" y1="18" x2="32" y2="50" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#34d399" />
-                  <stop offset="55%" stop-color="#16a34a" />
-                  <stop offset="100%" stop-color="#0f5132" />
-                </linearGradient>
-              </defs>
-              <!-- Subtle Orbital Ring -->
-              <path d="M22 17.5A17 17 0 0 1 45 20" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" opacity="0.7" />
-              <path d="M16 42A17 17 0 0 0 47 36" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" opacity="0.65" />
-              <!-- Calendar Frame -->
-              <path d="M22 21.5H43.5A3 3 0 0 1 46.5 24.5V41A3 3 0 0 1 43.5 44H29" stroke="url(#authGold)" stroke-width="2" stroke-linecap="round" />
-              <line x1="22.5" y1="26.5" x2="46.5" y2="26.5" stroke="url(#authGold)" stroke-width="1.8" />
-              <!-- Calendar Rings -->
-              <line x1="26.5" y1="18.5" x2="26.5" y2="23" stroke="#86efac" stroke-width="2.2" stroke-linecap="round" />
-              <line x1="39.5" y1="18.5" x2="39.5" y2="23" stroke="#86efac" stroke-width="2.2" stroke-linecap="round" />
-              <!-- Calendar Date Grid -->
-              <g fill="#4ade80" opacity="0.88">
-                <rect x="30" y="30" width="3" height="3" rx="0.7" />
-                <rect x="35" y="30" width="3" height="3" rx="0.7" />
-                <rect x="40" y="30" width="3" height="3" rx="0.7" />
-                <rect x="30" y="35" width="3" height="3" rx="0.7" />
-                <rect x="35" y="35" width="3" height="3" rx="0.7" />
-                <rect x="40" y="35" width="3" height="3" rx="0.7" />
-                <rect x="35" y="40" width="3" height="3" rx="0.7" />
-                <rect x="40" y="40" width="3" height="3" rx="0.7" />
-              </g>
-              <!-- Sprout Stem & Leaves on Top Right -->
-              <path d="M46.5 26V13.5" stroke="url(#authGold)" stroke-width="2" stroke-linecap="round" />
-              <path d="M46.5 14C43 14 40.5 16.2 40.5 19C43.8 19 46.5 16.8 46.5 14Z" fill="#4ade80" stroke="#86efac" stroke-width="0.9" />
-              <path d="M46.5 16C50 16 52.5 13.8 52.5 11C49.2 11 46.5 13.2 46.5 16Z" fill="#22c55e" stroke="#86efac" stroke-width="0.9" />
-              <path d="M46.5 11.5C45.2 9.5 45.5 7.2 47 5.8C48.3 7.4 48.2 9.7 46.5 11.5Z" fill="url(#authGold)" />
-              <!-- Secondary Right Leaf -->
-              <path d="M30.5 51.5C35.5 46.5 42.5 44.5 48.5 39C47 47.5 41 52.5 30.5 51.5Z" fill="#15803d" stroke="#6ee7b7" stroke-width="1.2" />
-              <path d="M31.5 51C36.5 47.5 41.5 45.5 46.5 41.5" stroke="url(#authGold)" stroke-width="1.6" stroke-linecap="round" />
-              <!-- Primary Left Botanical Leaf -->
-              <path d="M29.5 53C21.5 47.5 15.5 38 17.8 21.5C27.2 25 33.2 33.5 31 47.5" fill="url(#authLeafMain)" stroke="#86efac" stroke-width="1.3" stroke-linejoin="round" />
-              <!-- Gold Leaf Stem & Veins -->
-              <path d="M28.5 54.5C30.2 48.5 28.5 37.5 20.5 27.5" stroke="url(#authGold)" stroke-width="2.2" stroke-linecap="round" />
-              <path d="M27.8 42.5L21 38.5M26.5 36.5L21.5 32.5M28.5 47.5L32.5 44" stroke="url(#authGold)" stroke-width="1.5" stroke-linecap="round" />
-            </svg>
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#164b33] via-[#132920] to-[#141618] guild-crest-ring flex items-center justify-center shrink-0 overflow-hidden">
+            <img src="./cultidatelogo.png" alt="CultiDate Logo" class="w-full h-full object-cover" />
           </div>
           <div class="min-w-0">
             <h2 class="text-xl font-bold tracking-tight text-[#1e1b18] dark:text-[#f5f0e8] truncate">CultiDate Profiles</h2>
@@ -235,55 +188,8 @@
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-80 max-w-[88vw] bg-[#f3ede2] dark:bg-[#191715] border-r border-[#a68246]/30 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
       <!-- Brand Header -->
       <div class="p-4 pb-3.5 border-b border-[#a68246]/20 flex items-center gap-3.5">
-        <!-- CultiDate Leaf + Calendar + Sprout Logo Emblem -->
-        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#164b33] via-[#132920] to-[#141618] guild-crest-ring flex items-center justify-center shrink-0 overflow-hidden p-1">
-          <svg class="w-full h-full" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-              <linearGradient id="sideGold" x1="12" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#9e7638" />
-                <stop offset="55%" stop-color="#d4b168" />
-                <stop offset="100%" stop-color="#f0d592" />
-              </linearGradient>
-              <linearGradient id="sideLeafMain" x1="15" y1="18" x2="32" y2="50" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#34d399" />
-                <stop offset="55%" stop-color="#16a34a" />
-                <stop offset="100%" stop-color="#0f5132" />
-              </linearGradient>
-            </defs>
-            <!-- Subtle Orbital Ring -->
-            <path d="M22 17.5A17 17 0 0 1 45 20" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" opacity="0.7" />
-            <path d="M16 42A17 17 0 0 0 47 36" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" opacity="0.65" />
-            <!-- Calendar Frame -->
-            <path d="M22 21.5H43.5A3 3 0 0 1 46.5 24.5V41A3 3 0 0 1 43.5 44H29" stroke="url(#sideGold)" stroke-width="2" stroke-linecap="round" />
-            <line x1="22.5" y1="26.5" x2="46.5" y2="26.5" stroke="url(#sideGold)" stroke-width="1.8" />
-            <!-- Calendar Rings -->
-            <line x1="26.5" y1="18.5" x2="26.5" y2="23" stroke="#86efac" stroke-width="2.2" stroke-linecap="round" />
-            <line x1="39.5" y1="18.5" x2="39.5" y2="23" stroke="#86efac" stroke-width="2.2" stroke-linecap="round" />
-            <!-- Calendar Date Grid -->
-            <g fill="#4ade80" opacity="0.88">
-              <rect x="30" y="30" width="3" height="3" rx="0.7" />
-              <rect x="35" y="30" width="3" height="3" rx="0.7" />
-              <rect x="40" y="30" width="3" height="3" rx="0.7" />
-              <rect x="30" y="35" width="3" height="3" rx="0.7" />
-              <rect x="35" y="35" width="3" height="3" rx="0.7" />
-              <rect x="40" y="35" width="3" height="3" rx="0.7" />
-              <rect x="35" y="40" width="3" height="3" rx="0.7" />
-              <rect x="40" y="40" width="3" height="3" rx="0.7" />
-            </g>
-            <!-- Sprout Stem & Leaves on Top Right -->
-            <path d="M46.5 26V13.5" stroke="url(#sideGold)" stroke-width="2" stroke-linecap="round" />
-            <path d="M46.5 14C43 14 40.5 16.2 40.5 19C43.8 19 46.5 16.8 46.5 14Z" fill="#4ade80" stroke="#86efac" stroke-width="0.9" />
-            <path d="M46.5 16C50 16 52.5 13.8 52.5 11C49.2 11 46.5 13.2 46.5 16Z" fill="#22c55e" stroke="#86efac" stroke-width="0.9" />
-            <path d="M46.5 11.5C45.2 9.5 45.5 7.2 47 5.8C48.3 7.4 48.2 9.7 46.5 11.5Z" fill="url(#sideGold)" />
-            <!-- Secondary Right Leaf -->
-            <path d="M30.5 51.5C35.5 46.5 42.5 44.5 48.5 39C47 47.5 41 52.5 30.5 51.5Z" fill="#15803d" stroke="#6ee7b7" stroke-width="1.2" />
-            <path d="M31.5 51C36.5 47.5 41.5 45.5 46.5 41.5" stroke="url(#sideGold)" stroke-width="1.6" stroke-linecap="round" />
-            <!-- Primary Left Botanical Leaf -->
-            <path d="M29.5 53C21.5 47.5 15.5 38 17.8 21.5C27.2 25 33.2 33.5 31 47.5" fill="url(#sideLeafMain)" stroke="#86efac" stroke-width="1.3" stroke-linejoin="round" />
-            <!-- Gold Leaf Stem & Veins -->
-            <path d="M28.5 54.5C30.2 48.5 28.5 37.5 20.5 27.5" stroke="url(#sideGold)" stroke-width="2.2" stroke-linecap="round" />
-            <path d="M27.8 42.5L21 38.5M26.5 36.5L21.5 32.5M28.5 47.5L32.5 44" stroke="url(#sideGold)" stroke-width="1.5" stroke-linecap="round" />
-          </svg>
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#164b33] via-[#132920] to-[#141618] guild-crest-ring flex items-center justify-center shrink-0 overflow-hidden">
+          <img src="./cultidatelogo.png" alt="CultiDate Logo" class="w-full h-full object-cover" />
         </div>
         <div class="min-w-0">
           <h1 class="font-bold text-xl tracking-tight leading-tight text-[#1e1b18] dark:text-[#f5f0e8] truncate">CultiDate</h1>
