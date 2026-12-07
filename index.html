@@ -318,140 +318,97 @@
   <!-- ===================================================================== -->
   <!-- MODAL 1: ADD / EDIT PLANT PROFILE                                     -->
   <!-- ===================================================================== -->
-  <div id="plant-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
-    <div class="guild-panel border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-      <div class="px-6 py-4 border-b border-[#a68246]/25 flex items-center justify-between bg-[#f3ede2]/70 dark:bg-white/5">
-        <h3 id="plant-modal-title" class="text-lg font-bold tracking-tight text-[#1e1b18] dark:text-stone-100">Add New Plant</h3>
-        <button onclick="closeModal('plant-modal')" class="p-1.5 rounded-lg text-stone-500 hover:text-[#1e1b18] dark:hover:text-stone-200 hover:bg-[#a68246]/15">
+  <div id="plant-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs">
+    <div class="guild-panel border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
+      <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#a68246]/25 flex items-center justify-between shrink-0 bg-[#f3ede2] dark:bg-[#23211e]">
+        <h3 id="plant-modal-title" class="text-base sm:text-lg font-bold tracking-tight text-[#1e1b18] dark:text-stone-100">Add New Plant</h3>
+        <button type="button" onclick="closeModal('plant-modal')" class="p-2 rounded-lg text-stone-600 hover:text-[#1e1b18] dark:text-stone-300 dark:hover:text-stone-100 hover:bg-[#a68246]/15">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <form id="plant-form" onsubmit="savePlant(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-        <input type="hidden" id="plant-id" />
+      <form id="plant-form" onsubmit="savePlant(event)" class="flex flex-col flex-1 min-h-0">
+        <div class="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
+          <input type="hidden" id="plant-id" />
 
-        <!-- Photo Upload & Preview -->
-        <div class="flex items-center gap-4">
-          <div class="relative w-20 h-20 rounded-xl overflow-hidden bg-[#faf7f2] dark:bg-[#23211e] guild-crest-ring shrink-0 flex items-center justify-center">
-            <img id="plant-photo-preview" src="" alt="Preview" class="w-full h-full object-cover hidden" />
-            <svg id="plant-photo-placeholder" class="w-8 h-8 text-[#a68246]/60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          </div>
-          <div class="flex-1 space-y-1.5">
-            <label class="block text-xs font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">Plant Profile Picture</label>
-            <div class="flex items-center gap-2">
-              <label class="px-3 py-1.5 rounded-xl bg-[#faf7f2] hover:bg-[#f3ede2] dark:bg-[#23211e] dark:hover:bg-white/10 border border-[#a68246]/35 text-xs font-medium cursor-pointer transition-colors">
-                Upload Picture
-                <input type="file" id="plant-photo-input" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'plant')" />
-              </label>
-              <button type="button" id="clear-plant-photo-btn" onclick="clearPlantPhoto()" class="hidden text-xs text-rose-600 hover:underline">Remove</button>
+          <!-- Photo Upload & Preview -->
+          <div class="flex items-center gap-3.5">
+            <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-[#faf7f2] dark:bg-[#23211e] guild-crest-ring shrink-0 flex items-center justify-center">
+              <img id="plant-photo-preview" src="" alt="Preview" class="w-full h-full object-cover hidden" />
+              <svg id="plant-photo-placeholder" class="w-7 h-7 text-[#a68246]/60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
             </div>
-            <p class="text-[11px] text-stone-500 dark:text-stone-400">Images are automatically resized for smooth local storage.</p>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <label class="block text-xs font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">Plant Profile Picture</label>
+              <div class="flex items-center gap-2 flex-wrap">
+                <label class="px-3 py-2 rounded-xl bg-[#faf7f2] hover:bg-[#f3ede2] dark:bg-[#23211e] dark:hover:bg-white/10 border border-[#a68246]/35 text-xs font-semibold cursor-pointer transition-colors">
+                  Upload Picture
+                  <input type="file" id="plant-photo-input" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'plant')" />
+                </label>
+                <button type="button" id="clear-plant-photo-btn" onclick="clearPlantPhoto()" class="hidden text-xs font-semibold text-rose-600 hover:underline px-1.5 py-1">Remove</button>
+              </div>
+              <p class="text-[11px] text-stone-500 dark:text-stone-400">Auto-resized for fast local storage.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+            <div>
+              <label for="plant-name" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Plant Name / Tag *</label>
+              <input type="text" id="plant-name" required placeholder="e.g., Voidwalker #1" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+            </div>
+            <div>
+              <label for="plant-strain" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Strain / Cultivar *</label>
+              <input type="text" id="plant-strain" required placeholder="e.g., Voidwalker (Photoperiod)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+            <div>
+              <label for="plant-tent" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grow Tent *</label>
+              <select id="plant-tent" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            <div>
+              <label for="plant-start-date" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Start / Germ Date *</label>
+              <input type="date" id="plant-start-date" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+            <div>
+              <label for="plant-stage" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Current Grow Stage</label>
+              <select id="plant-stage" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
+                <option value="Seedling">Seedling</option>
+                <option value="Vegetative">Vegetative</option>
+                <option value="Flowering">Flowering</option>
+                <option value="Harvested">Harvested</option>
+              </select>
+            </div>
+            <div>
+              <label for="plant-medium" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grow Medium</label>
+              <select id="plant-medium" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
+                <option value="Living Soil">Living Soil</option>
+                <option value="Coco Coir">Coco Coir</option>
+                <option value="Hydroponics">Hydroponics</option>
+                <option value="DWC">DWC</option>
+                <option value="Rockwool">Rockwool</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="plant-notes" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Breeder & Setup Notes</label>
+            <textarea id="plant-notes" rows="2" placeholder="Genetics lineage, pot size (e.g. 5 gal fabric), light cycle..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40"></textarea>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Plant Name / Tag *</label>
-            <input type="text" id="plant-name" required placeholder="e.g., Voidwalker #1" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Strain / Cultivar *</label>
-            <input type="text" id="plant-strain" required placeholder="e.g., Northern Lights Auto" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grow Tent *</label>
-            <select id="plant-tent" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
-              <!-- Populated dynamically -->
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Start / Germ Date *</label>
-            <input type="date" id="plant-start-date" required class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Current Grow Stage</label>
-            <select id="plant-stage" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
-              <option value="Seedling">Seedling</option>
-              <option value="Vegetative">Vegetative</option>
-              <option value="Flowering">Flowering</option>
-              <option value="Harvested">Harvested</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grow Medium</label>
-            <select id="plant-medium" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
-              <option value="Living Soil">Living Soil</option>
-              <option value="Coco Coir">Coco Coir</option>
-              <option value="Hydroponics">Hydroponics</option>
-              <option value="DWC">DWC</option>
-              <option value="Rockwool">Rockwool</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Breeder & Setup Notes</label>
-          <textarea id="plant-notes" rows="2" placeholder="Genetics lineage, pot size (e.g. 5 gal fabric), light cycle..." class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40"></textarea>
-        </div>
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Strain / Cultivar *</label>
-            <input type="text" id="plant-strain" required placeholder="e.g., Northern Lights Auto" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-[#b8252a]/40" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grow Tent *</label>
-            <select id="plant-tent" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-[#b8252a]/40">
-              <!-- Populated dynamically -->
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Start / Germ Date *</label>
-            <input type="date" id="plant-start-date" required class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-[#b8252a]/40" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Current Grow Stage</label>
-            <select id="plant-stage" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-[#b8252a]/40">
-              <option value="Seedling">Seedling</option>
-              <option value="Vegetative">Vegetative</option>
-              <option value="Flowering">Flowering</option>
-              <option value="Harvested">Harvested</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grow Medium</label>
-            <select id="plant-medium" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-[#b8252a]/40">
-              <option value="Living Soil">Living Soil</option>
-              <option value="Coco Coir">Coco Coir</option>
-              <option value="Hydroponics">Hydroponics</option>
-              <option value="DWC">DWC</option>
-              <option value="Rockwool">Rockwool</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Breeder & Setup Notes</label>
-          <textarea id="plant-notes" rows="2" placeholder="Genetics lineage, pot size (e.g. 5 gal fabric), light cycle..." class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-[#b8252a]/40"></textarea>
-        </div>
-
-        <div class="pt-3 border-t border-[#a68246]/25 flex items-center justify-between">
-          <button type="button" id="delete-plant-btn" onclick="deleteCurrentPlant()" class="hidden px-3.5 py-2 rounded-xl text-rose-600 hover:bg-rose-500/10 text-xs font-semibold transition-colors">
+        <div class="px-4 sm:px-6 py-3.5 border-t border-[#a68246]/25 bg-[#f3ede2]/60 dark:bg-[#23211e] flex items-center justify-between gap-2 shrink-0">
+          <button type="button" id="delete-plant-btn" onclick="deleteCurrentPlant()" class="hidden px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-500/10 text-xs font-semibold transition-colors">
             Delete Plant
           </button>
           <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="closeModal('plant-modal')" class="px-4 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 hover:border-[#a68246]/65 text-sm font-medium transition-colors">Cancel</button>
-            <button type="submit" class="px-5 py-2 rounded-xl guild-btn-primary text-white text-sm font-semibold transition-colors">Save Plant</button>
+            <button type="button" onclick="closeModal('plant-modal')" class="px-4 py-2.5 rounded-xl bg-white dark:bg-[#1a1917] border border-[#a68246]/35 hover:border-[#a68246]/65 text-sm font-medium text-[#1e1b18] dark:text-stone-100 transition-colors">Cancel</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl guild-btn-primary text-white text-sm font-semibold transition-colors">Save Plant</button>
           </div>
         </div>
       </form>
