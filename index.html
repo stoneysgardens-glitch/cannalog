@@ -800,6 +800,7 @@
   <script>
     const PROFILES_KEY = 'cannalog_user_profiles_v1';
     const ACTIVE_USER_KEY = 'cannalog_active_user_id_v1';
+    const PROFILES_PURGED_KEY = 'cannalog_profiles_purged_v1';
     const BASE_STORAGE_KEY = 'cannalog_cultivation_data_v1';
     const BASE_CLOUD_CONFIG_KEY = 'cannalog_cloud_config_v1';
     const CLOUD_PROFILES_DOC_ID = 'cannalog_shared_grower_profiles';
@@ -907,6 +908,20 @@
         window.localStorage.removeItem(key);
       } catch (_) {}
       memoryStore.delete(key);
+    }
+
+    function purgeExistingProfilesOnce() {
+      if (readStorage(PROFILES_PURGED_KEY) === 'true') return;
+      const existingProfiles = getSavedProfiles();
+      existingProfiles.forEach(p => {
+        if (p?.id) {
+          removeStorage(`${BASE_STORAGE_KEY}_${p.id}`);
+          removeStorage(`${BASE_CLOUD_CONFIG_KEY}_${p.id}`);
+        }
+      });
+      removeStorage(PROFILES_KEY);
+      removeStorage(ACTIVE_USER_KEY);
+      writeStorage(PROFILES_PURGED_KEY, 'true');
     }
 
     function withTimeout(promise, ms = CLOUD_TIMEOUT_MS, fallbackValue = null) {
@@ -1361,7 +1376,7 @@
 
       state.currentUser = null;
       state.data = createBlankData();
-      saveProfilesList(remainingProfiles, false);
+      saveProfilesList(remainingProfiles, true);
       closeModal('profile-settings-modal');
       showAuthGate(remainingProfiles.length > 0 ? 'login' : 'register');
       showToast('Profile deleted.', 'info');
@@ -1617,8 +1632,8 @@
         };
         await withTimeout(
           Promise.allSettled([
-            mod.setDoc(getGlobalProfilesDocRef(mod), payload, { merge: true }),
-            mod.setDoc(getSharedCloudDocRef(mod, CLOUD_PROFILES_DOC_ID), payload, { merge: true })
+            mod.setDoc(getGlobalProfilesDocRef(mod), payload),
+            mod.setDoc(getSharedCloudDocRef(mod, CLOUD_PROFILES_DOC_ID), payload)
           ]),
           CLOUD_TIMEOUT_MS,
           null
@@ -2902,6 +2917,7 @@
       __cannalogInitialized = true;
 
       initTheme();
+      purgeExistingProfilesOnce();
 
       document.getElementById('tab-login-btn')?.addEventListener('click', () => switchAuthTab('login'));
       document.getElementById('tab-register-btn')?.addEventListener('click', () => switchAuthTab('register'));
@@ -2920,7 +2936,7 @@
       if (matchedUser) {
         activateUserWorkspace(matchedUser, false);
       } else {
-        showAuthGate('login');
+        showAuthGate('register');
         if (window.__CANNALOG_CLOUD__) {
           withTimeout(initCloudSync(false, true), CLOUD_TIMEOUT_MS, null);
         } else {
