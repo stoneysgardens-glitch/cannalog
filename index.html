@@ -189,8 +189,14 @@
       <!-- Data Management Footer -->
       <div class="p-4 border-t border-[#a68246]/25 bg-[#ebe3d3]/60 dark:bg-black/20 space-y-2">
         <div class="flex items-center justify-between text-xs text-stone-600 dark:text-stone-400">
-          <span class="font-medium">Local Browser Storage</span>
-          <button onclick="resetToDemoData()" class="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold">Load Demo</button>
+          <div class="flex items-center gap-1.5">
+            <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-stone-400" title="Cloud Sync Status"></span>
+            <span id="cloud-status-label" class="font-medium">Local Storage</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button onclick="openCloudModal()" class="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold">Cloud Sync</button>
+            <button onclick="resetToDemoData()" class="text-stone-600 dark:text-stone-400 hover:underline font-medium">Load Demo</button>
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="exportData()" class="py-1.5 px-2.5 rounded-lg bg-white dark:bg-[#23211e] border border-[#a68246]/30 hover:border-[#a68246]/60 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors">
@@ -682,11 +688,99 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: CLOUD SYNC CONFIGURATION (FIRESTORE)                         -->
+  <!-- ===================================================================== -->
+  <div id="cloud-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+    <div class="guild-panel border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]">
+      <div class="px-6 py-4 border-b border-[#a68246]/25 flex items-center justify-between shrink-0 bg-[#f3ede2] dark:bg-[#23211e]">
+        <div>
+          <h3 class="text-lg font-bold tracking-tight text-[#1e1b18] dark:text-stone-100">Cloud Database Sync</h3>
+          <p class="text-xs text-stone-600 dark:text-stone-400">Sync tents, plants, and calendar logs across your phone & computer</p>
+        </div>
+        <button onclick="closeModal('cloud-modal')" class="p-1.5 rounded-lg text-stone-500 hover:text-[#1e1b18] dark:hover:text-stone-200 hover:bg-[#a68246]/15">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <div id="cloud-active-user-box" class="hidden p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 space-y-1">
+          <p class="text-xs font-bold text-emerald-800 dark:text-emerald-300">Connected & Live Syncing</p>
+          <p class="text-[11px] text-stone-600 dark:text-stone-300">Sync ID (use the exact same Sync ID & Firebase Config on your other device):</p>
+          <div class="flex items-center gap-2 pt-1">
+            <code id="cloud-sync-id-display" class="text-xs font-mono bg-white dark:bg-[#1a1917] px-2.5 py-1.5 rounded-lg border border-[#a68246]/30 flex-1 truncate"></code>
+            <button type="button" onclick="copyCloudSyncId()" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1a1917] border border-[#a68246]/35 text-xs font-semibold hover:bg-[#f3ede2]">Copy</button>
+          </div>
+        </div>
+
+        <form id="cloud-config-form" onsubmit="saveCloudConfig(event)" class="space-y-3.5">
+          <div>
+            <label for="cloud-sync-id-input" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grow Vault / Sync ID *</label>
+            <input type="text" id="cloud-sync-id-input" required placeholder="e.g., my-grow-tents-vault-2026" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+            <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Enter the same Sync ID on both your phone and computer to share the same grow data.</p>
+          </div>
+
+          <div>
+            <label for="cloud-firebase-json" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Firebase Web Config (JSON or JS Object) *</label>
+            <textarea id="cloud-firebase-json" rows="5" required placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}' class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-600/40"></textarea>
+            <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Create a free Firebase project → Firestore Database (Test mode for personal use) → Project Settings → Web App config.</p>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2">
+            <button type="button" id="cloud-disconnect-btn" onclick="disconnectCloudSync()" class="hidden px-3.5 py-2 rounded-xl text-rose-600 hover:bg-rose-500/10 text-xs font-semibold transition-colors">
+              Disable Cloud Sync
+            </button>
+            <div class="flex items-center gap-2 ml-auto">
+              <button type="button" onclick="closeModal('cloud-modal')" class="px-4 py-2 rounded-xl bg-white dark:bg-[#1a1917] border border-[#a68246]/35 text-xs font-semibold">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold">Connect & Sync</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBUjvIz11h4hdbxWVa7GSBb0kSzqQCO4aE",
+      authDomain: "cannalog-ec090.firebaseapp.com",
+      projectId: "cannalog-ec090",
+      storageBucket: "cannalog-ec090.firebasestorage.app",
+      messagingSenderId: "873347770334",
+      appId: "1:873347770334:web:68a796cdde4990a56f1f4f",
+      measurementId: "G-5H6Q4C9WCX"
+    };
+
+    window.__CANNALOG_DEFAULT_CONFIG__ = DEFAULT_FIREBASE_CONFIG;
+    window.__CANNALOG_CLOUD__ = {
+      initializeApp,
+      getAnalytics,
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    };
+
+    if (typeof window.__onCloudModuleReady === 'function') {
+      window.__onCloudModuleReady();
+    }
+  </script>
+
   <script>
     // =========================================================================
     // STATE & CONSTANTS
     // =========================================================================
     const STORAGE_KEY = 'cannalog_cultivation_data_v1';
+    const CLOUD_CONFIG_KEY = 'cannalog_cloud_config_v1';
 
     const DEFAULT_TENTS = [
       { id: 'tent-vivosun-2x2', name: '2x2 Vivosun', color: 'emerald' },
@@ -695,30 +789,68 @@
 
     const TENT_COLOR_STYLES = {
       emerald: {
-        badge: 'bg-teal-100 text-teal-800 dark:bg-teal-500/20 dark:text-teal-300 border border-teal-300/60 dark:border-teal-500/30',
         dot: 'bg-teal-500',
-        shortTag: 'Vivosun'
+        badge: 'bg-teal-500/15 text-teal-800 dark:text-teal-300 border border-teal-500/30'
       },
       amber: {
-        badge: 'bg-orange-100 text-orange-800 dark:bg-orange-500/20 dark:text-orange-300 border border-orange-300/60 dark:border-orange-500/30',
-        dot: 'bg-orange-500',
-        shortTag: 'Spider Farmer'
+        dot: 'bg-amber-500',
+        badge: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30'
       },
       sky: {
-        badge: 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300 border border-sky-300/60 dark:border-sky-500/30',
-        dot: 'bg-sky-500'
+        dot: 'bg-sky-500',
+        badge: 'bg-sky-500/15 text-sky-800 dark:text-sky-300 border border-sky-500/30'
       },
       purple: {
-        badge: 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300 border border-purple-300/60 dark:border-purple-500/30',
-        dot: 'bg-purple-500'
+        dot: 'bg-purple-500',
+        badge: 'bg-purple-500/15 text-purple-800 dark:text-purple-300 border border-purple-500/30'
       },
       rose: {
-        badge: 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300 border border-rose-300/60 dark:border-rose-500/30',
-        dot: 'bg-rose-500'
+        dot: 'bg-rose-500',
+        badge: 'bg-rose-500/15 text-rose-800 dark:text-rose-300 border border-rose-500/30'
       },
       slate: {
-        badge: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700',
-        dot: 'bg-slate-400'
+        dot: 'bg-stone-400',
+        badge: 'bg-stone-500/15 text-stone-700 dark:text-stone-300 border border-stone-500/30'
+      }
+    };
+
+    const STAGE_STYLES = {
+      Seedling: 'bg-lime-500/15 text-lime-800 dark:text-lime-300 border border-lime-500/30',
+      Vegetative: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30',
+      Flowering: 'bg-purple-500/15 text-purple-800 dark:text-purple-300 border border-purple-500/30',
+      Harvested: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30'
+    };
+
+    const LOG_TYPE_META = {
+      feeding: {
+        label: 'Feeding / Watering',
+        icon: '💧',
+        badgeClass: 'bg-sky-500/15 text-sky-800 dark:text-sky-300 border-sky-500/30',
+        dotClass: 'bg-sky-500'
+      },
+      training: {
+        label: 'Trimming / Training',
+        icon: '✂️',
+        badgeClass: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30',
+        dotClass: 'bg-amber-500'
+      },
+      measurement: {
+        label: 'Size & Health Check',
+        icon: '📏',
+        badgeClass: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/30',
+        dotClass: 'bg-emerald-600'
+      },
+      stage: {
+        label: 'Stage Transition',
+        icon: '🌱',
+        badgeClass: 'bg-purple-500/15 text-purple-800 dark:text-purple-300 border-purple-500/30',
+        dotClass: 'bg-purple-600'
+      },
+      note: {
+        label: 'Photo / Note',
+        icon: '📸',
+        badgeClass: 'bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-500/30',
+        dotClass: 'bg-rose-600'
       }
     };
 
@@ -734,46 +866,15 @@
       currentYear: new Date().getFullYear(),
       currentMonth: new Date().getMonth(),
       tempPlantPhoto: '',
-      tempLogPhoto: ''
-    };
-
-    const STAGE_STYLES = {
-      'Seedling': 'bg-lime-100 text-lime-800 dark:bg-lime-500/20 dark:text-lime-300',
-      'Vegetative': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300',
-      'Flowering': 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300',
-      'Harvested': 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
-    };
-
-    const LOG_TYPE_META = {
-      feeding: {
-        label: 'Feed / Water',
-        icon: '💧',
-        badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
-        dotClass: 'bg-sky-500'
-      },
-      training: {
-        label: 'Trim / Train',
-        icon: '✂️',
-        badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
-        dotClass: 'bg-amber-500'
-      },
-      measurement: {
-        label: 'Size Check',
-        icon: '📏',
-        badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-        dotClass: 'bg-emerald-500'
-      },
-      stage: {
-        label: 'Stage Change',
-        icon: '🌱',
-        badgeClass: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
-        dotClass: 'bg-purple-500'
-      },
-      note: {
-        label: 'Photo / Note',
-        icon: '📸',
-        badgeClass: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
-        dotClass: 'bg-rose-500'
+      tempLogPhoto: '',
+      cloud: {
+        enabled: false,
+        connected: false,
+        syncId: '',
+        db: null,
+        user: null,
+        unsubscribe: null,
+        isApplyingRemote: false
       }
     };
 
@@ -822,6 +923,17 @@
       }
 
       renderAll();
+      updateCloudStatusUI();
+
+      // Initialize Cloud Sync if configured or environment token provided
+      const startCloudIfReady = () => {
+        if (window.__CANNALOG_CLOUD__) {
+          initCloudSync();
+        } else {
+          window.__onCloudModuleReady = initCloudSync;
+        }
+      };
+      startCloudIfReady();
     }
 
     function ensureVoidwalkerPlants() {
@@ -976,14 +1088,308 @@
     }
 
     function persistState() {
+      const payload = {
+        tents: state.tents,
+        plants: state.plants,
+        logs: state.logs
+      };
+
       try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        showToast('Local storage limit reached! Try removing older photos.', 'error');
+      }
+
+      if (state.cloud.enabled && state.cloud.connected && !state.cloud.isApplyingRemote) {
+        pushStateToCloud(payload);
+      }
+    }
+
+    // =========================================================================
+    // CLOUD DATABASE SYNC (FIRESTORE)
+    // =========================================================================
+    function parseFirebaseConfigInput(rawInput) {
+      if (!rawInput) return null;
+      let cleaned = rawInput.trim();
+      // Support pasting a snippet like `const firebaseConfig = { ... };`
+      cleaned = cleaned.replace(/^(const|let|var)\s+firebaseConfig\s*=\s*/i, '').replace(/;\s*$/, '');
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        // Convert unquoted JS object keys (e.g. apiKey: "...") to valid JSON
+        const jsonified = cleaned
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"')
+          .replace(/,\s*([}\]])/g, '$1');
+        return JSON.parse(jsonified);
+      }
+    }
+
+    function getSavedCloudSettings() {
+      try {
+        const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            syncId: parsed.syncId || 'cannalog-ec090-main',
+            firebaseConfig: parsed.firebaseConfig || window.__CANNALOG_DEFAULT_CONFIG__ || null
+          };
+        }
+      } catch (e) {
+        // Fallback to default config below
+      }
+      if (window.__CANNALOG_DEFAULT_CONFIG__) {
+        return {
+          syncId: 'cannalog-ec090-main',
+          firebaseConfig: window.__CANNALOG_DEFAULT_CONFIG__
+        };
+      }
+      return null;
+    }
+
+    function updateCloudStatusUI() {
+      const dot = document.getElementById('cloud-status-dot');
+      const label = document.getElementById('cloud-status-label');
+      if (!dot || !label) return;
+
+      if (state.cloud.connected) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        label.textContent = 'Cloud Synced';
+      } else if (state.cloud.enabled) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        label.textContent = 'Cloud Connecting...';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-stone-400';
+        label.textContent = 'Local Storage';
+      }
+    }
+
+    function openCloudModal() {
+      const saved = getSavedCloudSettings();
+      const idInput = document.getElementById('cloud-sync-id-input');
+      const cfgInput = document.getElementById('cloud-firebase-json');
+      const activeBox = document.getElementById('cloud-active-user-box');
+      const syncDisplay = document.getElementById('cloud-sync-id-display');
+      const disconnectBtn = document.getElementById('cloud-disconnect-btn');
+
+      if (saved) {
+        idInput.value = saved.syncId || '';
+        cfgInput.value = saved.firebaseConfig ? JSON.stringify(saved.firebaseConfig, null, 2) : '';
+      } else {
+        idInput.value = state.cloud.syncId || '';
+        cfgInput.value = '';
+      }
+
+      if (state.cloud.enabled && state.cloud.syncId) {
+        activeBox.classList.remove('hidden');
+        syncDisplay.textContent = state.cloud.syncId;
+        disconnectBtn.classList.remove('hidden');
+      } else {
+        activeBox.classList.add('hidden');
+        disconnectBtn.classList.add('hidden');
+      }
+
+      openModal('cloud-modal');
+    }
+
+    function copyCloudSyncId() {
+      const text = document.getElementById('cloud-sync-id-display')?.textContent || '';
+      if (!text) return;
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Sync ID copied!', 'success');
+    }
+
+    async function saveCloudConfig(event) {
+      event.preventDefault();
+      const syncId = document.getElementById('cloud-sync-id-input').value.trim().replace(/[^a-zA-Z0-9_-]/g, '-');
+      const rawCfg = document.getElementById('cloud-firebase-json').value;
+
+      if (!syncId) {
+        showToast('Please enter a valid Sync ID.', 'error');
+        return;
+      }
+
+      let firebaseConfig = null;
+      try {
+        firebaseConfig = parseFirebaseConfigInput(rawCfg);
+        if (!firebaseConfig || !firebaseConfig.projectId || !firebaseConfig.apiKey) {
+          throw new Error('Missing projectId or apiKey');
+        }
+      } catch (err) {
+        showToast('Invalid Firebase config format. Please check your JSON/object.', 'error');
+        return;
+      }
+
+      localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify({ syncId, firebaseConfig }));
+      closeModal('cloud-modal');
+      await initCloudSync(true);
+    }
+
+    function disconnectCloudSync() {
+      if (typeof state.cloud.unsubscribe === 'function') {
+        state.cloud.unsubscribe();
+      }
+      localStorage.removeItem(CLOUD_CONFIG_KEY);
+      state.cloud.enabled = false;
+      state.cloud.connected = false;
+      state.cloud.syncId = '';
+      state.cloud.db = null;
+      state.cloud.user = null;
+      state.cloud.unsubscribe = null;
+      updateCloudStatusUI();
+      closeModal('cloud-modal');
+      showToast('Cloud sync disabled. Using local storage.', 'info');
+    }
+
+    async function initCloudSync(showSuccessToast = false) {
+      const mod = window.__CANNALOG_CLOUD__;
+      if (!mod) return;
+
+      const saved = getSavedCloudSettings();
+      const hasEnvToken = typeof __initial_auth_token !== 'undefined' && __initial_auth_token;
+      const hasEnvConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+
+      let firebaseConfig = saved?.firebaseConfig || null;
+      let syncId = saved?.syncId || '';
+
+      if (!firebaseConfig && hasEnvConfig) {
+        try {
+          firebaseConfig = JSON.parse(__firebase_config);
+        } catch (e) {
+          firebaseConfig = null;
+        }
+      }
+
+      if (!firebaseConfig) {
+        state.cloud.enabled = false;
+        state.cloud.connected = false;
+        updateCloudStatusUI();
+        return;
+      }
+
+      try {
+        state.cloud.enabled = true;
+        updateCloudStatusUI();
+
+        const app = mod.initializeApp(firebaseConfig, 'cannalog-' + (syncId || 'default'));
+        const auth = mod.getAuth(app);
+        const db = mod.getFirestore(app);
+
+        let userCredential;
+        if (hasEnvToken) {
+          userCredential = await mod.signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          userCredential = await mod.signInAnonymously(auth);
+        }
+
+        const user = userCredential.user;
+        if (!user) throw new Error('Authentication failed');
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'cannalog-default';
+        const effectiveSyncId = syncId || user.uid;
+
+        state.cloud.db = db;
+        state.cloud.user = user;
+        state.cloud.syncId = effectiveSyncId;
+
+        if (typeof state.cloud.unsubscribe === 'function') {
+          state.cloud.unsubscribe();
+        }
+
+        // Strict collection path under /artifacts/{appId}/public/data/{collectionName}
+        const docRef = mod.doc(db, 'artifacts', appId, 'public', 'data', 'cannalog_vaults', effectiveSyncId);
+        const snap = await mod.getDoc(docRef);
+
+        if (snap.exists()) {
+          const remoteData = snap.data();
+          applyRemoteCloudData(remoteData);
+        } else {
+          // Upload current local grow data to initialize the cloud vault
+          await pushStateToCloud({
+            tents: state.tents,
+            plants: state.plants,
+            logs: state.logs
+          });
+        }
+
+        // Subscribe to real-time updates from other devices
+        state.cloud.unsubscribe = mod.onSnapshot(
+          docRef,
+          (snapshot) => {
+            if (!snapshot.exists()) return;
+            const remoteData = snapshot.data();
+            applyRemoteCloudData(remoteData);
+          },
+          (err) => {
+            console.error('Firestore listener error:', err);
+            state.cloud.connected = false;
+            updateCloudStatusUI();
+          }
+        );
+
+        state.cloud.connected = true;
+        updateCloudStatusUI();
+
+        if (showSuccessToast) {
+          showToast(`Connected to Cloud Sync (${effectiveSyncId})!`, 'success');
+        }
+      } catch (err) {
+        console.error('Cloud sync setup error:', err);
+        state.cloud.connected = false;
+        updateCloudStatusUI();
+        if (showSuccessToast) {
+          showToast('Could not connect to cloud database. Check Firestore rules & config.', 'error');
+        }
+      }
+    }
+
+    function applyRemoteCloudData(remoteData) {
+      if (!remoteData) return;
+      state.cloud.isApplyingRemote = true;
+      try {
+        if (Array.isArray(remoteData.tents) && remoteData.tents.length > 0) {
+          state.tents = remoteData.tents;
+        }
+        if (Array.isArray(remoteData.plants)) {
+          state.plants = remoteData.plants;
+        }
+        if (Array.isArray(remoteData.logs)) {
+          state.logs = remoteData.logs;
+        }
+
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           tents: state.tents,
           plants: state.plants,
           logs: state.logs
         }));
-      } catch (e) {
-        showToast('Storage limit reached! Try removing older photos.', 'error');
+
+        renderAll();
+      } finally {
+        state.cloud.isApplyingRemote = false;
+      }
+    }
+
+    async function pushStateToCloud(payload) {
+      const mod = window.__CANNALOG_CLOUD__;
+      if (!mod || !state.cloud.db || !state.cloud.user || !state.cloud.syncId) return;
+
+      try {
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'cannalog-default';
+        const docRef = mod.doc(state.cloud.db, 'artifacts', appId, 'public', 'data', 'cannalog_vaults', state.cloud.syncId);
+        await mod.setDoc(docRef, {
+          tents: payload.tents,
+          plants: payload.plants,
+          logs: payload.logs,
+          updatedAt: new Date().toISOString()
+        });
+      } catch (err) {
+        console.error('Cloud push error:', err);
+        showToast('Cloud sync failed—saved locally.', 'error');
       }
     }
 
