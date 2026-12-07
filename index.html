@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -15,6 +15,7 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
+            fantasy: ['Inter', 'sans-serif'],
           },
           colors: {
             botanical: {
@@ -29,6 +30,15 @@
               800: '#166534',
               900: '#14532d',
               950: '#052e16',
+            },
+            gw: {
+              cream: '#faf7f2',
+              parchment: '#f3ede2',
+              ink: '#1e1b18',
+              emerald: '#15803d',
+              emeraldDark: '#166534',
+              bronze: '#a68246',
+              gold: '#c8a258'
             }
           }
         }
@@ -45,19 +55,43 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.3);
+      background: rgba(166, 130, 70, 0.32);
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: rgba(148, 163, 184, 0.5);
+      background: rgba(166, 130, 70, 0.55);
     }
     .calendar-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
     }
+    /* Guild Wars 2 light parchment & botanical emerald-gold editorial styling */
+    .dark .guild-panel {
+      background: #1a1917;
+      border-color: rgba(200, 162, 88, 0.25);
+      box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
+    }
+    .guild-panel {
+      background: #ffffff;
+      border-color: rgba(166, 130, 70, 0.28);
+      box-shadow: 0 4px 18px -4px rgba(30, 27, 24, 0.08);
+    }
+    .guild-btn-primary {
+      background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+      border: 1px solid rgba(200, 162, 88, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 6px rgba(21, 128, 61, 0.25);
+    }
+    .guild-btn-primary:hover {
+      background: linear-gradient(180deg, #15803d 0%, #166534 100%);
+      border-color: #c8a258;
+    }
+    .guild-crest-ring {
+      border: 1.5px solid rgba(166, 130, 70, 0.55);
+      box-shadow: 0 2px 6px rgba(30, 27, 24, 0.08);
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-white transition-colors duration-200">
+<body class="bg-[#faf7f2] text-[#1e1b18] dark:bg-[#141312] dark:text-stone-100 font-sans antialiased selection:bg-emerald-700 selection:text-white transition-colors duration-200">
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -66,42 +100,42 @@
   <div class="min-h-screen flex flex-col lg:flex-row">
 
     <!-- Mobile Top Header -->
-    <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
+    <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-[#f3ede2] dark:bg-[#1a1917] border-b border-[#a68246]/30 sticky top-0 z-30">
       <div class="flex items-center gap-2.5">
-        <button id="mobile-menu-btn" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <button id="mobile-menu-btn" class="p-2 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-[#a68246]/15">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-sm">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-900 guild-crest-ring flex items-center justify-center text-[#f7e7c4] shadow-sm">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 2 10.5 7 10.5 10.5C10.5 11.2 10.7 11.8 11 12.3C9.2 10.6 6.5 9.5 4 9.5C4 9.5 6 13.5 9.5 14.5C7.2 14.8 5 16 3.5 17.5C3.5 17.5 7 18.2 10.2 16.8C9.6 18.2 9.5 19.8 10 21H14C14.5 19.8 14.4 18.2 13.8 16.8C17 18.2 20.5 17.5 20.5 17.5C19 16 16.8 14.8 14.5 14.5C18 13.5 20 9.5 20 9.5C17.5 9.5 14.8 10.6 13 12.3C13.3 11.8 13.5 11.2 13.5 10.5C13.5 7 12 2 12 2Z"/></svg>
           </div>
-          <span class="font-bold text-lg tracking-tight">CannaLog</span>
+          <span class="font-bold text-lg tracking-tight text-[#1e1b18] dark:text-stone-100">CannaLog</span>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="openPlantModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium shadow-sm flex items-center gap-1">
+        <button onclick="openPlantModal()" class="px-3 py-1.5 rounded-xl guild-btn-primary text-white text-xs font-semibold flex items-center gap-1">
           <span>+ Plant</span>
         </button>
       </div>
     </header>
 
     <!-- Mobile Backdrop -->
-    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
 
-    <!-- Left Sidebar: Plant Roster & Filters -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-80 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+    <!-- Left Sidebar: Plant Roster & Tents -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-80 bg-[#f3ede2] dark:bg-[#1a1917] border-r border-[#a68246]/30 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
       <!-- Brand Header -->
-      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div class="p-5 border-b border-[#a68246]/25 flex items-center justify-between bg-gradient-to-b from-white/50 to-transparent dark:from-white/5">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-md shadow-emerald-950/20">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-900 guild-crest-ring flex items-center justify-center text-[#f7e7c4] shadow-sm">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 2 10.5 7 10.5 10.5C10.5 11.2 10.7 11.8 11 12.3C9.2 10.6 6.5 9.5 4 9.5C4 9.5 6 13.5 9.5 14.5C7.2 14.8 5 16 3.5 17.5C3.5 17.5 7 18.2 10.2 16.8C9.6 18.2 9.5 19.8 10 21H14C14.5 19.8 14.4 18.2 13.8 16.8C17 18.2 20.5 17.5 20.5 17.5C19 16 16.8 14.8 14.5 14.5C18 13.5 20 9.5 20 9.5C17.5 9.5 14.8 10.6 13 12.3C13.3 11.8 13.5 11.2 13.5 10.5C13.5 7 12 2 12 2Z"/></svg>
           </div>
           <div>
-            <h1 class="font-bold text-lg tracking-tight leading-none">CannaLog</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cultivation & Grow Tracker</p>
+            <h1 class="font-bold text-lg tracking-tight leading-none text-[#1e1b18] dark:text-stone-100">CannaLog</h1>
+            <p class="text-xs font-medium text-[#7a6035] dark:text-[#c8a258] mt-1">Cultivation & Growth Tracker</p>
           </div>
         </div>
-        <button id="theme-toggle" title="Toggle Dark/Light Mode" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors">
+        <button id="theme-toggle" title="Toggle Light / Dark Theme" class="p-2 rounded-xl text-stone-700 hover:bg-[#a68246]/15 dark:text-stone-300 dark:hover:bg-white/10 border border-transparent hover:border-[#a68246]/30 transition-colors">
           <!-- Sun icon (shown in dark mode) -->
           <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
           <!-- Moon icon (shown in light mode) -->
@@ -110,8 +144,8 @@
       </div>
 
       <!-- Add Plant CTA & Filter All -->
-      <div class="p-4 space-y-3 border-b border-slate-200 dark:border-slate-800">
-        <button onclick="openPlantModal()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-medium text-sm shadow-sm shadow-emerald-950/20 flex items-center justify-center gap-2 transition-all">
+      <div class="p-4 space-y-3 border-b border-[#a68246]/25">
+        <button onclick="openPlantModal()" class="w-full py-2.5 px-4 rounded-xl guild-btn-primary text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
           Add New Plant
         </button>
@@ -119,29 +153,29 @@
         <!-- Grow Tent Filter & Manager -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <label for="sidebar-tent-filter" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Grow Tent</label>
-            <button onclick="openTentModal()" class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+            <label for="sidebar-tent-filter" class="text-[11px] font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">Grow Tent</label>
+            <button onclick="openTentModal()" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1">
               <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               Manage Tents
             </button>
           </div>
-          <select id="sidebar-tent-filter" onchange="selectTentFilter(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <select id="sidebar-tent-filter" onchange="selectTentFilter(this.value)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#23211e] border border-[#a68246]/35 text-xs font-medium text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
             <!-- Populated dynamically -->
           </select>
         </div>
 
-        <button id="filter-all-btn" onclick="selectPlantFilter('ALL')" class="w-full py-2 px-3 rounded-xl text-left text-sm font-medium flex items-center justify-between transition-colors bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+        <button id="filter-all-btn" onclick="selectPlantFilter('ALL')" class="w-full py-2 px-3 rounded-xl text-left text-sm font-semibold flex items-center justify-between transition-colors bg-white text-[#1e1b18] dark:bg-white/10 dark:text-stone-100 border border-[#a68246]/45 shadow-2xs">
           <span class="flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
             <span id="filter-all-label">All Active Plants</span>
           </span>
-          <span id="total-plants-count" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-200/70 dark:bg-emerald-500/20">0</span>
+          <span id="total-plants-count" class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#f3ede2] text-[#6e5730] dark:bg-white/10 dark:text-stone-200 border border-[#a68246]/30">0</span>
         </button>
 
         <!-- Roster Sort Toggle -->
-        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-1 pt-0.5">
-          <span>Plant Roster Order:</span>
-          <button id="roster-sort-btn" onclick="toggleRosterSort()" class="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+        <div class="flex items-center justify-between text-[11px] text-stone-600 dark:text-stone-400 px-1 pt-0.5">
+          <span>Roster Order:</span>
+          <button id="roster-sort-btn" onclick="toggleRosterSort()" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
             Grouped by Tent
           </button>
         </div>
@@ -153,18 +187,18 @@
       </div>
 
       <!-- Data Management Footer -->
-      <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 space-y-2">
-        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-          <span>Data Backup & Demo</span>
-          <button onclick="resetToDemoData()" class="text-emerald-600 dark:text-emerald-400 hover:underline font-medium">Load Demo</button>
+      <div class="p-4 border-t border-[#a68246]/25 bg-[#ebe3d3]/60 dark:bg-black/20 space-y-2">
+        <div class="flex items-center justify-between text-xs text-stone-600 dark:text-stone-400">
+          <span class="font-medium">Local Browser Storage</span>
+          <button onclick="resetToDemoData()" class="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold">Load Demo</button>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="exportData()" class="py-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <button onclick="exportData()" class="py-1.5 px-2.5 rounded-lg bg-white dark:bg-[#23211e] border border-[#a68246]/30 hover:border-[#a68246]/60 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors">
+            <svg class="w-3.5 h-3.5 text-[#7a6035] dark:text-[#c8a258]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             Export JSON
           </button>
-          <label class="py-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <label class="py-1.5 px-2.5 rounded-lg bg-white dark:bg-[#23211e] border border-[#a68246]/30 hover:border-[#a68246]/60 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+            <svg class="w-3.5 h-3.5 text-[#7a6035] dark:text-[#c8a258]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
             Import JSON
             <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importData(event)" />
           </label>
@@ -176,29 +210,29 @@
     <main class="flex-1 flex flex-col min-w-0">
 
       <!-- Active Plant Banner (Shown when a specific plant is filtered) -->
-      <div id="active-plant-banner" class="hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 py-4">
+      <div id="active-plant-banner" class="hidden bg-white dark:bg-[#1a1917] border-b border-[#a68246]/30 px-6 py-4">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-4">
-            <img id="banner-plant-img" src="" alt="Plant" class="w-14 h-14 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800" />
+            <img id="banner-plant-img" src="" alt="Plant" class="w-14 h-14 rounded-xl object-cover guild-crest-ring bg-[#f3ede2] dark:bg-[#23211e]" />
             <div>
               <div class="flex items-center gap-2.5 flex-wrap">
-                <h2 id="banner-plant-name" class="text-xl font-bold">Plant Name</h2>
+                <h2 id="banner-plant-name" class="text-xl font-bold tracking-tight text-[#1e1b18] dark:text-stone-100">Plant Name</h2>
                 <span id="banner-plant-tent" class="text-xs font-semibold px-2.5 py-0.5 rounded-full">2x2 Vivosun</span>
                 <span id="banner-plant-stage" class="text-xs font-semibold px-2.5 py-0.5 rounded-full">Vegetative</span>
-                <span id="banner-plant-age" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Day 1 • Week 1</span>
+                <span id="banner-plant-age" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#f3ede2] text-[#6e5730] dark:bg-white/10 dark:text-stone-200 border border-[#a68246]/30">Day 1 • Week 1</span>
               </div>
-              <p id="banner-plant-meta" class="text-sm text-slate-500 dark:text-slate-400 mt-1">Strain • Medium • Germinated Date</p>
+              <p id="banner-plant-meta" class="text-sm text-stone-600 dark:text-stone-400 mt-1">Strain • Medium • Germinated Date</p>
             </div>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <button onclick="openPlantDetailModal(state.selectedPlantId)" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+            <button onclick="openPlantDetailModal(state.selectedPlantId)" class="px-3.5 py-2 rounded-xl bg-emerald-700/10 hover:bg-emerald-700/20 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 border border-emerald-700/25 text-xs font-semibold flex items-center gap-1.5 transition-colors">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
               Timeline & Growth Chart
             </button>
-            <button onclick="openPlantModal(state.selectedPlantId)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition-colors">
+            <button onclick="openPlantModal(state.selectedPlantId)" class="px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 hover:border-[#a68246]/65 text-xs font-medium transition-colors">
               Edit Profile
             </button>
-            <button onclick="selectPlantFilter('ALL')" class="px-3 py-2 rounded-xl text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 text-xs font-medium">
+            <button onclick="selectPlantFilter('ALL')" class="px-3 py-2 rounded-xl text-stone-500 hover:text-[#1e1b18] dark:text-stone-400 dark:hover:text-stone-200 text-xs font-medium">
               Show All
             </button>
           </div>
@@ -206,52 +240,52 @@
       </div>
 
       <!-- Calendar Toolbar -->
-      <div class="px-4 sm:px-6 py-4 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800/80">
+      <div class="px-4 sm:px-6 py-4 bg-[#faf7f2] dark:bg-[#141312] border-b border-[#a68246]/25">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
           <!-- Month Navigation -->
           <div class="flex items-center justify-between md:justify-start gap-3">
-            <div class="flex items-center gap-1 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs">
-              <button onclick="changeMonth(-1)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" title="Previous Month">
+            <div class="flex items-center gap-1 bg-white dark:bg-[#1a1917] p-1 rounded-xl border border-[#a68246]/30 shadow-2xs">
+              <button onclick="changeMonth(-1)" class="p-1.5 rounded-lg hover:bg-[#f3ede2] dark:hover:bg-white/10 text-stone-700 dark:text-stone-200 transition-colors" title="Previous Month">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
               </button>
-              <button onclick="jumpToToday()" class="px-3 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors">
+              <button onclick="jumpToToday()" class="px-3 py-1 rounded-lg hover:bg-[#f3ede2] dark:hover:bg-white/10 text-xs font-semibold text-[#1e1b18] dark:text-stone-100 transition-colors">
                 Today
               </button>
-              <button onclick="changeMonth(1)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" title="Next Month">
+              <button onclick="changeMonth(1)" class="p-1.5 rounded-lg hover:bg-[#f3ede2] dark:hover:bg-white/10 text-stone-700 dark:text-stone-200 transition-colors" title="Next Month">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>
-            <h2 id="calendar-month-year" class="text-xl sm:text-2xl font-bold tracking-tight">December 2026</h2>
+            <h2 id="calendar-month-year" class="text-xl sm:text-2xl font-bold tracking-tight text-[#1e1b18] dark:text-stone-100">December 2026</h2>
           </div>
 
           <!-- Legend & Quick Log Button -->
           <div class="flex items-center justify-between md:justify-end gap-2.5 flex-wrap">
             <!-- Calendar Tent Filter -->
-            <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs">
-              <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-              <select id="calendar-tent-filter" onchange="selectTentFilter(this.value)" aria-label="Filter Calendar by Tent" class="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer pr-1">
+            <div class="flex items-center gap-1.5 bg-white dark:bg-[#1a1917] px-2.5 py-1.5 rounded-xl border border-[#a68246]/30 shadow-2xs">
+              <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              <select id="calendar-tent-filter" onchange="selectTentFilter(this.value)" aria-label="Filter Calendar by Tent" class="bg-transparent text-xs font-semibold text-[#1e1b18] dark:text-stone-100 focus:outline-none cursor-pointer pr-1">
                 <!-- Populated dynamically -->
               </select>
             </div>
 
             <!-- Calendar Event Sort Toggle -->
-            <button id="calendar-sort-toggle" onclick="toggleCalendarSort()" title="Toggle how events are ordered on each calendar day" class="flex items-center gap-1.5 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs transition-colors">
-              <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/></svg>
+            <button id="calendar-sort-toggle" onclick="toggleCalendarSort()" title="Toggle how events are ordered on each calendar day" class="flex items-center gap-1.5 bg-white dark:bg-[#1a1917] hover:bg-[#f3ede2] dark:hover:bg-white/10 px-3 py-1.5 rounded-xl border border-[#a68246]/30 text-xs font-semibold text-[#1e1b18] dark:text-stone-100 shadow-2xs transition-colors">
+              <svg class="w-3.5 h-3.5 text-[#7a6035] dark:text-[#c8a258]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/></svg>
               <span id="calendar-sort-label">Sort: By Tent</span>
             </button>
 
             <!-- Event Type Legend -->
-            <div class="hidden 2xl:flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Feed</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Trim</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Check</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>Stage</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Photo</span>
+            <div class="hidden 2xl:flex items-center gap-3 text-xs text-stone-600 dark:text-stone-300 bg-white dark:bg-[#1a1917] px-3.5 py-2 rounded-xl border border-[#a68246]/30">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Feeding</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Trim/Train</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Size Check</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>Stage</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>Photo/Note</span>
             </div>
 
-            <button onclick="openDayModal(getTodayISO())" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-sm font-medium shadow-sm flex items-center gap-2 transition-colors">
+            <button onclick="openDayModal(getTodayISO())" class="px-4 py-2 rounded-xl guild-btn-primary text-white text-sm font-semibold flex items-center gap-2 transition-colors">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-              Log Today's Activity
+              Log Activity
             </button>
           </div>
         </div>
@@ -259,9 +293,9 @@
 
       <!-- Calendar Grid Container -->
       <div class="flex-1 p-3 sm:p-6 overflow-y-auto">
-        <div class="max-w-7xl mx-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="max-w-7xl mx-auto guild-panel rounded-2xl border overflow-hidden">
           <!-- Weekday Headers -->
-          <div class="calendar-grid bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-center py-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div class="calendar-grid bg-[#f3ede2] dark:bg-[#23211e] border-b border-[#a68246]/30 text-center py-2.5 text-xs font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">
             <div>Sun</div>
             <div>Mon</div>
             <div>Tue</div>
@@ -272,7 +306,7 @@
           </div>
 
           <!-- Calendar Days Grid -->
-          <div id="calendar-days" class="calendar-grid divide-x divide-y divide-slate-200 dark:divide-slate-800">
+          <div id="calendar-days" class="calendar-grid divide-x divide-y divide-[#a68246]/20 dark:divide-stone-800">
             <!-- Day cells injected by JS -->
           </div>
         </div>
@@ -284,11 +318,11 @@
   <!-- ===================================================================== -->
   <!-- MODAL 1: ADD / EDIT PLANT PROFILE                                     -->
   <!-- ===================================================================== -->
-  <div id="plant-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 id="plant-modal-title" class="text-lg font-bold">Add New Plant</h3>
-        <button onclick="closeModal('plant-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+  <div id="plant-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+    <div class="guild-panel border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="px-6 py-4 border-b border-[#a68246]/25 flex items-center justify-between bg-[#f3ede2]/70 dark:bg-white/5">
+        <h3 id="plant-modal-title" class="text-lg font-bold tracking-tight text-[#1e1b18] dark:text-stone-100">Add New Plant</h3>
+        <button onclick="closeModal('plant-modal')" class="p-1.5 rounded-lg text-stone-500 hover:text-[#1e1b18] dark:hover:text-stone-200 hover:bg-[#a68246]/15">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -298,51 +332,51 @@
 
         <!-- Photo Upload & Preview -->
         <div class="flex items-center gap-4">
-          <div class="relative w-20 h-20 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0 flex items-center justify-center">
+          <div class="relative w-20 h-20 rounded-xl overflow-hidden bg-[#faf7f2] dark:bg-[#23211e] guild-crest-ring shrink-0 flex items-center justify-center">
             <img id="plant-photo-preview" src="" alt="Preview" class="w-full h-full object-cover hidden" />
-            <svg id="plant-photo-placeholder" class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <svg id="plant-photo-placeholder" class="w-8 h-8 text-[#a68246]/60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
           </div>
           <div class="flex-1 space-y-1.5">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Plant Photo</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">Plant Profile Picture</label>
             <div class="flex items-center gap-2">
-              <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium cursor-pointer transition-colors">
+              <label class="px-3 py-1.5 rounded-xl bg-[#faf7f2] hover:bg-[#f3ede2] dark:bg-[#23211e] dark:hover:bg-white/10 border border-[#a68246]/35 text-xs font-medium cursor-pointer transition-colors">
                 Upload Picture
                 <input type="file" id="plant-photo-input" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'plant')" />
               </label>
-              <button type="button" id="clear-plant-photo-btn" onclick="clearPlantPhoto()" class="hidden text-xs text-rose-500 hover:underline">Remove</button>
+              <button type="button" id="clear-plant-photo-btn" onclick="clearPlantPhoto()" class="hidden text-xs text-rose-600 hover:underline">Remove</button>
             </div>
-            <p class="text-[11px] text-slate-400">Images are automatically resized for smooth local storage.</p>
+            <p class="text-[11px] text-stone-500 dark:text-stone-400">Images are automatically resized for smooth local storage.</p>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Plant Name / Tag *</label>
-            <input type="text" id="plant-name" required placeholder="e.g., Blue Dream #1" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Plant Name / Tag *</label>
+            <input type="text" id="plant-name" required placeholder="e.g., Voidwalker #1" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Strain / Cultivar *</label>
-            <input type="text" id="plant-strain" required placeholder="e.g., Northern Lights Auto" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Strain / Cultivar *</label>
+            <input type="text" id="plant-strain" required placeholder="e.g., Northern Lights Auto" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Grow Tent *</label>
-            <select id="plant-tent" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grow Tent *</label>
+            <select id="plant-tent" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
               <!-- Populated dynamically -->
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Start / Germ Date *</label>
-            <input type="date" id="plant-start-date" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Start / Germ Date *</label>
+            <input type="date" id="plant-start-date" required class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Current Stage</label>
-            <select id="plant-stage" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Current Grow Stage</label>
+            <select id="plant-stage" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
               <option value="Seedling">Seedling</option>
               <option value="Vegetative">Vegetative</option>
               <option value="Flowering">Flowering</option>
@@ -350,8 +384,8 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Grow Medium</label>
-            <select id="plant-medium" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grow Medium</label>
+            <select id="plant-medium" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
               <option value="Living Soil">Living Soil</option>
               <option value="Coco Coir">Coco Coir</option>
               <option value="Hydroponics">Hydroponics</option>
@@ -362,17 +396,62 @@
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Breeder / Genetics Notes</label>
-          <textarea id="plant-notes" rows="2" placeholder="Genetics lineage, pot size (e.g. 5 gal fabric), lighting schedule..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Breeder & Setup Notes</label>
+          <textarea id="plant-notes" rows="2" placeholder="Genetics lineage, pot size (e.g. 5 gal fabric), light cycle..." class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40"></textarea>
+        </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Strain / Cultivar *</label>
+            <input type="text" id="plant-strain" required placeholder="e.g., Northern Lights Auto" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-[#b8252a]/40" />
+          </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <button type="button" id="delete-plant-btn" onclick="deleteCurrentPlant()" class="hidden px-3.5 py-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-xs font-semibold transition-colors">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grow Tent *</label>
+            <select id="plant-tent" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-[#b8252a]/40">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Start / Germ Date *</label>
+            <input type="date" id="plant-start-date" required class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-[#b8252a]/40" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Current Grow Stage</label>
+            <select id="plant-stage" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-[#b8252a]/40">
+              <option value="Seedling">Seedling</option>
+              <option value="Vegetative">Vegetative</option>
+              <option value="Flowering">Flowering</option>
+              <option value="Harvested">Harvested</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grow Medium</label>
+            <select id="plant-medium" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-[#b8252a]/40">
+              <option value="Living Soil">Living Soil</option>
+              <option value="Coco Coir">Coco Coir</option>
+              <option value="Hydroponics">Hydroponics</option>
+              <option value="DWC">DWC</option>
+              <option value="Rockwool">Rockwool</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Breeder & Setup Notes</label>
+          <textarea id="plant-notes" rows="2" placeholder="Genetics lineage, pot size (e.g. 5 gal fabric), light cycle..." class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-[#b8252a]/40"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-[#a68246]/25 flex items-center justify-between">
+          <button type="button" id="delete-plant-btn" onclick="deleteCurrentPlant()" class="hidden px-3.5 py-2 rounded-xl text-rose-600 hover:bg-rose-500/10 text-xs font-semibold transition-colors">
             Delete Plant
           </button>
           <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="closeModal('plant-modal')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition-colors">Cancel</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium shadow-sm transition-colors">Save Plant</button>
+            <button type="button" onclick="closeModal('plant-modal')" class="px-4 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 hover:border-[#a68246]/65 text-sm font-medium transition-colors">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl guild-btn-primary text-white text-sm font-semibold transition-colors">Save Plant</button>
           </div>
         </div>
       </form>
@@ -382,15 +461,15 @@
   <!-- ===================================================================== -->
   <!-- MODAL 2: DAILY LOGS & ACTIVITY TRACKER                                -->
   <!-- ===================================================================== -->
-  <div id="day-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+  <div id="day-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+    <div class="guild-panel border rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <!-- Modal Header -->
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+      <div class="px-6 py-4 border-b border-[#a68246]/25 flex items-center justify-between shrink-0 bg-[#f3ede2]/70 dark:bg-white/5">
         <div>
-          <h3 id="day-modal-date-title" class="text-lg font-bold">December 5, 2026</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">View logged activities or record a new cultivation entry</p>
+          <h3 id="day-modal-date-title" class="text-lg font-bold tracking-tight text-[#1e1b18] dark:text-stone-100">December 5, 2026</h3>
+          <p class="text-xs text-stone-600 dark:text-stone-400">Review recorded activities or log a new cultivation entry</p>
         </div>
-        <button onclick="closeModal('day-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <button onclick="closeModal('day-modal')" class="p-1.5 rounded-lg text-stone-500 hover:text-[#1e1b18] dark:hover:text-stone-200 hover:bg-[#a68246]/15">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -398,17 +477,17 @@
       <div class="overflow-y-auto p-6 space-y-6">
         <!-- Existing Logs for This Date -->
         <div>
-          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Entries on This Date</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258] mb-3">Activities on This Date</h4>
           <div id="day-existing-logs" class="space-y-3">
             <!-- Existing log cards injected here -->
           </div>
         </div>
 
         <!-- Add / Edit Log Form -->
-        <div class="pt-5 border-t border-slate-200 dark:border-slate-800">
+        <div class="pt-5 border-t border-[#a68246]/25">
           <div class="flex items-center justify-between mb-4">
-            <h4 id="log-form-heading" class="text-sm font-bold text-emerald-600 dark:text-emerald-400">+ Add New Log Entry</h4>
-            <button type="button" id="cancel-edit-log-btn" onclick="resetLogForm()" class="hidden text-xs text-slate-500 hover:underline">Cancel Edit</button>
+            <h4 id="log-form-heading" class="text-sm font-bold text-emerald-700 dark:text-emerald-400">+ Add New Log Entry</h4>
+            <button type="button" id="cancel-edit-log-btn" onclick="resetLogForm()" class="hidden text-xs text-stone-500 hover:underline">Cancel Edit</button>
           </div>
 
           <form id="log-form" onsubmit="saveLogEntry(event)" class="space-y-4">
@@ -417,16 +496,16 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Select Plant *</label>
-                <select id="log-plant-id" required onchange="updateLogAgeBadge()" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Select Plant *</label>
+                <select id="log-plant-id" required onchange="updateLogAgeBadge()" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
                   <!-- Options injected dynamically -->
                 </select>
-                <p id="log-plant-age-indicator" class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 mt-1">Plant Age: Day 1 (Week 1)</p>
+                <p id="log-plant-age-indicator" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mt-1">Plant Age: Day 1 (Week 1)</p>
               </div>
 
               <div>
-                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Activity Type *</label>
-                <select id="log-type" onchange="toggleLogTypeFields()" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Activity Type *</label>
+                <select id="log-type" onchange="toggleLogTypeFields()" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
                   <option value="feeding">💧 Feeding / Watering</option>
                   <option value="training">✂️ Trimming / Training (LST/Top)</option>
                   <option value="measurement">📏 Size & Health Check</option>
@@ -437,32 +516,32 @@
             </div>
 
             <!-- Dynamic Fields: Feeding / Watering -->
-            <div id="fields-feeding" class="p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/50 space-y-3">
+            <div id="fields-feeding" class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/30 space-y-3">
               <div class="grid grid-cols-3 gap-3">
                 <div>
-                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">Water Volume</label>
-                  <input type="text" id="log-water-vol" placeholder="e.g., 2.5 L / 0.5 gal" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                  <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Water Volume</label>
+                  <input type="text" id="log-water-vol" placeholder="e.g., 2.5 L / 0.5 gal" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#23211e] border border-sky-200 dark:border-stone-700 text-xs" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">Solution pH</label>
-                  <input type="number" step="0.1" id="log-ph" placeholder="e.g., 6.2" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                  <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Solution pH</label>
+                  <input type="number" step="0.1" id="log-ph" placeholder="e.g., 6.2" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#23211e] border border-sky-200 dark:border-stone-700 text-xs" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">EC / PPM</label>
-                  <input type="text" id="log-ec" placeholder="e.g., 1.4 EC / 700 ppm" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                  <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">EC / PPM</label>
+                  <input type="text" id="log-ec" placeholder="e.g., 1.4 EC / 700 ppm" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#23211e] border border-sky-200 dark:border-stone-700 text-xs" />
                 </div>
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">Nutrients & Additives</label>
-                <input type="text" id="log-nutrients" placeholder="e.g., CalMag 2ml/L, Bio-Grow 3ml/L, Silica" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Nutrients & Additives</label>
+                <input type="text" id="log-nutrients" placeholder="e.g., CalMag 2ml/L, Bio-Grow 3ml/L, Silica" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#23211e] border border-sky-200 dark:border-stone-700 text-xs" />
               </div>
             </div>
 
             <!-- Dynamic Fields: Trimming / Training -->
-            <div id="fields-training" class="hidden p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 space-y-3">
+            <div id="fields-training" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/30 space-y-3">
               <div>
-                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">Training / Pruning Technique</label>
-                <select id="log-training-type" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Training / Pruning Technique</label>
+                <select id="log-training-type" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#23211e] border border-amber-200 dark:border-stone-700 text-xs">
                   <option value="LST (Low Stress Training)">LST (Low Stress Training)</option>
                   <option value="Topping">Topping</option>
                   <option value="FIMming">FIMming</option>
@@ -476,55 +555,55 @@
             </div>
 
             <!-- Dynamic Fields: Measurement / Size Check -->
-            <div id="fields-measurement" class="hidden p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50 space-y-3">
+            <div id="fields-measurement" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/30 space-y-3">
               <div class="grid grid-cols-3 gap-3">
                 <div>
-                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">Height (cm)</label>
-                  <input type="number" step="0.5" id="log-height" placeholder="e.g., 45" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                  <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Height (cm)</label>
+                  <input type="number" step="0.5" id="log-height" placeholder="e.g., 45" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#23211e] border border-emerald-200 dark:border-stone-700 text-xs" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">Canopy Width (cm)</label>
-                  <input type="number" step="0.5" id="log-width" placeholder="e.g., 38" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                  <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Canopy Width (cm)</label>
+                  <input type="number" step="0.5" id="log-width" placeholder="e.g., 38" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#23211e] border border-emerald-200 dark:border-stone-700 text-xs" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">Temp / RH%</label>
-                  <input type="text" id="log-env" placeholder="e.g., 25°C / 58%" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                  <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Temp / RH%</label>
+                  <input type="text" id="log-env" placeholder="e.g., 25°C / 58%" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#23211e] border border-emerald-200 dark:border-stone-700 text-xs" />
                 </div>
               </div>
             </div>
 
             <!-- Dynamic Fields: Stage Transition -->
-            <div id="fields-stage" class="hidden p-3.5 rounded-xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200/70 dark:border-purple-800/50 space-y-2">
-              <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300">Transition Plant To Stage</label>
-              <select id="log-new-stage" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+            <div id="fields-stage" class="hidden p-3.5 rounded-xl bg-purple-50 border border-purple-200 dark:bg-purple-500/10 dark:border-purple-500/30 space-y-2">
+              <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300">Update Plant Stage To</label>
+              <select id="log-new-stage" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#23211e] border border-purple-200 dark:border-stone-700 text-xs">
                 <option value="Seedling">Seedling</option>
                 <option value="Vegetative">Vegetative</option>
                 <option value="Flowering">Flowering</option>
                 <option value="Harvested">Harvested</option>
               </select>
-              <p class="text-[11px] text-purple-600 dark:text-purple-300">Saving this log will also update the plant's current active stage badge.</p>
+              <p class="text-[11px] text-purple-700 dark:text-purple-300">Saving this log will also update the plant's current active stage badge.</p>
             </div>
 
             <!-- Notes & Photo Upload -->
             <div>
-              <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Notes & Observations</label>
-              <textarea id="log-notes" rows="2" placeholder="Describe leaf health, trichome color, runoff EC, canopy vigor..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+              <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Notes & Observations</label>
+              <textarea id="log-notes" rows="2" placeholder="Describe leaf health, trichome development, runoff EC, canopy spread..." class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40"></textarea>
             </div>
 
             <div class="flex items-center justify-between gap-4 flex-wrap">
               <div class="flex items-center gap-3">
-                <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium cursor-pointer flex items-center gap-1.5 transition-colors">
-                  <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <label class="px-3 py-1.5 rounded-xl bg-[#faf7f2] hover:bg-[#f3ede2] dark:bg-[#23211e] dark:hover:bg-white/10 border border-[#a68246]/35 text-xs font-medium cursor-pointer flex items-center gap-1.5 transition-colors">
+                  <svg class="w-4 h-4 text-[#7a6035] dark:text-[#c8a258]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                   Attach Progress Photo
                   <input type="file" id="log-photo-input" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'log')" />
                 </label>
                 <div id="log-photo-preview-wrap" class="hidden items-center gap-2">
-                  <img id="log-photo-preview" src="" class="w-10 h-10 rounded-lg object-cover border border-slate-300 dark:border-slate-700" />
-                  <button type="button" onclick="clearLogPhoto()" class="text-xs text-rose-500 hover:underline">Remove</button>
+                  <img id="log-photo-preview" src="" class="w-10 h-10 rounded-lg object-cover guild-crest-ring" />
+                  <button type="button" onclick="clearLogPhoto()" class="text-xs text-rose-600 hover:underline">Remove</button>
                 </div>
               </div>
 
-              <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium shadow-sm transition-colors ml-auto">
+              <button type="submit" class="px-5 py-2 rounded-xl guild-btn-primary text-white text-sm font-semibold transition-colors ml-auto">
                 Save Entry
               </button>
             </div>
@@ -537,26 +616,26 @@
   <!-- ===================================================================== -->
   <!-- MODAL 3: PLANT DETAIL, GROWTH CHART & CHRONOLOGICAL TIMELINE          -->
   <!-- ===================================================================== -->
-  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div class="guild-panel border rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
       <!-- Header -->
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+      <div class="px-6 py-4 border-b border-[#a68246]/25 flex items-center justify-between shrink-0 bg-[#f3ede2]/70 dark:bg-white/5">
         <div class="flex items-center gap-3">
-          <img id="detail-img" src="" alt="" class="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700" />
+          <img id="detail-img" src="" alt="" class="w-12 h-12 rounded-xl object-cover guild-crest-ring" />
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="detail-name" class="text-lg font-bold">Plant Name</h3>
+              <h3 id="detail-name" class="text-lg font-bold tracking-tight text-[#1e1b18] dark:text-stone-100">Plant Name</h3>
               <span id="detail-tent" class="text-xs font-semibold px-2.5 py-0.5 rounded-full">2x2 Vivosun</span>
               <span id="detail-stage" class="text-xs font-semibold px-2.5 py-0.5 rounded-full">Vegetative</span>
             </div>
-            <p id="detail-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Strain • Age • Medium</p>
+            <p id="detail-subtitle" class="text-xs text-stone-600 dark:text-stone-400">Strain • Age • Medium</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <select id="detail-quick-tent" onchange="quickMovePlantTent(this.value)" title="Move plant to another tent" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <select id="detail-quick-tent" onchange="quickMovePlantTent(this.value)" title="Move plant to another grow tent" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#23211e] border border-[#a68246]/35 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
             <!-- Populated dynamically -->
           </select>
-          <button onclick="closeModal('detail-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <button onclick="closeModal('detail-modal')" class="p-1.5 rounded-lg text-stone-500 hover:text-[#1e1b18] dark:hover:text-stone-200 hover:bg-[#a68246]/15">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
@@ -570,10 +649,10 @@
         </div>
 
         <!-- Height Growth SVG Chart -->
-        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+        <div class="p-4 rounded-2xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/25">
           <div class="flex items-center justify-between mb-3">
-            <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Height Progression (cm)</h4>
-            <span class="text-xs text-slate-400">Logged Size Checks</span>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">Height Progression (cm)</h4>
+            <span class="text-xs text-stone-500">Logged Size Checks</span>
           </div>
           <div id="growth-chart-container" class="w-full h-44 flex items-center justify-center">
             <!-- SVG Chart injected here -->
@@ -582,7 +661,7 @@
 
         <!-- Chronological Timeline -->
         <div>
-          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Cultivation & Photo Timeline</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258] mb-3">Activity & Photo Timeline</h4>
           <div id="detail-timeline-list" class="space-y-4">
             <!-- Timeline items injected here -->
           </div>
@@ -592,25 +671,25 @@
   </div>
 
   <!-- Lightbox Modal for Full Image Viewing -->
-  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm" onclick="closeModal('lightbox-modal')">
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onclick="closeModal('lightbox-modal')">
     <div class="max-w-3xl max-h-[90vh] relative" onclick="event.stopPropagation()">
-      <img id="lightbox-img" src="" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl object-contain" />
-      <p id="lightbox-caption" class="text-center text-sm text-slate-300 mt-3"></p>
-      <button onclick="closeModal('lightbox-modal')" class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-slate-700 shadow-lg">✕</button>
+      <img id="lightbox-img" src="" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl object-contain guild-crest-ring" />
+      <p id="lightbox-caption" class="text-center text-sm font-medium text-white mt-3"></p>
+      <button onclick="closeModal('lightbox-modal')" class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-[#1e1b18] border border-[#c8a258]/50 text-white flex items-center justify-center hover:bg-black shadow-lg">✕</button>
     </div>
   </div>
 
   <!-- ===================================================================== -->
   <!-- MODAL 4: MANAGE GROW TENTS                                            -->
   <!-- ===================================================================== -->
-  <div id="tent-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+  <div id="tent-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+    <div class="guild-panel border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-[#a68246]/25 flex items-center justify-between bg-[#f3ede2]/70 dark:bg-white/5">
         <div>
-          <h3 class="text-lg font-bold">Manage Grow Tents</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Organize your grow spaces & assign color tags</p>
+          <h3 class="text-lg font-bold tracking-tight text-[#1e1b18] dark:text-stone-100">Manage Grow Tents</h3>
+          <p class="text-xs text-stone-600 dark:text-stone-400">Organize your grow spaces & assign color badges</p>
         </div>
-        <button onclick="closeModal('tent-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <button onclick="closeModal('tent-modal')" class="p-1.5 rounded-lg text-stone-500 hover:text-[#1e1b18] dark:hover:text-stone-200 hover:bg-[#a68246]/15">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -622,23 +701,23 @@
         </div>
 
         <!-- Add New Tent Form -->
-        <form onsubmit="addNewTent(event)" class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
-          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">+ Add Additional Grow Space</h4>
+        <form onsubmit="addNewTent(event)" class="pt-4 border-t border-[#a68246]/25 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">+ Add New Grow Tent</h4>
           <div class="grid grid-cols-3 gap-2.5">
             <div class="col-span-2">
-              <input type="text" id="new-tent-name" required placeholder="e.g., 2x4 Drying Tent" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="text" id="new-tent-name" required placeholder="e.g., 2x4 Drying Tent" class="w-full px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
             </div>
             <div>
-              <select id="new-tent-color" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="emerald">Emerald</option>
-                <option value="amber">Amber</option>
+              <select id="new-tent-color" class="w-full px-2.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
+                <option value="emerald">Teal</option>
+                <option value="amber">Orange</option>
                 <option value="sky">Sky Blue</option>
                 <option value="purple">Purple</option>
                 <option value="rose">Rose</option>
               </select>
             </div>
           </div>
-          <button type="submit" class="w-full py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition-colors">
+          <button type="submit" class="w-full py-2 px-4 rounded-xl guild-btn-primary text-white text-xs font-semibold transition-colors">
             Add Tent
           </button>
         </form>
@@ -745,12 +824,12 @@
     // INITIALIZATION & STORAGE
     // =========================================================================
     function initApp() {
-      // Theme setup
+      // Theme setup (defaults to light parchment inspired by guildwars2.com)
       const savedTheme = localStorage.getItem('cannalog_theme');
-      if (savedTheme === 'light') {
-        document.documentElement.classList.remove('dark');
-      } else {
+      if (savedTheme === 'dark') {
         document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
       }
 
       document.getElementById('theme-toggle').addEventListener('click', () => {
@@ -1036,15 +1115,15 @@
         const style = getTentStyle(tent);
         const count = state.plants.filter(p => p.tentId === tent.id).length;
         return `
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+          <div class="p-3 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/30 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
               <span class="w-3 h-3 rounded-full shrink-0 ${style.dot}"></span>
-              <input type="text" value="${escapeHTML(tent.name)}" onchange="renameTent('${tent.id}', this.value)" class="bg-transparent font-semibold text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:underline truncate w-full" />
+              <input type="text" value="${escapeHTML(tent.name)}" onchange="renameTent('${tent.id}', this.value)" class="bg-transparent font-semibold text-sm text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:underline truncate w-full" />
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <span class="text-[11px] text-slate-400">${count} plant${count === 1 ? '' : 's'}</span>
+              <span class="text-[11px] text-stone-500 dark:text-stone-400">${count} plant${count === 1 ? '' : 's'}</span>
               ${state.tents.length > 1 ? `
-                <button onclick="deleteTent('${tent.id}')" title="Remove Tent" class="p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-white dark:hover:bg-slate-800">
+                <button onclick="deleteTent('${tent.id}')" title="Remove Tent" class="p-1 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-[#a68246]/15">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                 </button>
               ` : ''}
@@ -1203,16 +1282,16 @@
 
       const allBtn = document.getElementById('filter-all-btn');
       if (state.selectedPlantId === 'ALL') {
-        allBtn.className = 'w-full py-2 px-3 rounded-xl text-left text-sm font-medium flex items-center justify-between transition-colors bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30';
+        allBtn.className = 'w-full py-2 px-3 rounded-xl text-left text-sm font-semibold flex items-center justify-between transition-colors bg-white text-[#1e1b18] dark:bg-white/10 dark:text-stone-100 border border-[#a68246]/45 shadow-2xs';
       } else {
-        allBtn.className = 'w-full py-2 px-3 rounded-xl text-left text-sm font-medium flex items-center justify-between transition-colors text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent';
+        allBtn.className = 'w-full py-2 px-3 rounded-xl text-left text-sm font-medium flex items-center justify-between transition-colors text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-white/5 border border-transparent';
       }
 
       if (visiblePlants.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-8 px-4 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
-            <p class="text-sm font-medium text-slate-500 dark:text-slate-400">No plants in this view</p>
-            <p class="text-xs text-slate-400 mt-1">Click "Add New Plant" or switch the Grow Tent filter above.</p>
+          <div class="text-center py-8 px-4 border border-dashed border-[#a68246]/40 rounded-2xl bg-white/50 dark:bg-transparent">
+            <p class="text-sm font-semibold text-[#1e1b18] dark:text-stone-200">No plants in this tent</p>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Click "Add New Plant" or switch the Grow Tent filter above.</p>
           </div>
         `;
         return;
@@ -1238,7 +1317,7 @@
           groupHeader = `
             <div class="flex items-center gap-2 pt-2 pb-1 px-1 first:pt-0">
               <span class="w-2 h-2 rounded-full ${tentStyle.dot}"></span>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${escapeHTML(tent.name)}</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">${escapeHTML(tent.name)}</span>
             </div>
           `;
         }
@@ -1246,22 +1325,22 @@
         return `
           ${groupHeader}
           <div onclick="selectPlantFilter('${plant.id}')" class="group p-3 rounded-2xl border transition-all cursor-pointer ${isSelected
-            ? 'bg-emerald-50/70 dark:bg-emerald-500/10 border-emerald-400 dark:border-emerald-500/40 shadow-xs'
-            : 'bg-white dark:bg-slate-900/80 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'}">
+            ? 'bg-white dark:bg-[#23211e] border-emerald-700/60 ring-1 ring-emerald-700/20 shadow-sm'
+            : 'bg-white/80 dark:bg-[#23211e]/80 border-[#a68246]/25 hover:bg-white hover:border-[#a68246]/55'}">
             <div class="flex items-center gap-3">
-              <img src="${imgSrc}" alt="${escapeHTML(plant.name)}" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-slate-700" />
+              <img src="${imgSrc}" alt="${escapeHTML(plant.name)}" class="w-12 h-12 rounded-xl object-cover shrink-0 guild-crest-ring" />
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-1">
-                  <h4 class="font-semibold text-sm truncate">${escapeHTML(plant.name)}</h4>
-                  <button onclick="event.stopPropagation(); openPlantDetailModal('${plant.id}')" title="View Timeline & Chart" class="p-1 rounded-lg text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                  <h4 class="font-semibold text-sm truncate text-[#1e1b18] dark:text-stone-100">${escapeHTML(plant.name)}</h4>
+                  <button onclick="event.stopPropagation(); openPlantDetailModal('${plant.id}')" title="View Timeline & Chart" class="p-1 rounded-lg text-stone-400 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-[#f3ede2] dark:hover:bg-white/10">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                   </button>
                 </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHTML(plant.strain)}</p>
+                <p class="text-xs text-stone-600 dark:text-stone-400 truncate">${escapeHTML(plant.strain)}</p>
                 <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
                   <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${tentStyle.badge}">${escapeHTML(tent.name)}</span>
                   <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${stageClass}">${plant.stage}</span>
-                  <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${age.label}</span>
+                  <span class="text-[11px] font-medium text-stone-600 dark:text-stone-400">${age.label}</span>
                 </div>
               </div>
             </div>
@@ -1467,10 +1546,10 @@
 
         cellsHTML += `
           <div onclick="openDayModal('${isoDate}')" class="min-h-[96px] sm:min-h-[118px] p-1.5 sm:p-2 transition-colors cursor-pointer flex flex-col justify-between group
-            ${isCurrentMonth ? 'bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/60' : 'bg-slate-50/70 dark:bg-slate-950/60 text-slate-400 dark:text-slate-600 hover:bg-slate-100/70 dark:hover:bg-slate-900/40'}">
+            ${isCurrentMonth ? 'bg-white dark:bg-[#1a1917] hover:bg-[#faf7f2] dark:hover:bg-[#23211e]' : 'bg-[#f3ede2]/55 dark:bg-[#141312] text-stone-400 dark:text-stone-600 hover:bg-[#f3ede2]/85'}">
             <div class="flex items-center justify-between mb-1">
-              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold
-                ${isToday ? 'bg-emerald-600 text-white shadow-xs' : ''}">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold
+                ${isToday ? 'bg-emerald-700 text-white ring-1 ring-[#c8a258] shadow-xs' : ''}">
                 ${cellDay}
               </span>
               ${singlePlantAgeTag}
@@ -1630,8 +1709,8 @@
 
       if (dayLogs.length === 0) {
         container.innerHTML = `
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400">
-            No entries recorded for this date yet. Use the form below to log feedings, trims, measurements, or photos.
+          <div class="p-4 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-dashed border-[#a68246]/35 text-center text-xs text-stone-500 dark:text-stone-400">
+            No activities logged for this date yet. Use the form below to record feedings, trims, measurements, or photos.
           </div>
         `;
         return;
@@ -1661,35 +1740,35 @@
         }
 
         return `
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 flex items-start justify-between gap-3">
+          <div class="p-3.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/25 flex items-start justify-between gap-3">
             <div class="space-y-1.5 min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${meta.badgeClass}">${meta.icon} ${meta.label}</span>
-                <span class="text-xs font-bold">${plant ? escapeHTML(plant.name) : 'Unknown Plant'}</span>
+                <span class="text-xs font-bold text-[#1e1b18] dark:text-stone-100">${plant ? escapeHTML(plant.name) : 'Unknown Plant'}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${tentStyle.badge}">${escapeHTML(tent.name)}</span>
-                <span class="text-[11px] text-slate-400">(${ageInfo})</span>
+                <span class="text-[11px] text-stone-500">(${ageInfo})</span>
               </div>
 
               ${detailsPills.length > 0 ? `
                 <div class="flex flex-wrap gap-1.5 pt-0.5">
-                  ${detailsPills.map(pill => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">${escapeHTML(pill)}</span>`).join('')}
+                  ${detailsPills.map(pill => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-[#1a1917] border border-[#a68246]/25 text-stone-700 dark:text-stone-200">${escapeHTML(pill)}</span>`).join('')}
                 </div>
               ` : ''}
 
-              ${log.notes ? `<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHTML(log.notes)}</p>` : ''}
+              ${log.notes ? `<p class="text-xs text-stone-700 dark:text-stone-300 leading-relaxed">${escapeHTML(log.notes)}</p>` : ''}
 
               ${log.photo ? `
                 <div class="pt-1">
-                  <img src="${log.photo}" onclick="openLightbox('${log.photo}', '${escapeHTML((plant?.name || '') + ' — ' + formatPrettyDate(log.date))}')" class="w-20 h-20 rounded-xl object-cover border border-slate-300 dark:border-slate-700 cursor-zoom-in hover:opacity-90 transition-opacity" />
+                  <img src="${log.photo}" onclick="openLightbox('${log.photo}', '${escapeHTML((plant?.name || '') + ' — ' + formatPrettyDate(log.date))}')" class="w-20 h-20 rounded-xl object-cover guild-crest-ring cursor-zoom-in hover:opacity-90 transition-opacity" />
                 </div>
               ` : ''}
             </div>
 
             <div class="flex items-center gap-1 shrink-0">
-              <button onclick="editLogEntry('${log.id}')" title="Edit Entry" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-500 hover:bg-white dark:hover:bg-slate-800">
+              <button onclick="editLogEntry('${log.id}')" title="Edit Entry" class="p-1.5 rounded-lg text-stone-500 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-[#f3ede2] dark:hover:bg-white/10">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
               </button>
-              <button onclick="deleteLogEntry('${log.id}')" title="Delete Entry" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-white dark:hover:bg-slate-800">
+              <button onclick="deleteLogEntry('${log.id}')" title="Delete Entry" class="p-1.5 rounded-lg text-stone-500 hover:text-rose-600 hover:bg-[#f3ede2] dark:hover:bg-white/10">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
               </button>
             </div>
@@ -1863,21 +1942,21 @@
       const latestHeight = heightLogs.length > 0 ? `${heightLogs[heightLogs.length - 1].height} cm` : '—';
 
       document.getElementById('detail-stats-grid').innerHTML = `
-        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
-          <p class="text-[11px] text-slate-400 uppercase font-semibold">Current Age</p>
-          <p class="text-base font-bold mt-0.5">${age.label}</p>
+        <div class="p-3.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/25">
+          <p class="text-[10px] text-[#6e5730] dark:text-[#c8a258] uppercase font-bold tracking-wider">Current Age</p>
+          <p class="text-base font-bold mt-0.5 text-[#1e1b18] dark:text-stone-100">${age.label}</p>
         </div>
-        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
-          <p class="text-[11px] text-slate-400 uppercase font-semibold">Latest Height</p>
-          <p class="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">${latestHeight}</p>
+        <div class="p-3.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/25">
+          <p class="text-[10px] text-[#6e5730] dark:text-[#c8a258] uppercase font-bold tracking-wider">Latest Height</p>
+          <p class="text-base font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">${latestHeight}</p>
         </div>
-        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
-          <p class="text-[11px] text-slate-400 uppercase font-semibold">Feedings Logged</p>
-          <p class="text-base font-bold text-sky-600 dark:text-sky-400 mt-0.5">${feedCount}</p>
+        <div class="p-3.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/25">
+          <p class="text-[10px] text-[#6e5730] dark:text-[#c8a258] uppercase font-bold tracking-wider">Feedings Logged</p>
+          <p class="text-base font-bold text-sky-700 dark:text-sky-400 mt-0.5">${feedCount}</p>
         </div>
-        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
-          <p class="text-[11px] text-slate-400 uppercase font-semibold">Trims & Training</p>
-          <p class="text-base font-bold text-amber-600 dark:text-amber-400 mt-0.5">${trimCount}</p>
+        <div class="p-3.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/25">
+          <p class="text-[10px] text-[#6e5730] dark:text-[#c8a258] uppercase font-bold tracking-wider">Trims & Training</p>
+          <p class="text-base font-bold text-amber-700 dark:text-amber-400 mt-0.5">${trimCount}</p>
         </div>
       `;
 
@@ -1888,24 +1967,24 @@
       const reversedLogs = [...plantLogs].reverse();
 
       if (reversedLogs.length === 0) {
-        timelineContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No timeline logs recorded for this plant yet.</p>`;
+        timelineContainer.innerHTML = `<p class="text-xs text-stone-500 text-center py-6">No timeline logs recorded for this plant yet.</p>`;
       } else {
         timelineContainer.innerHTML = reversedLogs.map(log => {
           const meta = LOG_TYPE_META[log.type] || LOG_TYPE_META.note;
           const logAge = calculatePlantAge(plant.startDate, log.date).label;
           return `
-            <div class="relative pl-6 pb-4 border-l-2 border-slate-200 dark:border-slate-800 last:border-transparent last:pb-0">
-              <span class="absolute -left-[7px] top-1 w-3 h-3 rounded-full ${meta.dotClass} ring-4 ring-white dark:ring-slate-900"></span>
-              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1.5">
+            <div class="relative pl-6 pb-4 border-l-2 border-[#a68246]/35 last:border-transparent last:pb-0">
+              <span class="absolute -left-[7px] top-1 w-3 h-3 rounded-full ${meta.dotClass} ring-4 ring-white dark:ring-[#1a1917]"></span>
+              <div class="p-3.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/25 space-y-1.5">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold">${formatPrettyDate(log.date)}</span>
-                    <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">${logAge}</span>
+                    <span class="text-xs font-bold text-[#1e1b18] dark:text-stone-100">${formatPrettyDate(log.date)}</span>
+                    <span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">${logAge}</span>
                   </div>
                   <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${meta.badgeClass}">${meta.icon} ${meta.label}</span>
                 </div>
-                ${log.notes ? `<p class="text-xs text-slate-600 dark:text-slate-300">${escapeHTML(log.notes)}</p>` : ''}
-                ${log.photo ? `<img src="${log.photo}" onclick="openLightbox('${log.photo}', '${escapeHTML(plant.name + ' • ' + logAge)}')" class="w-24 h-24 rounded-xl object-cover border border-slate-300 dark:border-slate-700 cursor-zoom-in mt-1" />` : ''}
+                ${log.notes ? `<p class="text-xs text-stone-700 dark:text-stone-300">${escapeHTML(log.notes)}</p>` : ''}
+                ${log.photo ? `<img src="${log.photo}" onclick="openLightbox('${log.photo}', '${escapeHTML(plant.name + ' • ' + logAge)}')" class="w-24 h-24 rounded-xl object-cover guild-crest-ring cursor-zoom-in mt-1" />` : ''}
               </div>
             </div>
           `;
@@ -2036,7 +2115,7 @@
 
     function getDefaultPlantAvatar(name) {
       const initial = (name || 'P').charAt(0).toUpperCase();
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#065f46"/><text x="50" y="62" font-family="Inter, sans-serif" font-size="42" font-weight="bold" fill="#6ee7b7" text-anchor="middle">${initial}</text></svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="#15803d"/><rect x="4" y="4" width="92" height="92" rx="14" fill="none" stroke="#c8a258" stroke-width="2.5" stroke-opacity="0.75"/><text x="50" y="64" font-family="Inter, sans-serif" font-size="42" font-weight="700" fill="#faf7f2" text-anchor="middle">${initial}</text></svg>`;
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
