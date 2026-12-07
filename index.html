@@ -96,91 +96,91 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Main App Wrapper -->
-  <div class="min-h-screen flex flex-col lg:flex-row">
-
-    <!-- Mobile Top Header -->
-    <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-[#f3ede2] dark:bg-[#1a1917] border-b border-[#a68246]/30 sticky top-0 z-30">
-      <div class="flex items-center gap-2.5">
-        <button id="mobile-menu-btn" class="p-2 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-[#a68246]/15">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-900 guild-crest-ring flex items-center justify-center text-[#f7e7c4] shadow-sm">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 2 10.5 7 10.5 10.5C10.5 11.2 10.7 11.8 11 12.3C9.2 10.6 6.5 9.5 4 9.5C4 9.5 6 13.5 9.5 14.5C7.2 14.8 5 16 3.5 17.5C3.5 17.5 7 18.2 10.2 16.8C9.6 18.2 9.5 19.8 10 21H14C14.5 19.8 14.4 18.2 13.8 16.8C17 18.2 20.5 17.5 20.5 17.5C19 16 16.8 14.8 14.5 14.5C18 13.5 20 9.5 20 9.5C17.5 9.5 14.8 10.6 13 12.3C13.3 11.8 13.5 11.2 13.5 10.5C13.5 7 12 2 12 2Z"/></svg>
-          </div>
-          <span class="font-bold text-lg tracking-tight text-[#1e1b18] dark:text-stone-100">CannaLog</span>
+  <!-- ===================================================================== -->
+  <!-- USER PROFILE GATE / LOGIN & REGISTRATION SCREEN                       -->
+  <!-- ===================================================================== -->
+  <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#faf7f2]/95 dark:bg-[#141312]/95 backdrop-blur-md overflow-y-auto">
+    <div class="guild-panel border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden my-auto">
+      <div class="px-6 py-5 border-b border-[#a68246]/25 bg-gradient-to-b from-[#f3ede2] to-[#faf7f2] dark:from-[#23211e] dark:to-[#1a1917] flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-900 guild-crest-ring flex items-center justify-center text-[#f7e7c4] shrink-0">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 2 10.5 7 10.5 10.5C10.5 11.2 10.7 11.8 11 12.3C9.2 10.6 6.5 9.5 4 9.5C4 9.5 6 13.5 9.5 14.5C7.2 14.8 5 16 3.5 17.5C3.5 17.5 7 18.2 10.2 16.8C9.6 18.2 9.5 19.8 10 21H14C14.5 19.8 14.4 18.2 13.8 16.8C17 18.2 20.5 17.5 20.5 17.5C19 16 16.8 14.8 14.5 14.5C18 13.5 20 9.5 20 9.5C17.5 9.5 14.8 10.6 13 12.3C13.3 11.8 13.5 11.2 13.5 10.5C13.5 7 12 2 12 2Z"/></svg>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold tracking-tight text-[#1e1b18] dark:text-stone-100">CannaLog Profiles</h2>
+          <p class="text-xs text-[#7a6035] dark:text-[#c8a258] font-medium">Password-protected grower workspaces</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="openPlantModal()" class="px-3 py-1.5 rounded-xl guild-btn-primary text-white text-xs font-semibold flex items-center gap-1">
-          <span>+ Plant</span>
-        </button>
-      </div>
-    </header>
 
-    <!-- Mobile Backdrop -->
-    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
-
-    <!-- Left Sidebar: Plant Roster & Tents -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-80 bg-[#f3ede2] dark:bg-[#1a1917] border-r border-[#a68246]/30 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
-      <!-- Brand Header -->
-      <div class="p-5 border-b border-[#a68246]/25 flex items-center justify-between bg-gradient-to-b from-white/50 to-transparent dark:from-white/5">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-900 guild-crest-ring flex items-center justify-center text-[#f7e7c4] shadow-sm">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 2 10.5 7 10.5 10.5C10.5 11.2 10.7 11.8 11 12.3C9.2 10.6 6.5 9.5 4 9.5C4 9.5 6 13.5 9.5 14.5C7.2 14.8 5 16 3.5 17.5C3.5 17.5 7 18.2 10.2 16.8C9.6 18.2 9.5 19.8 10 21H14C14.5 19.8 14.4 18.2 13.8 16.8C17 18.2 20.5 17.5 20.5 17.5C19 16 16.8 14.8 14.5 14.5C18 13.5 20 9.5 20 9.5C17.5 9.5 14.8 10.6 13 12.3C13.3 11.8 13.5 11.2 13.5 10.5C13.5 7 12 2 12 2Z"/></svg>
-          </div>
-          <div>
-            <h1 class="font-bold text-lg tracking-tight leading-none text-[#1e1b18] dark:text-stone-100">CannaLog</h1>
-            <p class="text-xs font-medium text-[#7a6035] dark:text-[#c8a258] mt-1">Cultivation & Growth Tracker</p>
-          </div>
-        </div>
-        <button id="theme-toggle" title="Toggle Light / Dark Theme" class="p-2 rounded-xl text-stone-700 hover:bg-[#a68246]/15 dark:text-stone-300 dark:hover:bg-white/10 border border-transparent hover:border-[#a68246]/30 transition-colors">
-          <!-- Sun icon (shown in dark mode) -->
-          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <!-- Moon icon (shown in light mode) -->
-          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-        </button>
-      </div>
-
-      <!-- Add Plant CTA & Filter All -->
-      <div class="p-4 space-y-3 border-b border-[#a68246]/25">
-        <button onclick="openPlantModal()" class="w-full py-2.5 px-4 rounded-xl guild-btn-primary text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-          Add New Plant
-        </button>
-
-        <!-- Grow Tent Filter & Manager -->
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label for="sidebar-tent-filter" class="text-[11px] font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">Grow Tent</label>
-            <button onclick="openTentModal()" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1">
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-              Manage Tents
-            </button>
-          </div>
-          <select id="sidebar-tent-filter" onchange="selectTentFilter(this.value)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#23211e] border border-[#a68246]/35 text-xs font-medium text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
-            <!-- Populated dynamically -->
-          </select>
-        </div>
-
-        <button id="filter-all-btn" onclick="selectPlantFilter('ALL')" class="w-full py-2 px-3 rounded-xl text-left text-sm font-semibold flex items-center justify-between transition-colors bg-white text-[#1e1b18] dark:bg-white/10 dark:text-stone-100 border border-[#a68246]/45 shadow-2xs">
-          <span class="flex items-center gap-2">
-            <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-            <span id="filter-all-label">All Active Plants</span>
-          </span>
-          <span id="total-plants-count" class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#f3ede2] text-[#6e5730] dark:bg-white/10 dark:text-stone-200 border border-[#a68246]/30">0</span>
-        </button>
-
-        <!-- Roster Sort Toggle -->
-        <div class="flex items-center justify-between text-[11px] text-stone-600 dark:text-stone-400 px-1 pt-0.5">
-          <span>Roster Order:</span>
-          <button id="roster-sort-btn" onclick="toggleRosterSort()" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
-            Grouped by Tent
+      <div class="p-6 space-y-5">
+        <!-- Auth Mode Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#f3ede2] dark:bg-[#23211e] border border-[#a68246]/25">
+          <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1a1917] text-[#1e1b18] dark:text-stone-100 shadow-2xs transition-colors">
+            Sign In
+          </button>
+          <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-xs font-semibold text-stone-600 dark:text-stone-400 hover:text-[#1e1b18] dark:hover:text-stone-200 transition-colors">
+            Create Profile
           </button>
         </div>
-      </div>
 
+        <!-- Existing Profiles Quick Selector (Login Mode) -->
+        <div id="existing-profiles-section" class="space-y-2">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">Saved Grower Profiles</label>
+          <div id="saved-profiles-list" class="flex flex-wrap gap-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-profile-form" onsubmit="handleProfileLogin(event)" class="space-y-3.5">
+          <div>
+            <label for="login-username" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Profile Name *</label>
+            <input type="text" id="login-username" required autocomplete="username" placeholder="e.g., grower_one" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+          </div>
+          <div>
+            <label for="login-password" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Password *</label>
+            <input type="password" id="login-password" required autocomplete="current-password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+          </div>
+          <p id="login-error-msg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl guild-btn-primary text-white font-semibold text-sm transition-all">
+            Unlock Grow Workspace
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-profile-form" onsubmit="handleProfileRegister(event)" class="hidden space-y-3.5">
+          <div>
+            <label for="register-display-name" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Display Name *</label>
+            <input type="text" id="register-display-name" required placeholder="e.g., Alex or Tent Master" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+          </div>
+          <div>
+            <label for="register-username" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Profile Login ID *</label>
+            <input type="text" id="register-username" required autocomplete="username" placeholder="e.g., alex_grow" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="register-password" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Password *</label>
+              <input type="password" id="register-password" required minlength="4" autocomplete="new-password" placeholder="At least 4 chars" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+            </div>
+            <div>
+              <label for="register-password-confirm" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Confirm Password *</label>
+              <input type="password" id="register-password-confirm" required minlength="4" autocomplete="new-password" placeholder="Repeat password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm text-[#1e1b18] dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+            </div>
+          </div>
+          <p id="register-error-msg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl guild-btn-primary text-white font-semibold text-sm transition-all">
+            Create & Enter Workspace
+          </button>
+        </form>
+
+        <p class="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed pt-1 border-t border-[#a68246]/20">
+          Each profile keeps its own tents, plants, and calendar logs. Passwords are salted and hashed locally with SHA-256.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Wrapper -->
+  <div id="main-app-wrapper" class="min-h-screen flex flex-col lg:flex-row hidden">
       <!-- Plants List -->
       <div class="flex-1 overflow-y-auto p-4 space-y-2.5" id="plant-list-container">
         <!-- Plant cards injected here -->
@@ -221,15 +221,15 @@
           <div class="flex items-center gap-4">
             <img id="banner-plant-img" src="" alt="Plant" class="w-14 h-14 rounded-xl object-cover guild-crest-ring bg-[#f3ede2] dark:bg-[#23211e]" />
             <div>
-              <div class="flex items-center gap-2.5 flex-wrap">
-                <h2 id="banner-plant-name" class="text-xl font-bold tracking-tight text-[#1e1b18] dark:text-stone-100">Plant Name</h2>
-                <span id="banner-plant-tent" class="text-xs font-semibold px-2.5 py-0.5 rounded-full">2x2 Vivosun</span>
-                <span id="banner-plant-stage" class="text-xs font-semibold px-2.5 py-0.5 rounded-full">Vegetative</span>
-                <span id="banner-plant-age" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#f3ede2] text-[#6e5730] dark:bg-white/10 dark:text-stone-200 border border-[#a68246]/30">Day 1 • Week 1</span>
-              </div>
-              <p id="banner-plant-meta" class="text-sm text-stone-600 dark:text-stone-400 mt-1">Strain • Medium • Germinated Date</p>
-            </div>
+            <h1 class="font-bold text-lg tracking-tight leading-none text-[#1e1b18] dark:text-stone-100">CannaLog</h1>
+            <p id="sidebar-active-user-label" class="text-xs font-medium text-[#7a6035] dark:text-[#c8a258] mt-1">Cultivation & Growth Tracker</p>
           </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="openProfileSettingsModal()" title="Manage Profile & Password" class="p-2 rounded-xl text-stone-700 hover:bg-[#a68246]/15 dark:text-stone-300 dark:hover:bg-white/10 border border-transparent hover:border-[#a68246]/30 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          </button>
+          <button id="theme-toggle" title="Toggle Light / Dark Theme" class="p-2 rounded-xl text-stone-700 hover:bg-[#a68246]/15 dark:text-stone-300 dark:hover:bg-white/10 border border-transparent hover:border-[#a68246]/30 transition-colors">
           <div class="flex items-center gap-2 flex-wrap">
             <button onclick="openPlantDetailModal(state.selectedPlantId)" class="px-3.5 py-2 rounded-xl bg-emerald-700/10 hover:bg-emerald-700/20 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 border border-emerald-700/25 text-xs font-semibold flex items-center gap-1.5 transition-colors">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
@@ -740,6 +740,56 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: USER PROFILE SETTINGS, SWITCHING & PASSWORD CHANGE           -->
+  <!-- ===================================================================== -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+    <div class="guild-panel border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]">
+      <div class="px-6 py-4 border-b border-[#a68246]/25 flex items-center justify-between shrink-0 bg-[#f3ede2] dark:bg-[#23211e]">
+        <div>
+          <h3 class="text-lg font-bold tracking-tight text-[#1e1b18] dark:text-stone-100">Grower Profile</h3>
+          <p id="profile-modal-subtitle" class="text-xs text-stone-600 dark:text-stone-400">Signed in user details & password settings</p>
+        </div>
+        <button onclick="closeModal('profile-modal')" class="p-1.5 rounded-lg text-stone-500 hover:text-[#1e1b18] dark:hover:text-stone-200 hover:bg-[#a68246]/15">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 overflow-y-auto">
+        <form id="profile-update-form" onsubmit="updateProfileDetails(event)" class="space-y-3.5">
+          <div>
+            <label for="profile-edit-display-name" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Display Name *</label>
+            <input type="text" id="profile-edit-display-name" required class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+          </div>
+
+          <div class="pt-2 border-t border-[#a68246]/20 space-y-3">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">Change Password (Optional)</p>
+            <div>
+              <label for="profile-current-password" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Current Password</label>
+              <input type="password" id="profile-current-password" autocomplete="current-password" placeholder="Required only if changing password" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+            </div>
+            <div>
+              <label for="profile-new-password" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">New Password</label>
+              <input type="password" id="profile-new-password" minlength="4" autocomplete="new-password" placeholder="At least 4 characters" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="submit" class="px-4 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold">Save Profile</button>
+          </div>
+        </form>
+
+        <div class="pt-4 border-t border-[#a68246]/25 flex items-center justify-between gap-2">
+          <button type="button" onclick="logoutCurrentProfile()" class="px-4 py-2 rounded-xl bg-rose-600/10 hover:bg-rose-600/20 text-rose-700 dark:text-rose-300 border border-rose-600/25 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            Lock / Switch Profile
+          </button>
+          <button type="button" onclick="closeModal('profile-modal')" class="px-4 py-2 rounded-xl bg-white dark:bg-[#1a1917] border border-[#a68246]/35 text-xs font-semibold">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
@@ -779,13 +829,13 @@
     // =========================================================================
     // STATE & CONSTANTS
     // =========================================================================
-    const STORAGE_KEY = 'cannalog_cultivation_data_v1';
-    const CLOUD_CONFIG_KEY = 'cannalog_cloud_config_v1';
+    const PROFILES_KEY = 'cannalog_user_profiles_v1';
+    const ACTIVE_USER_KEY = 'cannalog_active_user_id_v1';
+    const BASE_STORAGE_KEY = 'cannalog_cultivation_data_v1';
+    const BASE_CLOUD_CONFIG_KEY = 'cannalog_cloud_config_v1';
 
-    const DEFAULT_TENTS = [
-      { id: 'tent-vivosun-2x2', name: '2x2 Vivosun', color: 'emerald' },
-      { id: 'tent-spiderfarmer-2x2', name: '2x2 Spider Farmer', color: 'amber' }
-    ];
+    let STORAGE_KEY = BASE_STORAGE_KEY;
+    let CLOUD_CONFIG_KEY = BASE_CLOUD_CONFIG_KEY;
 
     const TENT_COLOR_STYLES = {
       emerald: {
@@ -855,6 +905,7 @@
     };
 
     let state = {
+      currentUser: null,
       tents: [],
       plants: [],
       logs: [],
@@ -897,7 +948,212 @@
 
       document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleSidebar(true));
 
-      // Load saved data or seed initial demo plants
+      const profiles = getSavedProfiles();
+      const activeUserId = localStorage.getItem(ACTIVE_USER_KEY);
+      const matchedUser = profiles.find(u => u.id === activeUserId);
+
+      if (matchedUser) {
+        activateUserWorkspace(matchedUser);
+      } else {
+        showAuthGate('login');
+      }
+    }
+
+    // =========================================================================
+    // USER PROFILES & PASSWORD AUTHENTICATION
+    // =========================================================================
+    function getSavedProfiles() {
+      try {
+        const raw = localStorage.getItem(PROFILES_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveProfilesList(profiles) {
+      localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+    }
+
+    async function hashPasswordWithSalt(password, salt) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(`${salt}:${password}`);
+      if (window.crypto && window.crypto.subtle) {
+        const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Fallback hash if crypto.subtle is unavailable in an insecure context
+      let h = 2166136261;
+      const str = `${salt}:${password}`;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function showAuthGate(mode = 'login', prefillUsername = '') {
+      document.getElementById('main-app-wrapper').classList.add('hidden');
+      document.getElementById('auth-gate').classList.remove('hidden');
+      document.getElementById('auth-gate').classList.add('flex');
+
+      const profiles = getSavedProfiles();
+      const listEl = document.getElementById('saved-profiles-list');
+      const sectionEl = document.getElementById('existing-profiles-section');
+
+      if (profiles.length === 0) {
+        sectionEl.classList.add('hidden');
+        mode = 'register';
+      } else {
+        sectionEl.classList.remove('hidden');
+        listEl.innerHTML = profiles.map(p => `
+          <button type="button" onclick="selectQuickProfile('${escapeHTML(p.username)}')" class="px-3 py-1.5 rounded-xl bg-[#faf7f2] hover:bg-emerald-700/10 dark:bg-[#23211e] dark:hover:bg-emerald-500/15 border border-[#a68246]/35 text-xs font-semibold text-[#1e1b18] dark:text-stone-100 flex items-center gap-1.5 transition-colors">
+            <span class="w-5 h-5 rounded-full bg-emerald-700 text-white text-[10px] font-bold flex items-center justify-center">${escapeHTML((p.displayName || p.username).charAt(0).toUpperCase())}</span>
+            <span>${escapeHTML(p.displayName || p.username)}</span>
+          </button>
+        `).join('');
+      }
+
+      if (prefillUsername) {
+        document.getElementById('login-username').value = prefillUsername;
+        document.getElementById('login-password').value = '';
+        document.getElementById('login-password').focus();
+      }
+
+      switchAuthTab(mode);
+    }
+
+    function selectQuickProfile(username) {
+      switchAuthTab('login');
+      document.getElementById('login-username').value = username;
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-error-msg').classList.add('hidden');
+      document.getElementById('login-password').focus();
+    }
+
+    function switchAuthTab(mode) {
+      const loginBtn = document.getElementById('tab-login-btn');
+      const regBtn = document.getElementById('tab-register-btn');
+      const loginForm = document.getElementById('login-profile-form');
+      const regForm = document.getElementById('register-profile-form');
+
+      document.getElementById('login-error-msg').classList.add('hidden');
+      document.getElementById('register-error-msg').classList.add('hidden');
+
+      if (mode === 'register') {
+        regBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1a1917] text-[#1e1b18] dark:text-stone-100 shadow-2xs transition-colors';
+        loginBtn.className = 'py-2 rounded-lg text-xs font-semibold text-stone-600 dark:text-stone-400 hover:text-[#1e1b18] dark:hover:text-stone-200 transition-colors';
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+      } else {
+        loginBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1a1917] text-[#1e1b18] dark:text-stone-100 shadow-2xs transition-colors';
+        regBtn.className = 'py-2 rounded-lg text-xs font-semibold text-stone-600 dark:text-stone-400 hover:text-[#1e1b18] dark:hover:text-stone-200 transition-colors';
+        regForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+      }
+    }
+
+    async function handleProfileLogin(event) {
+      event.preventDefault();
+      const usernameInput = document.getElementById('login-username').value.trim().toLowerCase();
+      const passwordInput = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error-msg');
+      errEl.classList.add('hidden');
+
+      const profiles = getSavedProfiles();
+      const user = profiles.find(p => p.username.toLowerCase() === usernameInput);
+      if (!user) {
+        errEl.textContent = 'No grower profile found with that name.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const candidateHash = await hashPasswordWithSalt(passwordInput, user.salt);
+      if (candidateHash !== user.passwordHash) {
+        errEl.textContent = 'Incorrect password. Please try again.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('login-password').value = '';
+      activateUserWorkspace(user);
+      showToast(`Welcome back, ${user.displayName || user.username}!`, 'success');
+    }
+
+    async function handleProfileRegister(event) {
+      event.preventDefault();
+      const displayName = document.getElementById('register-display-name').value.trim();
+      const username = document.getElementById('register-username').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      const password = document.getElementById('register-password').value;
+      const confirmPwd = document.getElementById('register-password-confirm').value;
+      const errEl = document.getElementById('register-error-msg');
+      errEl.classList.add('hidden');
+
+      if (!username || username.length < 2) {
+        errEl.textContent = 'Please enter a valid profile login ID (at least 2 letters/numbers).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (password.length < 4) {
+        errEl.textContent = 'Password must be at least 4 characters long.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (password !== confirmPwd) {
+        errEl.textContent = 'Passwords do not match.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const profiles = getSavedProfiles();
+      if (profiles.some(p => p.username.toLowerCase() === username)) {
+        errEl.textContent = 'That profile login ID is already taken.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const salt = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+      const passwordHash = await hashPasswordWithSalt(password, salt);
+
+      const newUser = {
+        id: `user-${username}-${Date.now().toString(36)}`,
+        username,
+        displayName: displayName || username,
+        salt,
+        passwordHash,
+        createdAt: new Date().toISOString()
+      };
+
+      profiles.push(newUser);
+      saveProfilesList(profiles);
+      document.getElementById('register-profile-form').reset();
+
+      activateUserWorkspace(newUser, true);
+      showToast(`Created profile for ${newUser.displayName}!`, 'success');
+    }
+
+    function activateUserWorkspace(user, isBrandNewProfile = false) {
+      state.currentUser = user;
+      localStorage.setItem(ACTIVE_USER_KEY, user.id);
+
+      STORAGE_KEY = `${BASE_STORAGE_KEY}_${user.id}`;
+      CLOUD_CONFIG_KEY = `${BASE_CLOUD_CONFIG_KEY}_${user.id}`;
+
+      const subtitleEl = document.getElementById('sidebar-active-user-label');
+      if (subtitleEl) {
+        subtitleEl.textContent = `Grower: ${user.displayName || user.username}`;
+      }
+
+      document.getElementById('auth-gate').classList.add('hidden');
+      document.getElementById('auth-gate').classList.remove('flex');
+      document.getElementById('main-app-wrapper').classList.remove('hidden');
+
+      state.selectedTentId = 'ALL';
+      state.selectedPlantId = 'ALL';
+
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         try {
@@ -908,13 +1164,24 @@
           state.plants = parsed.plants || [];
           state.logs = parsed.logs || [];
 
-          // Migrate any legacy plants missing a tentId to the first tent
           state.plants.forEach(p => {
             if (!p.tentId) p.tentId = state.tents[0]?.id || 'UNASSIGNED';
           });
-
-          // Ensure user's 2 Voidwalker photoperiod plants in the 2x2 Spider Farmer tent are added
           ensureVoidwalkerPlants();
+        } catch (e) {
+          seedDemoData();
+        }
+      } else if (!isBrandNewProfile && localStorage.getItem(BASE_STORAGE_KEY)) {
+        // Migrate existing unauthenticated grow data into the first created profile
+        try {
+          const legacyParsed = JSON.parse(localStorage.getItem(BASE_STORAGE_KEY));
+          state.tents = (Array.isArray(legacyParsed.tents) && legacyParsed.tents.length > 0)
+            ? legacyParsed.tents
+            : JSON.parse(JSON.stringify(DEFAULT_TENTS));
+          state.plants = legacyParsed.plants || [];
+          state.logs = legacyParsed.logs || [];
+          ensureVoidwalkerPlants();
+          persistState();
         } catch (e) {
           seedDemoData();
         }
@@ -925,7 +1192,6 @@
       renderAll();
       updateCloudStatusUI();
 
-      // Initialize Cloud Sync if configured or environment token provided
       const startCloudIfReady = () => {
         if (window.__CANNALOG_CLOUD__) {
           initCloudSync();
@@ -934,6 +1200,83 @@
         }
       };
       startCloudIfReady();
+    }
+
+    function openProfileSettingsModal() {
+      if (!state.currentUser) return;
+      document.getElementById('profile-modal-subtitle').textContent = `Login ID: @${state.currentUser.username}`;
+      document.getElementById('profile-edit-display-name').value = state.currentUser.displayName || state.currentUser.username;
+      document.getElementById('profile-current-password').value = '';
+      document.getElementById('profile-new-password').value = '';
+      openModal('profile-modal');
+    }
+
+    async function updateProfileDetails(event) {
+      event.preventDefault();
+      if (!state.currentUser) return;
+
+      const newDisplayName = document.getElementById('profile-edit-display-name').value.trim();
+      const currentPwd = document.getElementById('profile-current-password').value;
+      const newPwd = document.getElementById('profile-new-password').value;
+
+      if (!newDisplayName) {
+        showToast('Display name cannot be empty.', 'error');
+        return;
+      }
+
+      const profiles = getSavedProfiles();
+      const idx = profiles.findIndex(p => p.id === state.currentUser.id);
+      if (idx === -1) return;
+
+      const targetProfile = profiles[idx];
+
+      if (newPwd) {
+        if (!currentPwd) {
+          showToast('Enter your current password to set a new one.', 'error');
+          return;
+        }
+        const currentHash = await hashPasswordWithSalt(currentPwd, targetProfile.salt);
+        if (currentHash !== targetProfile.passwordHash) {
+          showToast('Current password is incorrect.', 'error');
+          return;
+        }
+        if (newPwd.length < 4) {
+          showToast('New password must be at least 4 characters.', 'error');
+          return;
+        }
+        const freshSalt = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+        targetProfile.salt = freshSalt;
+        targetProfile.passwordHash = await hashPasswordWithSalt(newPwd, freshSalt);
+      }
+
+      targetProfile.displayName = newDisplayName;
+      saveProfilesList(profiles);
+      state.currentUser = targetProfile;
+
+      const subtitleEl = document.getElementById('sidebar-active-user-label');
+      if (subtitleEl) {
+        subtitleEl.textContent = `Grower: ${targetProfile.displayName}`;
+      }
+
+      closeModal('profile-modal');
+      showToast('Profile settings saved!', 'success');
+    }
+
+    function logoutCurrentProfile() {
+      if (typeof state.cloud.unsubscribe === 'function') {
+        state.cloud.unsubscribe();
+      }
+      state.cloud.connected = false;
+      state.cloud.enabled = false;
+      state.cloud.db = null;
+      state.cloud.user = null;
+      state.cloud.unsubscribe = null;
+
+      const lastUsername = state.currentUser?.username || '';
+      state.currentUser = null;
+      localStorage.removeItem(ACTIVE_USER_KEY);
+      closeModal('profile-modal');
+      showAuthGate('login', lastUsername);
     }
 
     function ensureVoidwalkerPlants() {
@@ -1126,12 +1469,14 @@
     }
 
     function getSavedCloudSettings() {
+      const userSuffix = state.currentUser?.id ? `-${state.currentUser.id}` : '';
+      const defaultSyncId = `cannalog-ec090${userSuffix || '-main'}`;
       try {
         const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           return {
-            syncId: parsed.syncId || 'cannalog-ec090-main',
+            syncId: parsed.syncId || defaultSyncId,
             firebaseConfig: parsed.firebaseConfig || window.__CANNALOG_DEFAULT_CONFIG__ || null
           };
         }
@@ -1140,7 +1485,7 @@
       }
       if (window.__CANNALOG_DEFAULT_CONFIG__) {
         return {
-          syncId: 'cannalog-ec090-main',
+          syncId: defaultSyncId,
           firebaseConfig: window.__CANNALOG_DEFAULT_CONFIG__
         };
       }
