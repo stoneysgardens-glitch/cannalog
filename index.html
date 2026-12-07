@@ -167,7 +167,7 @@
         </form>
 
         <p class="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed pt-1 border-t border-[#a68246]/20">
-          Each profile keeps its own tents, plants, and calendar logs. Passwords are salted and hashed locally with SHA-256.
+          Each profile keeps its own tents, plants, and calendar logs. Passwords are salted and hashed locally with SHA-256 and synced across devices via Firebase.
         </p>
       </div>
     </div>
@@ -387,7 +387,7 @@
                 </label>
                 <button type="button" id="clear-plant-photo-btn" onclick="clearPlantPhoto()" class="hidden text-xs font-semibold text-rose-600 hover:underline px-1.5 py-1">Remove</button>
               </div>
-              <p class="text-[11px] text-stone-500 dark:text-stone-400">Auto-resized for fast local storage.</p>
+              <p class="text-[11px] text-stone-500 dark:text-stone-400">Auto-resized for fast local &amp; cloud storage.</p>
             </div>
           </div>
 
@@ -800,14 +800,13 @@
   <script>
     const PROFILES_KEY = 'cannalog_user_profiles_v1';
     const ACTIVE_USER_KEY = 'cannalog_active_user_id_v1';
-    const PROFILES_PURGED_KEY = 'cannalog_profiles_purged_v1';
     const BASE_STORAGE_KEY = 'cannalog_cultivation_data_v1';
     const BASE_CLOUD_CONFIG_KEY = 'cannalog_cloud_config_v1';
     const CLOUD_PROFILES_DOC_ID = 'cannalog_shared_grower_profiles';
     const CLOUD_PROFILES_COLLECTION = 'cannalog_app';
     const CLOUD_PROFILES_DOC = 'profiles';
     const DEFAULT_SYNC_ID = 'cannalog-ec090-main';
-    const CLOUD_TIMEOUT_MS = 2500;
+    const CLOUD_TIMEOUT_MS = 4500;
     const memoryStore = new Map();
 
     const DEFAULT_TENTS = [
@@ -908,20 +907,6 @@
         window.localStorage.removeItem(key);
       } catch (_) {}
       memoryStore.delete(key);
-    }
-
-    function purgeExistingProfilesOnce() {
-      if (readStorage(PROFILES_PURGED_KEY) === 'true') return;
-      const existingProfiles = getSavedProfiles();
-      existingProfiles.forEach(p => {
-        if (p?.id) {
-          removeStorage(`${BASE_STORAGE_KEY}_${p.id}`);
-          removeStorage(`${BASE_CLOUD_CONFIG_KEY}_${p.id}`);
-        }
-      });
-      removeStorage(PROFILES_KEY);
-      removeStorage(ACTIVE_USER_KEY);
-      writeStorage(PROFILES_PURGED_KEY, 'true');
     }
 
     function withTimeout(promise, ms = CLOUD_TIMEOUT_MS, fallbackValue = null) {
@@ -1133,14 +1118,34 @@
       const safeRemote = Array.isArray(remoteProfiles) ? remoteProfiles : [];
       const mergedMap = new Map();
 
+      // Prefer canonical profile IDs if present, keeping full credentials so cross-device login works seamlessly
       [...safeRemote, ...localProfiles].forEach(p => {
-        if (p && p.username) {
-          mergedMap.set(String(p.username).toLowerCase(), p);
+        if (!p || !p.username) return;
+        const key = String(p.username).toLowerCase();
+        const existing = mergedMap.get(key);
+        if (!existing) {
+          mergedMap.set(key, p);
+        } else {
+          mergedMap.set(key, {
+            ...existing,
+            ...p,
+            id: existing.id || p.id,
+            salt: p.salt || existing.salt,
+            passwordHash: p.passwordHash || existing.passwordHash
+          });
         }
       });
 
       const mergedList = Array.from(mergedMap.values());
       writeStorage(PROFILES_KEY, JSON.stringify(mergedList));
+
+      if (state.currentUser) {
+        const refreshed = mergedList.find(u => u.id === state.currentUser.id || u.username.toLowerCase() === state.currentUser.username.toLowerCase());
+        if (refreshed) {
+          state.currentUser = refreshed;
+          writeStorage(ACTIVE_USER_KEY, refreshed.id);
+        }
+      }
 
       if (syncBackToCloud && state.cloud.connected && JSON.stringify(mergedList) !== JSON.stringify(safeRemote)) {
         withTimeout(pushProfilesToCloud(mergedList), CLOUD_TIMEOUT_MS, null);
@@ -1182,8 +1187,8 @@
       gate.classList.add('flex');
 
       const profiles = getSavedProfiles();
-      if (profiles.length === 0) {
-        mode = 'register';
+      if (profiles.length === 0 && mode !== 'login') {
+        mode = 'login';
       }
 
       if (prefillUsername) {
@@ -1215,17 +1220,17 @@
         let profiles = getSavedProfiles();
         let user = profiles.find(p => p.username.toLowerCase() === usernameInput);
 
-        if (!user && window.__CANNALOG_CLOUD__) {
-          await withTimeout(initCloudSync(false, true), 1500, null);
+        if (window.__CANNALOG_CLOUD__) {
+          await withTimeout(initCloudSync(false, true), CLOUD_TIMEOUT_MS, null);
           if (state.cloud.connected) {
-            await withTimeout(syncProfilesFromCloud(), 1500, null);
+            await withTimeout(syncProfilesFromCloud(), CLOUD_TIMEOUT_MS, null);
             profiles = getSavedProfiles();
             user = profiles.find(p => p.username.toLowerCase() === usernameInput);
           }
         }
 
         if (!user) {
-          errEl.textContent = 'No grower profile found with that name.';
+          errEl.textContent = 'No grower profile found with that name. Check your login ID or create a profile.';
           errEl.classList.remove('hidden');
           return;
         }
@@ -1237,7 +1242,7 @@
           return;
         }
 
-        activateUserWorkspace(user, false);
+        await activateUserWorkspace(user, false);
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -1280,9 +1285,16 @@
       }
 
       try {
+        if (window.__CANNALOG_CLOUD__) {
+          await withTimeout(initCloudSync(false, true), CLOUD_TIMEOUT_MS, null);
+          if (state.cloud.connected) {
+            await withTimeout(syncProfilesFromCloud(), CLOUD_TIMEOUT_MS, null);
+          }
+        }
+
         const profiles = getSavedProfiles();
         if (profiles.some(p => p.username.toLowerCase() === username)) {
-          errEl.textContent = 'That profile login ID is already taken.';
+          errEl.textContent = 'That profile login ID already exists. Switch to Sign In instead.';
           errEl.classList.remove('hidden');
           return;
         }
@@ -1301,8 +1313,8 @@
         const updatedProfiles = [...profiles, newProfile];
         saveProfilesList(updatedProfiles, true);
         document.getElementById('register-profile-form').reset();
-        activateUserWorkspace(newProfile, true);
-        showToast(`Welcome, ${displayName}! Starting with a blank calendar.`, 'success');
+        await activateUserWorkspace(newProfile, true);
+        showToast(`Welcome, ${displayName}!`, 'success');
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -1311,7 +1323,7 @@
       }
     }
 
-    function activateUserWorkspace(user, isNewProfile = false) {
+    async function activateUserWorkspace(user, isNewProfile = false) {
       state.currentUser = user;
       writeStorage(ACTIVE_USER_KEY, user.id);
 
@@ -1337,7 +1349,7 @@
       renderAll();
 
       if (window.__CANNALOG_CLOUD__) {
-        withTimeout(initCloudSync(false, false, isNewProfile), CLOUD_TIMEOUT_MS, null);
+        await withTimeout(initCloudSync(false, false, isNewProfile), CLOUD_TIMEOUT_MS, null);
       } else {
         window.__onCloudModuleReady = () => withTimeout(initCloudSync(false, false, isNewProfile), CLOUD_TIMEOUT_MS, null);
       }
@@ -1378,7 +1390,7 @@
       state.data = createBlankData();
       saveProfilesList(remainingProfiles, true);
       closeModal('profile-settings-modal');
-      showAuthGate(remainingProfiles.length > 0 ? 'login' : 'register');
+      showAuthGate('login');
       showToast('Profile deleted.', 'info');
     }
 
@@ -1451,8 +1463,8 @@
       showToast('Profile updated.', 'success');
     }
 
-    function getUserStorageKey() {
-      const uid = state.currentUser?.id || 'guest';
+    function getUserStorageKey(userId = null) {
+      const uid = userId || state.currentUser?.id || 'guest';
       return `${BASE_STORAGE_KEY}_${uid}`;
     }
 
@@ -1461,7 +1473,37 @@
         tents: [...DEFAULT_TENTS],
         plants: [],
         logs: [],
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date(0).toISOString()
+      };
+    }
+
+    function mergeById(primaryList, secondaryList) {
+      const map = new Map();
+      (Array.isArray(secondaryList) ? secondaryList : []).forEach(item => {
+        if (item && item.id) map.set(item.id, item);
+      });
+      (Array.isArray(primaryList) ? primaryList : []).forEach(item => {
+        if (item && item.id) map.set(item.id, { ...(map.get(item.id) || {}), ...item });
+      });
+      return Array.from(map.values());
+    }
+
+    function mergeGrowData(localPayload, remotePayload) {
+      const a = localPayload || createBlankData();
+      const b = remotePayload || createBlankData();
+      const timeA = Date.parse(a.updatedAt || 0) || 0;
+      const timeB = Date.parse(b.updatedAt || 0) || 0;
+
+      const newestFirst = timeB >= timeA ? [b, a] : [a, b];
+      const mergedTents = mergeById(newestFirst[0].tents, newestFirst[1].tents);
+      const mergedPlants = mergeById(newestFirst[0].plants, newestFirst[1].plants);
+      const mergedLogs = mergeById(newestFirst[0].logs, newestFirst[1].logs);
+
+      return {
+        tents: mergedTents.length ? mergedTents : [...DEFAULT_TENTS],
+        plants: mergedPlants,
+        logs: mergedLogs,
+        updatedAt: new Date(Math.max(timeA, timeB, Date.now())).toISOString()
       };
     }
 
@@ -1553,21 +1595,27 @@
         } catch (_) {}
       }
       state.data = createBlankData();
-      saveData(state.data, false);
     }
 
-    function saveData(nextData, fromCloud = false) {
+    function persistLocalOnly(payload) {
       state.data = {
-        tents: Array.isArray(nextData?.tents) && nextData.tents.length ? nextData.tents : [...DEFAULT_TENTS],
-        plants: Array.isArray(nextData?.plants) ? nextData.plants : [],
-        logs: Array.isArray(nextData?.logs) ? nextData.logs : [],
-        updatedAt: fromCloud && nextData?.updatedAt ? nextData.updatedAt : new Date().toISOString()
+        tents: Array.isArray(payload?.tents) && payload.tents.length ? payload.tents : [...DEFAULT_TENTS],
+        plants: Array.isArray(payload?.plants) ? payload.plants : [],
+        logs: Array.isArray(payload?.logs) ? payload.logs : [],
+        updatedAt: payload?.updatedAt || new Date().toISOString()
       };
       try {
         writeStorage(getUserStorageKey(), JSON.stringify(state.data));
       } catch (_) {
         showToast('Storage full. Try removing or compressing photos.', 'error');
       }
+    }
+
+    function saveData(nextData, fromCloud = false) {
+      persistLocalOnly({
+        ...nextData,
+        updatedAt: fromCloud && nextData?.updatedAt ? nextData.updatedAt : new Date().toISOString()
+      });
       if (!fromCloud && state.cloud.connected) {
         withTimeout(pushLocalDataToCloud(), CLOUD_TIMEOUT_MS, null);
       }
@@ -1616,6 +1664,14 @@
     }
 
     function getUserCloudDocId(syncId) {
+      const cleanId = String(syncId || DEFAULT_SYNC_ID).replace(/[^a-zA-Z0-9_-]/g, '_');
+      const usernameKey = state.currentUser?.username
+        ? String(state.currentUser.username).toLowerCase().replace(/[^a-zA-Z0-9_-]/g, '_')
+        : 'shared';
+      return `vault_u_${usernameKey}_${cleanId}`;
+    }
+
+    function getLegacyUserCloudDocId(syncId) {
       const cleanId = String(syncId || DEFAULT_SYNC_ID).replace(/[^a-zA-Z0-9_-]/g, '_');
       const userKey = state.currentUser?.id ? String(state.currentUser.id).replace(/[^a-zA-Z0-9_-]/g, '_') : 'shared';
       return `vault_${userKey}_${cleanId}`;
@@ -1699,6 +1755,7 @@
         state.cloud.suppressSnapshot = true;
         await withTimeout(
           mod.setDoc(docRef, {
+            username: state.currentUser.username,
             tents: state.data.tents || DEFAULT_TENTS,
             plants: state.data.plants || [],
             logs: state.data.logs || [],
@@ -1710,7 +1767,7 @@
       } finally {
         setTimeout(() => {
           state.cloud.suppressSnapshot = false;
-        }, 400);
+        }, 500);
       }
     }
 
@@ -1800,39 +1857,48 @@
           state.cloud.unsubscribe = null;
         }
 
-        const docId = getUserCloudDocId(syncId);
-        const docRef = getSharedCloudDocRef(mod, docId);
-        const snap = await withTimeout(mod.getDoc(docRef), CLOUD_TIMEOUT_MS, null);
+        const primaryDocId = getUserCloudDocId(syncId);
+        const legacyDocId = getLegacyUserCloudDocId(syncId);
+        const primaryDocRef = getSharedCloudDocRef(mod, primaryDocId);
+        const legacyDocRef = getSharedCloudDocRef(mod, legacyDocId);
 
-        if (!isNewProfile && snap && snap.exists()) {
-          const remoteData = snap.data();
-          if (remoteData && Array.isArray(remoteData.plants)) {
-            const merged = {
-              tents: Array.isArray(remoteData.tents) && remoteData.tents.length ? remoteData.tents : [...DEFAULT_TENTS],
-              plants: remoteData.plants,
-              logs: Array.isArray(remoteData.logs) ? remoteData.logs : [],
-              updatedAt: remoteData.updatedAt || new Date().toISOString()
-            };
-            saveData(merged, true);
-            renderAll();
+        const [primarySnap, legacySnap] = await Promise.all([
+          withTimeout(mod.getDoc(primaryDocRef), CLOUD_TIMEOUT_MS, null),
+          primaryDocId !== legacyDocId ? withTimeout(mod.getDoc(legacyDocRef), CLOUD_TIMEOUT_MS, null) : Promise.resolve(null)
+        ]);
+
+        let combinedRemote = null;
+        [legacySnap, primarySnap].forEach(snap => {
+          if (snap && snap.exists()) {
+            const d = snap.data();
+            if (d && (Array.isArray(d.plants) || Array.isArray(d.logs) || Array.isArray(d.tents))) {
+              combinedRemote = combinedRemote ? mergeGrowData(combinedRemote, d) : d;
+            }
           }
-        } else if (isNewProfile || state.data.plants.length > 0 || state.data.logs.length > 0) {
+        });
+
+        if (combinedRemote) {
+          const merged = mergeGrowData(state.data, combinedRemote);
+          persistLocalOnly(merged);
+          renderAll();
+          if (primaryDocId !== legacyDocId && legacySnap && legacySnap.exists()) {
+            await withTimeout(pushLocalDataToCloud(), CLOUD_TIMEOUT_MS, null);
+          }
+        } else if (state.data.plants.length > 0 || state.data.logs.length > 0) {
           await withTimeout(pushLocalDataToCloud(), CLOUD_TIMEOUT_MS, null);
+        } else if (!isNewProfile) {
+          persistLocalOnly(createBlankData());
+          renderAll();
         }
 
         try {
-          state.cloud.unsubscribe = mod.onSnapshot(docRef, (snapshot) => {
+          state.cloud.unsubscribe = mod.onSnapshot(primaryDocRef, (snapshot) => {
             if (!snapshot.exists() || state.cloud.suppressSnapshot) return;
             const remoteData = snapshot.data();
-            if (!remoteData || !remoteData.updatedAt) return;
-            if (remoteData.updatedAt !== state.data.updatedAt) {
-              const merged = {
-                tents: Array.isArray(remoteData.tents) && remoteData.tents.length ? remoteData.tents : [...DEFAULT_TENTS],
-                plants: Array.isArray(remoteData.plants) ? remoteData.plants : [],
-                logs: Array.isArray(remoteData.logs) ? remoteData.logs : [],
-                updatedAt: remoteData.updatedAt
-              };
-              saveData(merged, true);
+            if (!remoteData || (!Array.isArray(remoteData.plants) && !Array.isArray(remoteData.logs))) return;
+            const merged = mergeGrowData(state.data, remoteData);
+            if (JSON.stringify(merged.plants) !== JSON.stringify(state.data.plants) || JSON.stringify(merged.logs) !== JSON.stringify(state.data.logs)) {
+              persistLocalOnly(merged);
               renderAll();
             }
           });
@@ -1937,16 +2003,17 @@
             showToast('Invalid CannaLog JSON file.', 'error');
             return;
           }
-          saveData({
+          const merged = mergeGrowData(state.data, {
             tents: Array.isArray(source.tents) && source.tents.length ? source.tents : [...DEFAULT_TENTS],
             plants: source.plants,
             logs: Array.isArray(source.logs) ? source.logs : [],
             updatedAt: new Date().toISOString()
-          }, false);
+          });
+          saveData(merged, false);
           state.selectedPlantId = 'ALL';
           state.selectedTentId = 'ALL';
           renderAll();
-          showToast('Grow log imported.', 'success');
+          showToast('Grow log imported & merged.', 'success');
         } catch (_) {
           showToast('Could not parse JSON file.', 'error');
         } finally {
@@ -2912,12 +2979,11 @@
     window.getTodayISO = getTodayISO;
 
     let __cannalogInitialized = false;
-    function initApp() {
+    async function initApp() {
       if (__cannalogInitialized) return;
       __cannalogInitialized = true;
 
       initTheme();
-      purgeExistingProfilesOnce();
 
       document.getElementById('tab-login-btn')?.addEventListener('click', () => switchAuthTab('login'));
       document.getElementById('tab-register-btn')?.addEventListener('click', () => switchAuthTab('register'));
@@ -2929,19 +2995,25 @@
         mobileMenuBtn.addEventListener('click', () => toggleSidebar(true));
       }
 
+      const startProfilesSync = async () => {
+        if (!window.__CANNALOG_CLOUD__) return;
+        await withTimeout(initCloudSync(false, true), CLOUD_TIMEOUT_MS, null);
+      };
+
+      if (window.__CANNALOG_CLOUD__) {
+        await startProfilesSync();
+      } else {
+        window.__onCloudModuleReady = startProfilesSync;
+      }
+
       const profiles = getSavedProfiles();
       const activeUserId = readStorage(ACTIVE_USER_KEY);
       const matchedUser = profiles.find(u => u.id === activeUserId);
 
       if (matchedUser) {
-        activateUserWorkspace(matchedUser, false);
+        await activateUserWorkspace(matchedUser, false);
       } else {
-        showAuthGate('register');
-        if (window.__CANNALOG_CLOUD__) {
-          withTimeout(initCloudSync(false, true), CLOUD_TIMEOUT_MS, null);
-        } else {
-          window.__onCloudModuleReady = () => withTimeout(initCloudSync(false, true), CLOUD_TIMEOUT_MS, null);
-        }
+        showAuthGate('login');
       }
     }
 
