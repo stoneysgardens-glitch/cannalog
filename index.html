@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CultiDate — Cultivation & Growth Tracker</title>
-  <link rel="icon" type="image/png" href="./cultidatelogo.png" />
+  <title>CultiDate — Botanical Cultivation & Growth Tracker</title>
+  <link rel="icon" type="image/png" href="./cultidate.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -12,11 +12,12 @@
       theme: {
         extend: {
           colors: {
-            obsidian: '#141312',
-            espresso: '#1b1917',
-            umber: '#24211e',
+            obsidian: '#121110',
+            espresso: '#1a1816',
+            umber: '#23201d',
             guildGold: '#a68246',
-            guildBright: '#c8a258'
+            guildBright: '#d4af64',
+            canopy: '#15803d'
           }
         }
       }
@@ -29,71 +30,87 @@
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .guild-btn-primary {
-      background: linear-gradient(135deg, #15803d 0%, #166534 55%, #8f6d34 100%);
+      background: linear-gradient(135deg, #166534 0%, #15803d 48%, #9a7432 100%);
     }
     .guild-btn-primary:hover {
       filter: brightness(1.08);
     }
     .guild-crest-ring {
-      box-shadow: inset 0 0 0 1px rgba(200, 162, 88, 0.35);
+      box-shadow: 0 0 0 1px rgba(212, 175, 100, 0.42), 0 6px 18px -6px rgba(0, 0, 0, 0.55);
     }
+    .botanical-banner {
+      background:
+        radial-gradient(circle at 88% 18%, rgba(21, 128, 61, 0.22), transparent 52%),
+        radial-gradient(circle at 12% 85%, rgba(212, 175, 100, 0.16), transparent 55%);
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(166, 130, 70, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 100, 0.55); }
   </style>
 </head>
-<body class="bg-[#faf7f2] dark:bg-[#141312] text-[#1e1b18] dark:text-stone-100 min-h-screen antialiased selection:bg-emerald-600/30">
+<body class="bg-[#f8f4ec] dark:bg-[#121110] text-[#1c1917] dark:text-stone-100 min-h-screen antialiased selection:bg-emerald-600/30">
 
   <!-- AUTH GATE OVERLAY -->
-  <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#1b1917] border border-[#a68246]/40 shadow-2xl overflow-hidden">
-      <div class="px-6 pt-6 pb-4 border-b border-[#a68246]/25 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl overflow-hidden bg-[#141312] shrink-0 guild-crest-ring">
-            <img src="./cultidatelogo.png" alt="CultiDate Logo" class="w-full h-full object-cover" />
+  <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/45 shadow-2xl overflow-hidden botanical-banner">
+      <!-- Brand Hero Header -->
+      <div class="px-6 pt-6 pb-5 border-b border-[#a68246]/25 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="w-12 h-12 rounded-2xl overflow-hidden bg-[#121110] shrink-0 guild-crest-ring flex items-center justify-center">
+            <img src="./cultidate.png" alt="CultiDate Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <svg class="hidden w-7 h-7 text-[#d4af64]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21V11m0 0C12 6.5 8 4 4 4c0 4.5 2.5 7 8 7zm0 0c0-4.5 4-7 8-7 0 4.5-2.5 7-8 7z" />
+            </svg>
           </div>
           <div class="min-w-0">
-            <p class="text-[11px] font-bold uppercase tracking-widest text-[#8f6d34] dark:text-[#c8a258]">CultiDate</p>
-            <h1 class="text-xl font-bold mt-0.5 truncate">Grower Workspace Access</h1>
+            <div class="flex items-baseline gap-0.5">
+              <span class="text-xl font-extrabold tracking-tight">Culti</span><span class="text-xl font-extrabold tracking-tight text-[#9a7432] dark:text-[#d4af64]">Date</span>
+            </div>
+            <p class="text-[11px] font-medium text-stone-500 dark:text-stone-400 truncate">Seed-to-Harvest Cultivation Calendar</p>
           </div>
         </div>
-        <button type="button" onclick="toggleTheme()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#a68246]/35 bg-[#faf7f2] dark:bg-[#24211e] hover:border-[#c8a258] transition-colors shrink-0">
+        <button type="button" onclick="toggleTheme()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#a68246]/35 bg-[#faf7f2] dark:bg-[#23201d] hover:border-[#d4af64] transition-colors shrink-0">
           Theme
         </button>
       </div>
 
       <div class="px-6 pt-4 flex gap-2">
-        <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white transition-colors">
+        <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shadow-xs transition-colors">
           Sign In
         </button>
-        <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-[#f3ede2] dark:bg-[#24211e] text-stone-700 dark:text-stone-300 border border-[#a68246]/30 transition-colors">
-          Create Profile
+        <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-[#f3ede2] dark:bg-[#23201d] text-stone-700 dark:text-stone-300 border border-[#a68246]/30 transition-colors">
+          Create Grower Profile
         </button>
       </div>
 
-      <p id="auth-status-banner" class="mx-6 mt-3 text-xs text-amber-600 dark:text-[#c8a258] min-h-[1rem]"></p>
+      <p id="auth-status-banner" class="mx-6 mt-3 text-xs text-amber-700 dark:text-[#d4af64] min-h-[1rem]"></p>
 
       <!-- Login Form -->
-      <form id="auth-login-form" onsubmit="handleProfileLogin(event)" class="p-6 pt-3 space-y-4">
+      <form id="auth-login-form" onsubmit="handleProfileLogin(event)" class="p-6 pt-2 space-y-4">
         <div>
-          <label for="login-username" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grower Username *</label>
-          <input type="text" id="login-username" required autocomplete="username" placeholder="e.g., stoney" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#24211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+          <label for="login-username" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grower Handle *</label>
+          <input type="text" id="login-username" required autocomplete="username" placeholder="e.g., stoney" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
         </div>
         <div>
-          <label for="login-password" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Passcode / Password *</label>
-          <input type="password" id="login-password" required autocomplete="current-password" placeholder="Enter your passcode" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#24211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+          <label for="login-password" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Workspace Passcode *</label>
+          <input type="password" id="login-password" required autocomplete="current-password" placeholder="Enter your passcode" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl guild-btn-primary text-white text-sm font-semibold shadow-md transition-all">
-          Sign In & Sync
+          Enter Grow Room
         </button>
       </form>
 
       <!-- Register Form -->
-      <form id="auth-register-form" onsubmit="handleProfileRegister(event)" class="hidden p-6 pt-3 space-y-4">
+      <form id="auth-register-form" onsubmit="handleProfileRegister(event)" class="hidden p-6 pt-2 space-y-4">
         <div>
-          <label for="reg-username" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Choose Grower Username *</label>
-          <input type="text" id="reg-username" required autocomplete="username" placeholder="e.g., stoney" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#24211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+          <label for="reg-username" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Choose Grower Handle *</label>
+          <input type="text" id="reg-username" required autocomplete="username" placeholder="e.g., stoney" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
         </div>
         <div>
           <label for="reg-password" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Create Passcode *</label>
-          <input type="password" id="reg-password" required autocomplete="new-password" placeholder="At least 4 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#24211e] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+          <input type="password" id="reg-password" required autocomplete="new-password" placeholder="At least 4 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl guild-btn-primary text-white text-sm font-semibold shadow-md transition-all">
           Create Profile & Enter
@@ -105,16 +122,16 @@
   <!-- MAIN WORKSPACE -->
   <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row">
     <!-- Sidebar -->
-    <aside class="w-full lg:w-80 shrink-0 bg-[#f5efe4] dark:bg-[#1b1917] border-b lg:border-b-0 lg:border-r border-[#a68246]/25 flex flex-col justify-between">
+    <aside class="w-full lg:w-80 shrink-0 bg-[#f3ece0] dark:bg-[#1a1816] border-b lg:border-b-0 lg:border-r border-[#a68246]/30 flex flex-col justify-between">
       <div>
         <!-- Top Utility Bar -->
-        <div class="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-[#a68246]/20 flex items-center justify-between gap-2">
-          <button type="button" onclick="toggleTheme()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-[#24211e] border border-[#a68246]/30 hover:border-[#c8a258] transition-colors">
+        <div class="px-3.5 sm:px-4 py-2.5 border-b border-[#a68246]/20 flex items-center justify-between gap-2 bg-white/40 dark:bg-black/20">
+          <button type="button" onclick="toggleTheme()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-[#23201d] border border-[#a68246]/35 hover:border-[#d4af64] transition-colors">
             Theme
           </button>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="openCloudModal()" title="Cloud Sync Settings" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-[#24211e] border border-[#a68246]/30 hover:border-[#c8a258] transition-colors">
-              Sync
+            <button type="button" onclick="openCloudModal()" title="Cloud Sync Settings" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-[#23201d] border border-[#a68246]/35 hover:border-[#d4af64] transition-colors">
+              Cloud Sync
             </button>
             <button type="button" onclick="logoutProfile()" title="Sign Out" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors">
               Sign Out
@@ -122,23 +139,31 @@
           </div>
         </div>
 
-        <!-- Brand Crest -->
-        <div class="p-3.5 sm:p-4 border-b border-[#a68246]/20">
+        <!-- Brand Crest Banner -->
+        <div class="p-3.5 sm:p-4 border-b border-[#a68246]/25 botanical-banner">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl overflow-hidden bg-[#141312] shadow guild-crest-ring shrink-0">
-              <img src="./cultidatelogo.png" alt="CultiDate Logo" class="w-full h-full object-cover" />
+            <div class="w-11 h-11 rounded-xl overflow-hidden bg-[#121110] guild-crest-ring shrink-0 flex items-center justify-center">
+              <img src="./cultidate.png" alt="CultiDate Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+              <svg class="hidden w-6 h-6 text-[#d4af64]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21V11m0 0C12 6.5 8 4 4 4c0 4.5 2.5 7 8 7zm0 0c0-4.5 4-7 8-7 0 4.5-2.5 7-8 7z" />
+              </svg>
             </div>
-            <div class="min-w-0">
-              <h2 class="text-base font-bold tracking-tight truncate">CultiDate</h2>
-              <p class="text-[11px] text-stone-500 dark:text-stone-400 truncate">Cultivation & Growth Tracker • <span id="active-grower-label">@grower</span></p>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <h2 class="text-lg font-extrabold tracking-tight leading-none">
+                  <span>Culti</span><span class="text-[#9a7432] dark:text-[#d4af64]">Date</span>
+                </h2>
+                <span id="active-grower-label" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64] truncate max-w-[110px]">@grower</span>
+              </div>
+              <p class="text-[11px] text-stone-600 dark:text-stone-400 mt-1 truncate">Cultivation & Growth Journal</p>
             </div>
           </div>
 
-          <div class="mt-3 flex items-center gap-2">
-            <button type="button" onclick="openPlantModal()" class="flex-1 py-2 px-3 rounded-xl guild-btn-primary text-white text-xs font-semibold shadow transition-all">
+          <div class="mt-3.5 flex items-center gap-2">
+            <button type="button" onclick="openPlantModal()" class="flex-1 py-2 px-3 rounded-xl guild-btn-primary text-white text-xs font-semibold shadow-sm transition-all">
               + Add New Plant
             </button>
-            <button type="button" onclick="openTentModal()" class="py-2 px-3 rounded-xl bg-white dark:bg-[#24211e] border border-[#a68246]/35 hover:border-[#c8a258] text-xs font-semibold transition-colors">
+            <button type="button" onclick="openTentModal()" class="py-2 px-3 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/40 hover:border-[#d4af64] text-xs font-semibold transition-colors">
               Tents
             </button>
           </div>
@@ -147,41 +172,41 @@
         <!-- Tent Filter & Plant Roster -->
         <div class="p-3.5 sm:p-4 space-y-2.5">
           <div>
-            <label for="tent-filter" class="block text-[11px] font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258] mb-1">Grow Tent</label>
-            <select id="tent-filter" onchange="setSelectedTent(this.value)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#24211e] border border-[#a68246]/35 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
+            <label for="tent-filter" class="block text-[10px] font-bold uppercase tracking-widest text-[#7c5c26] dark:text-[#d4af64] mb-1">Environment / Tent</label>
+            <select id="tent-filter" onchange="setSelectedTent(this.value)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/35 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
               <option value="ALL">All Tents</option>
             </select>
           </div>
 
           <div class="flex items-center justify-between pt-0.5">
-            <button type="button" onclick="setSelectedPlant('ALL')" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
+            <button type="button" onclick="setSelectedPlant('ALL')" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline">
               All Active Plants (<span id="active-plant-count">0</span>)
             </button>
             <span id="selected-plant-badge" class="text-[11px] text-stone-500 dark:text-stone-400 truncate max-w-[140px]">Showing all</span>
           </div>
 
-          <!-- Horizontal strip on small phones, vertical list on sm+ and desktop -->
-          <div id="plant-list" class="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-x-visible sm:max-h-[38vh] sm:overflow-y-auto pb-1 sm:pb-0 pr-0.5"></div>
+          <!-- Horizontal card strip on phones, vertical roster on sm+ -->
+          <div id="plant-list" class="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-x-visible sm:max-h-[40vh] sm:overflow-y-auto pb-1 sm:pb-0 pr-0.5"></div>
         </div>
       </div>
 
       <!-- Footer -->
-      <div class="p-3.5 sm:p-4 border-t border-[#a68246]/25 bg-[#ebe3d3]/60 dark:bg-black/20 space-y-2">
+      <div class="p-3.5 sm:p-4 border-t border-[#a68246]/25 bg-[#e7decb]/70 dark:bg-black/25 space-y-2">
         <div class="flex items-center justify-between text-xs text-stone-600 dark:text-stone-400">
           <div class="flex items-center gap-1.5 min-w-0">
             <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-stone-400 shrink-0"></span>
             <span id="cloud-status-label" class="font-medium truncate">Local Storage</span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="openCloudModal()" class="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold">Cloud Sync</button>
-            <button type="button" onclick="resetToDemoData()" class="text-stone-600 dark:text-stone-400 hover:underline font-medium">Demo</button>
+            <button type="button" onclick="openCloudModal()" class="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold">Sync</button>
+            <button type="button" onclick="resetToDemoData()" class="text-stone-600 dark:text-stone-400 hover:underline font-medium">Reset Demo</button>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="exportData()" class="py-1.5 px-2.5 rounded-lg bg-white dark:bg-[#24211e] border border-[#a68246]/30 hover:border-[#a68246]/60 text-xs font-medium transition-colors">
+          <button type="button" onclick="exportData()" class="py-1.5 px-2.5 rounded-lg bg-white dark:bg-[#23201d] border border-[#a68246]/30 hover:border-[#d4af64] text-xs font-medium transition-colors">
             Export JSON
           </button>
-          <label class="py-1.5 px-2.5 rounded-lg bg-white dark:bg-[#24211e] border border-[#a68246]/30 hover:border-[#a68246]/60 text-xs font-medium text-center cursor-pointer transition-colors">
+          <label class="py-1.5 px-2.5 rounded-lg bg-white dark:bg-[#23201d] border border-[#a68246]/30 hover:border-[#d4af64] text-xs font-medium text-center cursor-pointer transition-colors">
             Import JSON
             <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importData(event)" />
           </label>
@@ -190,26 +215,49 @@
     </aside>
 
     <!-- Main Content -->
-    <main class="flex-1 p-3.5 sm:p-6 space-y-4 sm:space-y-6 min-w-0">
-      <!-- Mobile-First Selected Plant Spotlight (shown right at top of main area on mobile when a plant is selected) -->
-      <section id="mobile-plant-spotlight" class="hidden lg:hidden rounded-2xl bg-white dark:bg-[#1b1917] border border-[#c8a258]/50 p-3.5 shadow-sm space-y-3"></section>
+    <main class="flex-1 p-3.5 sm:p-6 space-y-4 sm:space-y-5 min-w-0">
+      <!-- Mobile-First Selected Plant Spotlight (appears at top on phones/tablets when a plant is selected) -->
+      <section id="mobile-plant-spotlight" class="hidden lg:hidden rounded-2xl bg-white dark:bg-[#1a1816] border border-[#d4af64]/55 p-3.5 shadow-md space-y-3 botanical-banner"></section>
+
+      <!-- Cultivation Pulse KPI Strip -->
+      <section class="grid grid-cols-4 gap-2 sm:gap-3">
+        <div class="rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/25 px-3 py-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Plants</p>
+          <p id="stat-total-plants" class="text-base sm:text-xl font-extrabold mt-0.5 text-emerald-700 dark:text-emerald-400">0</p>
+        </div>
+        <div class="rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/25 px-3 py-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Flowering</p>
+          <p id="stat-flowering-plants" class="text-base sm:text-xl font-extrabold mt-0.5 text-[#9a7432] dark:text-[#d4af64]">0</p>
+        </div>
+        <div class="rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/25 px-3 py-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Tents</p>
+          <p id="stat-total-tents" class="text-base sm:text-xl font-extrabold mt-0.5">0</p>
+        </div>
+        <div class="rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/25 px-3 py-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Month Logs</p>
+          <p id="stat-month-logs" class="text-base sm:text-xl font-extrabold mt-0.5">0</p>
+        </div>
+      </section>
 
       <!-- Calendar Toolbar -->
-      <header class="flex flex-wrap items-center justify-between gap-2.5 pb-3 sm:pb-4 border-b border-[#a68246]/20">
+      <header class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#a68246]/25">
         <div>
-          <h1 id="calendar-month-title" class="text-lg sm:text-2xl font-bold tracking-tight">Month Year</h1>
-          <p class="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400">Tap any day to log feedings, training, height checks, or observations.</p>
+          <div class="flex items-center gap-2">
+            <h1 id="calendar-month-title" class="text-lg sm:text-2xl font-extrabold tracking-tight">Month Year</h1>
+            <span id="calendar-filter-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-700/15 text-emerald-700 dark:text-emerald-300 border border-emerald-600/25">All Plants</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 mt-0.5">Tap any date to record feedings, training, height checks, or stage updates.</p>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2">
-          <button type="button" onclick="changeMonth(-1)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white dark:bg-[#1b1917] border border-[#a68246]/35 hover:border-[#c8a258] text-xs font-semibold">Prev</button>
-          <button type="button" onclick="goToCurrentMonth()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white dark:bg-[#1b1917] border border-[#a68246]/35 hover:border-[#c8a258] text-xs font-semibold">Today</button>
-          <button type="button" onclick="changeMonth(1)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white dark:bg-[#1b1917] border border-[#a68246]/35 hover:border-[#c8a258] text-xs font-semibold">Next</button>
+          <button type="button" onclick="changeMonth(-1)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 hover:border-[#d4af64] text-xs font-semibold">Prev</button>
+          <button type="button" onclick="goToCurrentMonth()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 hover:border-[#d4af64] text-xs font-semibold">Today</button>
+          <button type="button" onclick="changeMonth(1)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 hover:border-[#d4af64] text-xs font-semibold">Next</button>
         </div>
       </header>
 
       <!-- Calendar Grid -->
-      <section class="rounded-2xl bg-white dark:bg-[#1b1917] border border-[#a68246]/25 overflow-hidden shadow-sm">
-        <div class="grid grid-cols-7 bg-[#f5efe4] dark:bg-[#24211e] border-b border-[#a68246]/20 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">
+      <section class="rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 overflow-hidden shadow-sm">
+        <div class="grid grid-cols-7 bg-[#f3ece0] dark:bg-[#23201d] border-b border-[#a68246]/25 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">
           <div class="py-2 sm:py-2.5 text-center">Sun</div>
           <div class="py-2 sm:py-2.5 text-center">Mon</div>
           <div class="py-2 sm:py-2.5 text-center">Tue</div>
@@ -223,23 +271,23 @@
 
       <!-- Selected Plant Overview & Photo Gallery -->
       <section id="plant-detail-panel" class="grid grid-cols-1 xl:grid-cols-3 gap-4">
-        <div class="xl:col-span-2 rounded-2xl bg-white dark:bg-[#1b1917] border border-[#a68246]/25 p-4 sm:p-5 space-y-3">
+        <div class="xl:col-span-2 rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 p-4 sm:p-5 space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
               <h2 id="detail-plant-title" class="text-base sm:text-lg font-bold">All Plants Overview</h2>
-              <p id="detail-plant-meta" class="text-xs text-stone-500 dark:text-stone-400">Select a plant to inspect its profile photo and logs.</p>
+              <p id="detail-plant-meta" class="text-xs text-stone-500 dark:text-stone-400">Select a plant to inspect its profile photo, stage, and logs.</p>
             </div>
-            <button type="button" id="edit-selected-plant-btn" onclick="editSelectedPlant()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#faf7f2] dark:bg-[#24211e] border border-[#a68246]/35 hover:border-[#c8a258] shrink-0">
+            <button type="button" id="edit-selected-plant-btn" onclick="editSelectedPlant()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/40 hover:border-[#d4af64] shrink-0">
               Edit Plant
             </button>
           </div>
-          <div id="detail-plant-extra" class="hidden text-xs rounded-xl bg-[#faf7f2] dark:bg-[#24211e] border border-[#a68246]/20 px-3 py-2 text-stone-600 dark:text-stone-300"></div>
+          <div id="detail-plant-extra" class="hidden text-xs rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 px-3 py-2 text-stone-600 dark:text-stone-300"></div>
           <div id="detail-logs-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
         </div>
 
-        <div class="rounded-2xl bg-white dark:bg-[#1b1917] border border-[#a68246]/25 p-4 sm:p-5 space-y-3">
+        <div class="rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">Plant Photos</h3>
+            <h3 class="text-xs font-bold uppercase tracking-widest text-[#7c5c26] dark:text-[#d4af64]">Canopy Gallery</h3>
             <span class="text-[11px] text-stone-500 dark:text-stone-400">Local / URL</span>
           </div>
           <div id="plant-photo-gallery" class="grid grid-cols-2 gap-2.5"></div>
@@ -249,8 +297,8 @@
   </div>
 
   <!-- PLANT MODAL -->
-  <div id="plant-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-    <div class="w-full max-w-xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#1b1917] border border-[#a68246]/40 shadow-2xl flex flex-col overflow-hidden">
+  <div id="plant-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="w-full max-w-xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/45 shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-[#a68246]/25 flex items-center justify-between shrink-0">
         <h3 id="plant-modal-title" class="text-base font-bold">Add New Plant</h3>
         <button type="button" onclick="closeModal('plant-modal')" class="text-xs font-semibold text-stone-500 hover:text-stone-200 px-2 py-1">Close</button>
@@ -262,16 +310,16 @@
 
           <!-- Photo Upload & Preview -->
           <div class="flex items-center gap-3.5">
-            <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-[#faf7f2] dark:bg-[#23211e] guild-crest-ring shrink-0 flex items-center justify-center">
+            <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-[#faf7f2] dark:bg-[#23201d] guild-crest-ring shrink-0 flex items-center justify-center">
               <img id="plant-photo-preview" src="" alt="Preview" class="w-full h-full object-cover hidden" />
               <svg id="plant-photo-placeholder" class="w-7 h-7 text-[#a68246]/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
             </div>
             <div class="flex-1 min-w-0 space-y-1.5">
-              <label class="block text-xs font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">Plant Profile Picture</label>
+              <label class="block text-xs font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">Plant Profile Picture</label>
               <div class="flex items-center gap-2 flex-wrap">
-                <label class="px-3 py-2 rounded-xl bg-[#faf7f2] hover:bg-[#f3ede2] dark:bg-[#23211e] dark:hover:bg-white/10 border border-[#a68246]/35 text-xs font-semibold cursor-pointer transition-colors">
+                <label class="px-3 py-2 rounded-xl bg-[#faf7f2] hover:bg-[#f3ede2] dark:bg-[#23201d] dark:hover:bg-white/10 border border-[#a68246]/35 text-xs font-semibold cursor-pointer transition-colors">
                   Upload Picture
                   <input type="file" id="plant-photo-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
                 </label>
@@ -284,28 +332,28 @@
           <!-- Optional External Image URL -->
           <div>
             <label for="plant-photo-url" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Or External Image URL (Optional — syncs across devices)</label>
-            <input type="url" id="plant-photo-url" oninput="handlePhotoUrlInput(this.value)" placeholder="https://example.com/plant-photo.jpg" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+            <input type="url" id="plant-photo-url" oninput="handlePhotoUrlInput(this.value)" placeholder="https://example.com/plant-photo.jpg" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
             <div>
               <label for="plant-name" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Plant Name / Tag *</label>
-              <input type="text" id="plant-name" required placeholder="e.g., Sunfire Kush #1" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+              <input type="text" id="plant-name" required placeholder="e.g., Sunfire Kush #1" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
             </div>
             <div>
-              <label for="plant-strain" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Breeder *</label>
-              <input type="text" id="plant-strain" required placeholder="e.g., Emerald Guild Seeds" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+              <label for="plant-strain" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Breeder / Genetics *</label>
+              <input type="text" id="plant-strain" required placeholder="e.g., Emerald Guild Seeds" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
             <div>
               <label for="plant-tent" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grow Tent *</label>
-              <select id="plant-tent" class="w-full px-3 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40"></select>
+              <select id="plant-tent" class="w-full px-3 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40"></select>
             </div>
             <div>
               <label for="plant-stage" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Growth Stage</label>
-              <select id="plant-stage" class="w-full px-3 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
+              <select id="plant-stage" class="w-full px-3 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
                 <option value="Seedling">Seedling</option>
                 <option value="Vegetative">Vegetative</option>
                 <option value="Flowering">Flowering</option>
@@ -315,23 +363,23 @@
             </div>
             <div>
               <label for="plant-start-date" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Start Date *</label>
-              <input type="date" id="plant-start-date" required class="w-full px-3 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+              <input type="date" id="plant-start-date" required class="w-full px-3 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
             <div>
               <label for="plant-medium" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Growing Medium</label>
-              <input type="text" id="plant-medium" placeholder="e.g., Coco / Perlite, Living Soil" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+              <input type="text" id="plant-medium" placeholder="e.g., Coco / Perlite, Living Soil" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
             </div>
             <div>
-              <label for="plant-notes" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Cultivar / Genetics Notes</label>
-              <input type="text" id="plant-notes" placeholder="e.g., Auto or Photoperiod, phenotype" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+              <label for="plant-notes" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Cultivar / Phenotype Notes</label>
+              <input type="text" id="plant-notes" placeholder="e.g., Photoperiod, sweet citrus terps" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
             </div>
           </div>
         </div>
 
-        <div class="px-4 sm:px-6 py-3.5 border-t border-[#a68246]/25 flex items-center justify-between gap-2 shrink-0 bg-[#f3ede2] dark:bg-[#23211e]">
+        <div class="px-4 sm:px-6 py-3.5 border-t border-[#a68246]/25 flex items-center justify-between gap-2 shrink-0 bg-[#f3ede2] dark:bg-[#23201d]">
           <button type="button" id="delete-plant-btn" onclick="deleteCurrentEditingPlant()" class="hidden px-3.5 py-2 rounded-xl text-rose-600 hover:bg-rose-500/10 text-xs font-semibold transition-colors">
             Delete Plant
           </button>
@@ -349,15 +397,15 @@
   </div>
 
   <!-- TENT MODAL -->
-  <div id="tent-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#1b1917] border border-[#a68246]/40 shadow-2xl overflow-hidden">
+  <div id="tent-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/45 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-[#a68246]/25 flex items-center justify-between">
         <h3 class="text-base font-bold">Manage Grow Tents</h3>
         <button type="button" onclick="closeModal('tent-modal')" class="text-xs font-semibold text-stone-500 px-2 py-1">Close</button>
       </div>
       <form onsubmit="addTent(event)" class="p-5 space-y-3">
         <div class="flex gap-2">
-          <input type="text" id="new-tent-name" required placeholder="e.g., Flower Tent B" class="flex-1 px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#24211e] border border-[#a68246]/35 text-sm" />
+          <input type="text" id="new-tent-name" required placeholder="e.g., Flower Tent B" class="flex-1 px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm" />
           <input type="color" id="new-tent-color" value="#16a34a" class="w-11 h-10 rounded-xl bg-transparent border border-[#a68246]/35 cursor-pointer" />
           <button type="submit" class="px-4 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold">Add</button>
         </div>
@@ -367,49 +415,54 @@
   </div>
 
   <!-- DAY LOG MODAL -->
-  <div id="day-log-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-    <div class="w-full max-w-lg max-h-[90vh] rounded-2xl bg-white dark:bg-[#1b1917] border border-[#a68246]/40 shadow-2xl flex flex-col overflow-hidden">
+  <div id="day-log-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="w-full max-w-lg max-h-[90vh] rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/45 shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-[#a68246]/25 flex items-center justify-between shrink-0">
         <h3 id="day-log-modal-title" class="text-base font-bold">Daily Log</h3>
         <button type="button" onclick="closeModal('day-log-modal')" class="text-xs font-semibold text-stone-500 px-2 py-1">Close</button>
       </div>
-      <form onsubmit="saveDayLog(event)" class="p-5 space-y-3.5 overflow-y-auto flex-1">
-        <input type="hidden" id="log-date" />
-        <div>
-          <label for="log-plant-id" class="block text-xs font-semibold mb-1">Plant *</label>
-          <select id="log-plant-id" required class="w-full px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#24211e] border border-[#a68246]/35 text-sm"></select>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- Existing entries for this date -->
+        <div id="day-existing-logs" class="space-y-2"></div>
+
+        <form onsubmit="saveDayLog(event)" class="space-y-3.5">
+          <input type="hidden" id="log-date" />
           <div>
-            <label for="log-type" class="block text-xs font-semibold mb-1">Activity Type</label>
-            <select id="log-type" class="w-full px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#24211e] border border-[#a68246]/35 text-sm">
-              <option value="Feeding / Watering">Feeding / Watering</option>
-              <option value="Training / Pruning">Training / Pruning</option>
-              <option value="Height Check">Height Check</option>
-              <option value="Stage Change">Stage Change</option>
-              <option value="Observation">Observation</option>
-            </select>
+            <label for="log-plant-id" class="block text-xs font-semibold mb-1">Plant *</label>
+            <select id="log-plant-id" required class="w-full px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="log-type" class="block text-xs font-semibold mb-1">Activity Type</label>
+              <select id="log-type" class="w-full px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm">
+                <option value="Feeding / Watering">Feeding / Watering</option>
+                <option value="Training / Pruning">Training / Pruning</option>
+                <option value="Height Check">Height Check</option>
+                <option value="Stage Change">Stage Change</option>
+                <option value="Observation">Observation</option>
+              </select>
+            </div>
+            <div>
+              <label for="log-height" class="block text-xs font-semibold mb-1">Height (in)</label>
+              <input type="number" step="0.1" id="log-height" placeholder="e.g., 14.5" class="w-full px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm" />
+            </div>
           </div>
           <div>
-            <label for="log-height" class="block text-xs font-semibold mb-1">Height (in)</label>
-            <input type="number" step="0.1" id="log-height" placeholder="e.g., 14.5" class="w-full px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#24211e] border border-[#a68246]/35 text-sm" />
+            <label for="log-notes" class="block text-xs font-semibold mb-1">Notes</label>
+            <textarea id="log-notes" rows="3" placeholder="pH, EC/PPM, runoff, defoliation, or canopy notes..." class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm"></textarea>
           </div>
-        </div>
-        <div>
-          <label for="log-notes" class="block text-xs font-semibold mb-1">Notes</label>
-          <textarea id="log-notes" rows="3" placeholder="pH, EC/PPM, runoff, defoliation, or canopy notes..." class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#24211e] border border-[#a68246]/35 text-sm"></textarea>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('day-log-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold hover:bg-[#a68246]/15">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold">Save Log</button>
-        </div>
-      </form>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal('day-log-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold hover:bg-[#a68246]/15">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold">Save Log</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
   <!-- CLOUD SYNC MODAL -->
-  <div id="cloud-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-    <div class="w-full max-w-lg max-h-[90vh] rounded-2xl bg-white dark:bg-[#1b1917] border border-[#a68246]/40 shadow-2xl flex flex-col overflow-hidden">
+  <div id="cloud-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="w-full max-w-lg max-h-[90vh] rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/45 shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-[#a68246]/25 flex items-center justify-between shrink-0">
         <h3 class="text-base font-bold">Cloud Sync Across Devices</h3>
         <button type="button" onclick="closeModal('cloud-modal')" class="text-xs font-semibold text-stone-500 px-2 py-1">Close</button>
@@ -418,13 +471,13 @@
       <form id="cloud-settings-form" onsubmit="saveCloudSettings(event)" class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
         <div>
           <label for="cloud-sync-id" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Shared Sync ID *</label>
-          <input type="text" id="cloud-sync-id" required placeholder="e.g., my-private-grow-room-123" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-base sm:text-sm" />
+          <input type="text" id="cloud-sync-id" required placeholder="e.g., my-private-grow-room-123" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm" />
           <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Use the exact same Sync ID on your phone and computer. Text records sync via Firestore; local device photos stay on the device where they were taken.</p>
         </div>
 
         <div>
           <label for="cloud-firebase-config" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Firebase Config JSON (Optional override)</label>
-          <textarea id="cloud-firebase-config" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"cannalog-ec090",...}' class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-xs font-mono"></textarea>
+          <textarea id="cloud-firebase-config" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"cannalog-ec090",...}' class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-xs font-mono"></textarea>
           <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Pre-configured for <code>cannalog-ec090</code>. Leave blank to use default project settings.</p>
         </div>
 
@@ -448,16 +501,12 @@
   <!-- FIRESTORE MODULE (FREE SPARK TIER — NO PAID STORAGE) -->
   <script type="module">
     import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-    import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
     import { getFirestore, doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
     const DEFAULT_FIREBASE_CONFIG = {
       projectId: 'cannalog-ec090'
     };
-
-    let fbApp = null;
-    let fbAuth = null;
-    let fbDb = null;
 
     function resolveFirebaseConfig(overrideJson) {
       if (overrideJson && overrideJson.trim()) {
@@ -470,9 +519,9 @@
       const cfg = resolveFirebaseConfig(configOverride);
       const appName = `cultidate_${cfg.projectId || 'default'}`;
       const existing = getApps().find(a => a.name === appName);
-      fbApp = existing || initializeApp(cfg, appName);
-      fbAuth = getAuth(fbApp);
-      fbDb = getFirestore(fbApp);
+      const fbApp = existing || initializeApp(cfg, appName);
+      const fbAuth = getAuth(fbApp);
+      const fbDb = getFirestore(fbApp);
 
       if (!fbAuth.currentUser) {
         await signInAnonymously(fbAuth);
@@ -522,8 +571,6 @@
         return payload;
       }
     };
-
-    onAuthStateChanged(getAuth(initializeApp(DEFAULT_FIREBASE_CONFIG, 'cultidate_boot')), () => {});
   </script>
 
   <!-- APPLICATION LOGIC -->
@@ -610,7 +657,7 @@
       if (!dot || !lbl) return;
 
       const activeState = state || (cloudConfig.enabled ? 'synced' : 'local');
-      const activeLabel = label || (cloudConfig.enabled ? `Cloud Synced (${cloudConfig.syncId})` : 'Local Storage');
+      const activeLabel = label || (cloudConfig.enabled ? `Synced (${cloudConfig.syncId})` : 'Local Storage');
 
       dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (
         activeState === 'synced' ? 'bg-emerald-500' :
@@ -674,7 +721,7 @@
     async function pushLocalDataToCloud() {
       if (!cloudConfig.enabled || !currentUser || !window.cultidateCloudBridge) return;
       try {
-        updateCloudStatusUI('syncing', 'Syncing to cloud...');
+        updateCloudStatusUI('syncing', 'Syncing...');
         const pushed = await window.cultidateCloudBridge.pushVault({
           username: currentUser.username,
           syncId: cloudConfig.syncId,
@@ -683,17 +730,17 @@
         });
         growData = mergeGrowData(growData, pushed);
         saveLocalGrowData();
-        updateCloudStatusUI('synced', `Cloud Synced (${cloudConfig.syncId})`);
+        updateCloudStatusUI('synced', `Synced (${cloudConfig.syncId})`);
       } catch (err) {
         console.error('Cloud push failed:', err);
-        updateCloudStatusUI('error', 'Cloud Sync Error');
+        updateCloudStatusUI('error', 'Sync Error');
       }
     }
 
     async function pullAndMergeCloudData() {
       if (!cloudConfig.enabled || !currentUser || !window.cultidateCloudBridge) return;
       try {
-        updateCloudStatusUI('syncing', 'Pulling cloud vault...');
+        updateCloudStatusUI('syncing', 'Pulling vault...');
         const remote = await window.cultidateCloudBridge.pullVault({
           username: currentUser.username,
           syncId: cloudConfig.syncId,
@@ -704,7 +751,7 @@
           saveLocalGrowData();
           renderAll();
         }
-        updateCloudStatusUI('synced', `Cloud Synced (${cloudConfig.syncId})`);
+        updateCloudStatusUI('synced', `Synced (${cloudConfig.syncId})`);
       } catch (err) {
         console.warn('Cloud pull skipped/failed:', err);
         updateCloudStatusUI('error', 'Sync Offline/Error');
@@ -716,7 +763,7 @@
       return {
         tents: [
           { id: 'tent_1', name: 'Veg Tent A', color: '#16a34a' },
-          { id: 'tent_2', name: 'Flower Tent B', color: '#c8a258' }
+          { id: 'tent_2', name: 'Flower Tent B', color: '#d4af64' }
         ],
         plants: [
           {
@@ -727,7 +774,7 @@
             stage: 'Vegetative',
             startDate: today,
             medium: 'Coco / Perlite',
-            notes: 'Photoperiod',
+            notes: 'Photoperiod • Mainlined',
             photo: '',
             updatedAt: new Date().toISOString()
           }
@@ -766,13 +813,13 @@
       if (tab === 'register') {
         loginForm.classList.add('hidden');
         regForm.classList.remove('hidden');
-        regBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white transition-colors';
-        loginBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-[#f3ede2] dark:bg-[#24211e] text-stone-700 dark:text-stone-300 border border-[#a68246]/30 transition-colors';
+        regBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shadow-xs transition-colors';
+        loginBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-[#f3ede2] dark:bg-[#23201d] text-stone-700 dark:text-stone-300 border border-[#a68246]/30 transition-colors';
       } else {
         regForm.classList.add('hidden');
         loginForm.classList.remove('hidden');
-        loginBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white transition-colors';
-        regBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-[#f3ede2] dark:bg-[#24211e] text-stone-700 dark:text-stone-300 border border-[#a68246]/30 transition-colors';
+        loginBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shadow-xs transition-colors';
+        regBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-[#f3ede2] dark:bg-[#23201d] text-stone-700 dark:text-stone-300 border border-[#a68246]/30 transition-colors';
       }
       document.getElementById('auth-status-banner').textContent = '';
     }
@@ -784,13 +831,13 @@
       const password = document.getElementById('reg-password').value;
 
       if (!username || password.length < 4) {
-        banner.textContent = 'Enter a username and a passcode of at least 4 characters.';
+        banner.textContent = 'Enter a grower handle and a passcode of at least 4 characters.';
         return;
       }
 
       const existing = profiles.find(p => p.username.toLowerCase() === username.toLowerCase());
       if (existing) {
-        banner.textContent = 'That grower username already exists. Try signing in.';
+        banner.textContent = 'That grower handle already exists. Try signing in.';
         return;
       }
 
@@ -892,6 +939,23 @@
       }
     }
 
+    function getStageBadgeClass(stage) {
+      switch (stage) {
+        case 'Seedling':
+          return 'bg-lime-500/15 text-lime-700 dark:text-lime-300 border-lime-500/30';
+        case 'Vegetative':
+          return 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+        case 'Flowering':
+          return 'bg-amber-500/20 text-amber-800 dark:text-[#d4af64] border-[#d4af64]/40';
+        case 'Drying/Curing':
+          return 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30';
+        case 'Harvested':
+          return 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30';
+        default:
+          return 'bg-stone-500/15 text-stone-700 dark:text-stone-300 border-stone-500/30';
+      }
+    }
+
     function resizeImageToDataUrl(file, maxDim = 900, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -979,9 +1043,9 @@
 
     function openPlantModal(plant = null) {
       const tentSelect = document.getElementById('plant-tent');
-      tentSelect.innerHTML = growData.tents
-        .map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`)
-        .join('');
+      tentSelect.innerHTML = growData.tents.length
+        ? growData.tents.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('')
+        : '<option value="">No Tent</option>';
 
       document.getElementById('plant-modal-title').textContent = plant ? 'Edit Plant' : 'Add New Plant';
       document.getElementById('plant-id').value = plant ? plant.id : '';
@@ -1000,10 +1064,14 @@
       openModal('plant-modal');
     }
 
+    function openPlantModalById(plantId) {
+      const plant = growData.plants.find(p => p.id === plantId);
+      if (plant) openPlantModal(plant);
+    }
+
     function editSelectedPlant() {
       if (selectedPlantId === 'ALL') return;
-      const plant = growData.plants.find(p => p.id === selectedPlantId);
-      if (plant) openPlantModal(plant);
+      openPlantModalById(selectedPlantId);
     }
 
     async function savePlant(event) {
@@ -1069,7 +1137,7 @@
     function renderTentModalList() {
       const container = document.getElementById('tent-list-container');
       container.innerHTML = growData.tents.map(t => `
-        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#24211e] border border-[#a68246]/25 text-xs">
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs">
           <div class="flex items-center gap-2">
             <span class="w-3 h-3 rounded-full" style="background:${t.color || '#16a34a'}"></span>
             <span class="font-semibold">${escapeHtml(t.name)}</span>
@@ -1100,6 +1168,8 @@
 
     async function removeTent(tentId) {
       growData.tents = growData.tents.filter(t => t.id !== tentId);
+      const fallbackTentId = growData.tents[0]?.id || '';
+      growData.plants = growData.plants.map(p => (p.tentId === tentId ? { ...p, tentId: fallbackTentId } : p));
       if (selectedTentId === tentId) selectedTentId = 'ALL';
       saveLocalGrowData();
       renderTentModalList();
@@ -1109,6 +1179,10 @@
 
     function setSelectedTent(tentId) {
       selectedTentId = tentId;
+      if (selectedPlantId !== 'ALL') {
+        const stillVisible = getFilteredPlants().some(p => p.id === selectedPlantId);
+        if (!stillVisible) selectedPlantId = 'ALL';
+      }
       renderAll();
     }
 
@@ -1117,9 +1191,42 @@
       renderAll();
     }
 
+    function renderDayExistingLogs(dateStr) {
+      const container = document.getElementById('day-existing-logs');
+      if (!container) return;
+      const entries = growData.logs.filter(l => l.date === dateStr);
+      if (!entries.length) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = `
+        <p class="text-[11px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">Logged on ${escapeHtml(dateStr)}</p>
+        ${entries.map(l => {
+          const pl = growData.plants.find(x => x.id === l.plantId);
+          return `
+            <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs">
+              <div class="min-w-0">
+                <p class="font-semibold truncate">${escapeHtml(pl?.name || 'Plant')} — ${escapeHtml(l.type)}${l.height ? ` (${escapeHtml(l.height)}")` : ''}</p>
+                ${l.notes ? `<p class="text-stone-600 dark:text-stone-300 mt-0.5">${escapeHtml(l.notes)}</p>` : ''}
+              </div>
+              <button type="button" onclick="deleteDayLog('${l.id}', '${dateStr}')" class="text-rose-600 hover:underline font-semibold shrink-0">Delete</button>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    async function deleteDayLog(logId, dateStr) {
+      growData.logs = growData.logs.filter(l => l.id !== logId);
+      saveLocalGrowData();
+      renderDayExistingLogs(dateStr);
+      renderAll();
+      await pushLocalDataToCloud();
+    }
+
     function openDayLogModal(dateStr) {
       document.getElementById('log-date').value = dateStr;
-      document.getElementById('day-log-modal-title').textContent = `Log Entry — ${dateStr}`;
+      document.getElementById('day-log-modal-title').textContent = `Cultivation Log — ${dateStr}`;
       const plantSel = document.getElementById('log-plant-id');
       plantSel.innerHTML = growData.plants
         .map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`)
@@ -1129,6 +1236,7 @@
       }
       document.getElementById('log-height').value = '';
       document.getElementById('log-notes').value = '';
+      renderDayExistingLogs(dateStr);
       openModal('day-log-modal');
     }
 
@@ -1136,6 +1244,7 @@
       event.preventDefault();
       const dateStr = document.getElementById('log-date').value;
       const plantId = document.getElementById('log-plant-id').value;
+      if (!plantId) return;
       const type = document.getElementById('log-type').value;
       const heightVal = document.getElementById('log-height').value;
       const notes = document.getElementById('log-notes').value.trim();
@@ -1214,11 +1323,13 @@
 
     function changeMonth(delta) {
       viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + delta, 1);
+      renderStats();
       renderCalendar();
     }
 
     function goToCurrentMonth() {
       viewDate = new Date();
+      renderStats();
       renderCalendar();
     }
 
@@ -1233,6 +1344,19 @@
     function getFilteredPlants() {
       if (selectedTentId === 'ALL') return growData.plants;
       return growData.plants.filter(p => p.tentId === selectedTentId);
+    }
+
+    function renderStats() {
+      const filtered = getFilteredPlants();
+      const floweringCount = filtered.filter(p => p.stage === 'Flowering').length;
+      const monthPrefix = `${viewDate.getFullYear()}-${String(viewDate.getMonth() + 1).padStart(2, '0')}`;
+      const visibleIds = new Set(filtered.map(p => p.id));
+      const monthLogs = growData.logs.filter(l => String(l.date || '').startsWith(monthPrefix) && visibleIds.has(l.plantId)).length;
+
+      document.getElementById('stat-total-plants').textContent = String(filtered.length);
+      document.getElementById('stat-flowering-plants').textContent = String(floweringCount);
+      document.getElementById('stat-total-tents').textContent = String(growData.tents.length);
+      document.getElementById('stat-month-logs').textContent = String(monthLogs);
     }
 
     function renderMobileSpotlight() {
@@ -1261,20 +1385,23 @@
       spotlight.classList.remove('hidden');
       spotlight.innerHTML = `
         <div class="flex items-start gap-3">
-          <div class="w-14 h-14 rounded-xl overflow-hidden bg-[#141312] border border-[#a68246]/35 shrink-0 flex items-center justify-center">
+          <div class="w-16 h-16 rounded-xl overflow-hidden bg-[#121110] border border-[#a68246]/40 shrink-0 flex items-center justify-center">
             ${plant.photo
               ? `<img src="${escapeHtml(plant.photo)}" alt="${escapeHtml(plant.name)}" class="w-full h-full object-cover" />`
-              : `<span class="text-sm font-bold text-[#c8a258]">${escapeHtml((plant.name || 'P').slice(0, 2).toUpperCase())}</span>`
+              : `<span class="text-sm font-bold text-[#d4af64]">${escapeHtml((plant.name || 'P').slice(0, 2).toUpperCase())}</span>`
             }
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <h2 class="text-sm font-bold truncate">${escapeHtml(plant.name)}</h2>
-                <p class="text-[11px] text-stone-500 dark:text-stone-400 truncate">${escapeHtml(plant.strain)} • ${escapeHtml(plant.stage)}</p>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h2 class="text-sm font-extrabold truncate">${escapeHtml(plant.name)}</h2>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${getStageBadgeClass(plant.stage)}">${escapeHtml(plant.stage)}</span>
+                </div>
+                <p class="text-[11px] text-stone-500 dark:text-stone-400 truncate mt-0.5">${escapeHtml(plant.strain)}</p>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="editSelectedPlant()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#faf7f2] dark:bg-[#24211e] border border-[#a68246]/35">Edit</button>
+                <button type="button" onclick="openPlantModalById('${plant.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/40">Edit</button>
                 <button type="button" onclick="setSelectedPlant('ALL')" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-stone-500 hover:text-stone-200">All</button>
               </div>
             </div>
@@ -1282,13 +1409,13 @@
               Tent: <span class="font-semibold">${escapeHtml(tent?.name || 'None')}</span> • Started ${escapeHtml(plant.startDate)}
               ${plant.medium ? ` • ${escapeHtml(plant.medium)}` : ''}
             </p>
-            ${plant.notes ? `<p class="text-[11px] text-[#c8a258] mt-0.5 truncate">${escapeHtml(plant.notes)}</p>` : ''}
+            ${plant.notes ? `<p class="text-[11px] text-[#7c5c26] dark:text-[#d4af64] mt-0.5 truncate">${escapeHtml(plant.notes)}</p>` : ''}
           </div>
         </div>
         ${recentLogs.length ? `
-          <div class="space-y-1.5 pt-1 border-t border-[#a68246]/20">
+          <div class="space-y-1.5 pt-2 border-t border-[#a68246]/20">
             ${recentLogs.map(l => `
-              <div class="text-[11px] flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#faf7f2] dark:bg-[#24211e]">
+              <div class="text-[11px] flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#faf7f2] dark:bg-[#23201d]">
                 <span class="font-semibold truncate">${escapeHtml(l.type)}${l.height ? ` (${escapeHtml(l.height)}")` : ''}${l.notes ? ` — ${escapeHtml(l.notes)}` : ''}</span>
                 <span class="text-stone-500 shrink-0">${escapeHtml(l.date)}</span>
               </div>
@@ -1307,33 +1434,39 @@
       document.getElementById('active-plant-count').textContent = String(filteredPlants.length);
 
       const badge = document.getElementById('selected-plant-badge');
+      const filterPill = document.getElementById('calendar-filter-pill');
       const listEl = document.getElementById('plant-list');
 
       if (selectedPlantId === 'ALL') {
         badge.textContent = 'Showing all';
+        if (filterPill) filterPill.textContent = selectedTentId === 'ALL' ? 'All Plants' : (growData.tents.find(t => t.id === selectedTentId)?.name || 'Filtered Tent');
       } else {
         const chosen = growData.plants.find(p => p.id === selectedPlantId);
         badge.textContent = chosen ? chosen.name : 'Showing all';
+        if (filterPill) filterPill.textContent = chosen ? chosen.name : 'All Plants';
       }
 
       listEl.innerHTML = filteredPlants.map(plant => {
         const tent = growData.tents.find(t => t.id === plant.tentId);
         const isSelected = selectedPlantId === plant.id;
         return `
-          <button type="button" onclick="setSelectedPlant('${plant.id}')" class="shrink-0 sm:shrink w-44 sm:w-full text-left p-2 sm:p-2.5 rounded-xl border transition-all flex items-center gap-2.5 sm:gap-3 ${
+          <button type="button" onclick="setSelectedPlant('${plant.id}')" class="shrink-0 sm:shrink w-48 sm:w-full text-left p-2 sm:p-2.5 rounded-xl border transition-all flex items-center gap-2.5 sm:gap-3 ${
             isSelected
-              ? 'bg-emerald-950/30 dark:bg-emerald-900/25 border-emerald-500/60'
-              : 'bg-white dark:bg-[#24211e] border-[#a68246]/25 hover:border-[#c8a258]'
+              ? 'bg-emerald-950/25 dark:bg-emerald-900/30 border-emerald-500/70 shadow-xs'
+              : 'bg-white dark:bg-[#23201d] border-[#a68246]/25 hover:border-[#d4af64]'
           }">
-            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg overflow-hidden bg-[#141312] shrink-0 flex items-center justify-center border border-[#a68246]/30">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg overflow-hidden bg-[#121110] shrink-0 flex items-center justify-center border border-[#a68246]/35">
               ${plant.photo
                 ? `<img src="${escapeHtml(plant.photo)}" alt="${escapeHtml(plant.name)}" class="w-full h-full object-cover" />`
-                : `<span class="text-xs font-bold text-[#c8a258]">${escapeHtml((plant.name || 'P').slice(0, 2).toUpperCase())}</span>`
+                : `<span class="text-xs font-bold text-[#d4af64]">${escapeHtml((plant.name || 'P').slice(0, 2).toUpperCase())}</span>`
               }
             </div>
             <div class="min-w-0 flex-1">
               <p class="text-xs font-bold truncate">${escapeHtml(plant.name)}</p>
-              <p class="text-[11px] text-stone-500 dark:text-stone-400 truncate">${escapeHtml(plant.stage)} • ${escapeHtml(tent?.name || 'No Tent')}</p>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-[10px] font-bold px-1.5 py-0.2 rounded border ${getStageBadgeClass(plant.stage)}">${escapeHtml(plant.stage)}</span>
+                <span class="text-[10px] text-stone-500 dark:text-stone-400 truncate">${escapeHtml(tent?.name || '')}</span>
+              </div>
             </div>
           </button>
         `;
@@ -1343,6 +1476,8 @@
     function renderCalendar() {
       const year = viewDate.getFullYear();
       const month = viewDate.getMonth();
+      const todayStr = new Date().toISOString().slice(0, 10);
+
       document.getElementById('calendar-month-title').textContent = viewDate.toLocaleDateString(undefined, {
         month: 'long',
         year: 'numeric'
@@ -1354,11 +1489,12 @@
 
       let cellsHtml = '';
       for (let i = 0; i < firstDay; i++) {
-        cellsHtml += `<div class="min-h-[64px] sm:min-h-[84px] p-1.5 sm:p-2 bg-[#faf7f2]/50 dark:bg-[#141312]/40"></div>`;
+        cellsHtml += `<div class="min-h-[64px] sm:min-h-[88px] p-1.5 sm:p-2 bg-[#faf7f2]/50 dark:bg-[#121110]/45"></div>`;
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isToday = dateStr === todayStr;
         const dayLogs = growData.logs.filter(l => {
           if (l.date !== dateStr) return false;
           if (!visiblePlantIds.has(l.plantId)) return false;
@@ -1367,14 +1503,14 @@
         });
 
         cellsHtml += `
-          <div onclick="openDayLogModal('${dateStr}')" class="min-h-[64px] sm:min-h-[84px] p-1.5 sm:p-2 cursor-pointer hover:bg-[#faf7f2] dark:hover:bg-[#24211e]/70 transition-colors flex flex-col justify-between">
+          <div onclick="openDayLogModal('${dateStr}')" class="min-h-[64px] sm:min-h-[88px] p-1.5 sm:p-2 cursor-pointer hover:bg-[#faf7f2] dark:hover:bg-[#23201d]/80 transition-colors flex flex-col justify-between ${isToday ? 'bg-emerald-950/10 dark:bg-emerald-900/15 ring-1 ring-inset ring-emerald-500/45' : ''}">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] sm:text-xs font-semibold">${d}</span>
-              ${dayLogs.length ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700/20 text-emerald-400">${dayLogs.length}</span>` : ''}
+              <span class="text-[11px] sm:text-xs font-bold ${isToday ? 'px-1.5 py-0.5 rounded-md bg-emerald-700 text-white' : ''}">${d}</span>
+              ${dayLogs.length ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300">${dayLogs.length}</span>` : ''}
             </div>
             <div class="space-y-1 mt-1">
               ${dayLogs.slice(0, 2).map(l => `
-                <div class="text-[10px] truncate px-1.5 py-0.5 rounded bg-[#a68246]/15 text-[#c8a258]">${escapeHtml(l.type)}</div>
+                <div class="text-[10px] truncate px-1.5 py-0.5 rounded bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64] font-medium">${escapeHtml(l.type)}</div>
               `).join('')}
             </div>
           </div>
@@ -1406,7 +1542,7 @@
         extraEl.textContent = `Tent: ${tent?.name || 'None'} • Medium: ${p.medium || 'Not set'}${p.notes ? ` • Notes: ${p.notes}` : ''}`;
       } else {
         titleEl.textContent = 'All Plants Overview';
-        metaEl.textContent = 'Select a plant to inspect its profile photo and logs.';
+        metaEl.textContent = 'Select a plant to inspect its profile photo, stage, and logs.';
         editBtn.classList.add('hidden');
         extraEl.classList.add('hidden');
         extraEl.textContent = '';
@@ -1421,7 +1557,7 @@
         ? logs.map(l => {
             const pl = growData.plants.find(x => x.id === l.plantId);
             return `
-              <div class="p-3 rounded-xl bg-[#faf7f2] dark:bg-[#24211e] border border-[#a68246]/20 text-xs">
+              <div class="p-3 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs">
                 <div class="flex items-center justify-between font-semibold gap-2">
                   <span class="truncate">${escapeHtml(pl?.name || 'Plant')} — ${escapeHtml(l.type)}${l.height ? ` (${escapeHtml(l.height)}")` : ''}</span>
                   <span class="text-stone-500 shrink-0">${escapeHtml(l.date)}</span>
@@ -1435,9 +1571,9 @@
       const photos = plantsToShow.filter(p => p.photo);
       galleryEl.innerHTML = photos.length
         ? photos.map(p => `
-            <div class="rounded-xl overflow-hidden border border-[#a68246]/30 bg-[#141312]">
+            <div class="rounded-xl overflow-hidden border border-[#a68246]/35 bg-[#121110]">
               <img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" class="w-full h-28 object-cover" />
-              <p class="px-2 py-1.5 text-[11px] font-semibold truncate">${escapeHtml(p.name)}</p>
+              <p class="px-2 py-1.5 text-[11px] font-semibold truncate text-stone-100">${escapeHtml(p.name)}</p>
             </div>
           `).join('')
         : `<p class="col-span-2 text-xs text-stone-500 dark:text-stone-400">No plant photos on this device yet.</p>`;
@@ -1445,6 +1581,7 @@
 
     function renderAll() {
       renderSidebar();
+      renderStats();
       renderMobileSpotlight();
       renderCalendar();
       renderDetailPanel();
@@ -1463,6 +1600,7 @@
       handlePhotoUrlInput,
       clearPlantPhoto,
       openPlantModal,
+      openPlantModalById,
       editSelectedPlant,
       savePlant,
       deleteCurrentEditingPlant,
@@ -1473,6 +1611,7 @@
       setSelectedPlant,
       openDayLogModal,
       saveDayLog,
+      deleteDayLog,
       openCloudModal,
       saveCloudSettings,
       disconnectCloudSync,
