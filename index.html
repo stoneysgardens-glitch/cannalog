@@ -530,12 +530,19 @@
           <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Paste your full Firebase Web App config JSON from Firebase Console → Project Settings → Your apps.</p>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#a68246]/20">
-          <button type="button" onclick="disconnectCloudSync()" class="px-3.5 py-2 rounded-xl text-rose-600 hover:bg-rose-500/10 text-xs font-semibold">
-            Disable Cloud Sync
-          </button>
+        <p id="cloud-test-result" class="text-xs font-medium text-[#7c5c26] dark:text-[#d4af64] min-h-[1rem]"></p>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#a68246]/20 flex-wrap">
           <div class="flex items-center gap-2">
-            <button type="button" onclick="closeModal('cloud-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-[#a68246]/15">
+            <button type="button" onclick="testCloudConnection()" class="px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/40 hover:border-[#d4af64] text-xs font-semibold">
+              Test Connection
+            </button>
+            <button type="button" onclick="disconnectCloudSync()" class="px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-500/10 text-xs font-semibold">
+              Disable
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeModal('cloud-modal')" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-[#a68246]/15">
               Cancel
             </button>
             <button type="submit" class="px-4 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold">
@@ -551,11 +558,13 @@
   <script type="module">
     import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-    import { getFirestore, doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
     const DEFAULT_FIREBASE_CONFIG = {
       projectId: 'cannalog-ec090'
     };
+
+    let activeVaultUnsubscribe = null;
 
     function resolveFirebaseConfig(overrideJson) {
       if (overrideJson && overrideJson.trim()) {
@@ -564,12 +573,23 @@
       return DEFAULT_FIREBASE_CONFIG;
     }
 
+    function normalizeSlug(val, fallback) {
+      const cleaned = String(val || fallback || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+      return cleaned || fallback;
+    }
+
+    function getVaultDocRef(db, username, syncId) {
+      const cleanUser = normalizeSlug(username, 'grower');
+      const cleanSync = normalizeSlug(syncId, 'cultidate-ec090-main');
+      return doc(db, 'artifacts', 'cannalog-default', 'public', 'data', 'cultidate_vaults', `vault_u_${cleanUser}_${cleanSync}`);
+    }
+
     async function ensureFirebaseReady(configOverride = '') {
       const cfg = resolveFirebaseConfig(configOverride);
       if (!cfg || !cfg.projectId) {
         throw new Error('Missing Firebase projectId in config.');
       }
-      const appName = `cultidate_${cfg.projectId}_${btoa(JSON.stringify(cfg)).slice(0, 12)}`;
+      const appName = `cultidate_${cfg.projectId}_${btoa(JSON.stringify(cfg)).slice(0, 14)}`;
       const existing = getApps().find(a => a.name === appName);
       const fbApp = existing || initializeApp(cfg, appName);
       const fbAuth = getAuth(fbApp);
@@ -582,6 +602,14 @@
     }
 
     window.cultidateCloudBridge = {
+      async testConnection({ configOverride }) {
+        const { auth, db } = await ensureFirebaseReady(configOverride);
+        const uid = auth.currentUser?.uid || 'anonymous';
+        const profileDocRef = doc(db, 'cultidate_app', 'profiles');
+        await getDoc(profileDocRef);
+        return { ok: true, uid };
+      },
+
       async syncProfiles({ profiles, configOverride }) {
         const { db } = await ensureFirebaseReady(configOverride);
         const profileDocRef = doc(db, 'cultidate_app', 'profiles');
@@ -594,18 +622,14 @@
 
       async pullVault({ username, syncId, configOverride }) {
         const { db } = await ensureFirebaseReady(configOverride);
-        const cleanUser = String(username || 'grower').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
-        const cleanSync = String(syncId || 'cultidate-ec090-main').trim().replace(/[^a-z0-9_-]/g, '_');
-        const vaultDocRef = doc(db, 'artifacts', 'cannalog-default', 'public', 'data', 'cultidate_vaults', `vault_u_${cleanUser}_${cleanSync}`);
+        const vaultDocRef = getVaultDocRef(db, username, syncId);
         const snap = await getDoc(vaultDocRef);
         return snap.exists() ? snap.data() : null;
       },
 
       async pushVault({ username, syncId, data, configOverride }) {
         const { db } = await ensureFirebaseReady(configOverride);
-        const cleanUser = String(username || 'grower').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
-        const cleanSync = String(syncId || 'cultidate-ec090-main').trim().replace(/[^a-z0-9_-]/g, '_');
-        const vaultDocRef = doc(db, 'artifacts', 'cannalog-default', 'public', 'data', 'cultidate_vaults', `vault_u_${cleanUser}_${cleanSync}`);
+        const vaultDocRef = getVaultDocRef(db, username, syncId);
 
         const sanitizedPlants = (data.plants || []).map(p => ({
           ...p,
@@ -628,6 +652,34 @@
         };
         await setDoc(vaultDocRef, payload);
         return payload;
+      },
+
+      async subscribeVault({ username, syncId, configOverride, onRemoteVault, onError }) {
+        if (activeVaultUnsubscribe) {
+          activeVaultUnsubscribe();
+          activeVaultUnsubscribe = null;
+        }
+        const { db } = await ensureFirebaseReady(configOverride);
+        const vaultDocRef = getVaultDocRef(db, username, syncId);
+        activeVaultUnsubscribe = onSnapshot(
+          vaultDocRef,
+          snap => {
+            if (snap.exists() && typeof onRemoteVault === 'function') {
+              onRemoteVault(snap.data());
+            }
+          },
+          err => {
+            if (typeof onError === 'function') onError(err);
+          }
+        );
+        return activeVaultUnsubscribe;
+      },
+
+      unsubscribeVault() {
+        if (activeVaultUnsubscribe) {
+          activeVaultUnsubscribe();
+          activeVaultUnsubscribe = null;
+        }
       }
     };
   </script>
@@ -656,6 +708,11 @@
       try {
         window.localStorage.setItem(key, String(value));
       } catch (_) {}
+    }
+
+    function normalizeKeyPart(val, fallback) {
+      const cleaned = String(val || fallback || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+      return cleaned || fallback;
     }
 
     function migrateLegacyStorage() {
@@ -743,8 +800,11 @@
       firebaseConfigJson: ''
     };
 
-    function getVaultStorageKey(userId) {
-      return `cultidate_cultivation_data_v1_${userId || 'guest'}`;
+    function getCanonicalVaultKey(userOrUsername, syncId = cloudConfig.syncId) {
+      const uname = typeof userOrUsername === 'string' ? userOrUsername : userOrUsername?.username;
+      const cleanUser = normalizeKeyPart(uname, 'grower');
+      const cleanSync = normalizeKeyPart(syncId, 'cultidate-ec090-main');
+      return `cultidate_vault_${cleanUser}_${cleanSync}`;
     }
 
     function loadCloudConfig() {
@@ -774,7 +834,7 @@
       lbl.textContent = activeLabel;
     }
 
-    async function waitForCloudBridge(timeoutMs = 3000) {
+    async function waitForCloudBridge(timeoutMs = 4000) {
       const start = Date.now();
       while (!window.cultidateCloudBridge && Date.now() - start < timeoutMs) {
         await new Promise(r => setTimeout(r, 50));
@@ -845,7 +905,7 @@
     function saveLocalGrowData() {
       if (!currentUser) return;
       growData.updatedAt = new Date().toISOString();
-      writeStorage(getVaultStorageKey(currentUser.id), JSON.stringify(growData));
+      writeStorage(getCanonicalVaultKey(currentUser), JSON.stringify(growData));
     }
 
     async function syncProfilesWithCloud() {
@@ -876,12 +936,32 @@
           configOverride: cloudConfig.firebaseConfigJson
         });
         growData = mergeGrowData(growData, pushed);
-        writeStorage(getVaultStorageKey(currentUser.id), JSON.stringify(growData));
+        writeStorage(getCanonicalVaultKey(currentUser), JSON.stringify(growData));
         updateCloudStatusUI('synced', `Synced (${cloudConfig.syncId})`);
       } catch (err) {
         console.error('Cloud push failed:', err);
         updateCloudStatusUI('error', 'Sync Error');
       }
+    }
+
+    function applyRemoteVaultSnapshot(remote) {
+      if (!remote || !currentUser) return;
+      const beforeSnapshot = JSON.stringify({
+        tents: growData.tents,
+        plants: growData.plants,
+        logs: growData.logs
+      });
+      growData = mergeGrowData(growData, remote);
+      writeStorage(getCanonicalVaultKey(currentUser), JSON.stringify(growData));
+      const afterSnapshot = JSON.stringify({
+        tents: growData.tents,
+        plants: growData.plants,
+        logs: growData.logs
+      });
+      if (beforeSnapshot !== afterSnapshot) {
+        renderAll();
+      }
+      updateCloudStatusUI('synced', `Synced (${cloudConfig.syncId})`);
     }
 
     async function pullAndMergeCloudData() {
@@ -890,23 +970,39 @@
       if (!ready || !window.cultidateCloudBridge?.pullVault) return;
       try {
         updateCloudStatusUI('syncing', 'Pulling vault...');
-        const beforeSnapshot = JSON.stringify(growData);
         const remote = await window.cultidateCloudBridge.pullVault({
           username: currentUser.username,
           syncId: cloudConfig.syncId,
           configOverride: cloudConfig.firebaseConfigJson
         });
         if (remote) {
-          growData = mergeGrowData(growData, remote);
-          writeStorage(getVaultStorageKey(currentUser.id), JSON.stringify(growData));
-          if (JSON.stringify(growData) !== beforeSnapshot) {
-            renderAll();
-          }
+          applyRemoteVaultSnapshot(remote);
+        } else {
+          updateCloudStatusUI('synced', `Synced (${cloudConfig.syncId})`);
         }
-        updateCloudStatusUI('synced', `Synced (${cloudConfig.syncId})`);
       } catch (err) {
-        console.warn('Cloud pull skipped/failed:', err);
+        console.warn('Cloud pull failed:', err);
         updateCloudStatusUI('error', 'Sync Error');
+      }
+    }
+
+    async function startLiveVaultSubscription() {
+      if (!cloudConfig.enabled || !currentUser) return;
+      const ready = await waitForCloudBridge();
+      if (!ready || !window.cultidateCloudBridge?.subscribeVault) return;
+      try {
+        await window.cultidateCloudBridge.subscribeVault({
+          username: currentUser.username,
+          syncId: cloudConfig.syncId,
+          configOverride: cloudConfig.firebaseConfigJson,
+          onRemoteVault: remote => applyRemoteVaultSnapshot(remote),
+          onError: err => {
+            console.warn('Live vault listener error:', err);
+            updateCloudStatusUI('error', 'Sync Error');
+          }
+        });
+      } catch (err) {
+        console.warn('Could not start live vault listener:', err);
       }
     }
 
@@ -921,12 +1017,30 @@
         await syncProfilesWithCloud();
         await pullAndMergeCloudData();
         await pushLocalDataToCloud();
+        await startLiveVaultSubscription();
         renderAll();
       } catch (err) {
         console.error('Manual sync failed:', err);
         updateCloudStatusUI('error', 'Sync Error');
       } finally {
         isSyncingNow = false;
+      }
+    }
+
+    async function testCloudConnection() {
+      const out = document.getElementById('cloud-test-result');
+      const cfgOverride = document.getElementById('cloud-firebase-config')?.value?.trim() || '';
+      if (out) out.textContent = 'Testing Firebase Auth & Firestore...';
+      const ready = await waitForCloudBridge();
+      if (!ready || !window.cultidateCloudBridge?.testConnection) {
+        if (out) out.textContent = 'Firebase SDK bridge not ready.';
+        return;
+      }
+      try {
+        const res = await window.cultidateCloudBridge.testConnection({ configOverride: cfgOverride });
+        if (out) out.textContent = `Connected! Anonymous Auth UID: ${res.uid}`;
+      } catch (err) {
+        if (out) out.textContent = `Connection failed: ${err?.message || err}`;
       }
     }
 
@@ -940,7 +1054,7 @@
           if (!document.hidden && !isSyncingNow) {
             pullAndMergeCloudData();
           }
-        }, 20000);
+        }, 15000);
       }
     }
 
@@ -987,12 +1101,15 @@
       };
     }
 
-    function loadUserWorkspace() {
+    async function loadUserWorkspace() {
       if (!currentUser) return;
       document.getElementById('auth-gate').classList.add('hidden');
       document.getElementById('active-grower-label').textContent = `@${currentUser.username}`;
 
-      const raw = readStorage(getVaultStorageKey(currentUser.id));
+      const canonicalKey = getCanonicalVaultKey(currentUser);
+      const legacyUserKey = `cultidate_cultivation_data_v1_${currentUser.id}`;
+      const raw = readStorage(canonicalKey) || readStorage(legacyUserKey);
+
       if (raw) {
         try {
           growData = { ...getDefaultDemoData(), ...JSON.parse(raw) };
@@ -1002,11 +1119,14 @@
         }
       } else {
         growData = getDefaultDemoData();
-        saveLocalGrowData();
       }
+      writeStorage(canonicalKey, JSON.stringify(growData));
+
       renderAll();
       ensureAutoSyncLoop();
-      pullAndMergeCloudData();
+      await pullAndMergeCloudData();
+      await startLiveVaultSubscription();
+      renderAll();
     }
 
     function switchAuthTab(tab) {
@@ -1056,8 +1176,9 @@
       }
 
       const passHash = await hashPassword(password);
+      const cleanSlug = normalizeKeyPart(username, 'grower');
       const newProfile = {
-        id: `user_${Date.now()}`,
+        id: `user_${cleanSlug}`,
         username,
         passHash,
         createdAt: new Date().toISOString()
@@ -1074,11 +1195,12 @@
           await syncProfilesWithCloud();
         } catch (err) {
           console.warn('Cloud profile push failed:', err);
-          banner.textContent = `Profile created locally (cloud error: ${err?.message || 'check Firebase config/rules'}).`;
+          banner.textContent = `Profile created locally (${err?.message || 'check Firebase config/rules'}).`;
         }
       }
 
-      loadUserWorkspace();
+      await loadUserWorkspace();
+      await pushLocalDataToCloud();
     }
 
     async function handleProfileLogin(event) {
@@ -1115,13 +1237,16 @@
       banner.textContent = '';
       currentUser = user;
       writeStorage(STORAGE_KEYS.ACTIVE_USER, user.id);
-      loadUserWorkspace();
+      await loadUserWorkspace();
     }
 
     function logoutProfile() {
       currentUser = null;
       writeStorage(STORAGE_KEYS.ACTIVE_USER, '');
       ensureAutoSyncLoop();
+      if (window.cultidateCloudBridge?.unsubscribeVault) {
+        window.cultidateCloudBridge.unsubscribeVault();
+      }
       document.getElementById('auth-gate').classList.remove('hidden');
     }
 
@@ -1563,6 +1688,8 @@
     function openCloudModal() {
       document.getElementById('cloud-sync-id').value = cloudConfig.syncId || 'cultidate-ec090-main';
       document.getElementById('cloud-firebase-config').value = cloudConfig.firebaseConfigJson || '';
+      const resEl = document.getElementById('cloud-test-result');
+      if (resEl) resEl.textContent = '';
       openModal('cloud-modal');
     }
 
@@ -1576,13 +1703,21 @@
       writeStorage(STORAGE_KEYS.CLOUD_CFG, JSON.stringify(cloudConfig));
       ensureAutoSyncLoop();
       closeModal('cloud-modal');
-      await manualSyncNow();
+      if (currentUser) {
+        await loadUserWorkspace();
+        await pushLocalDataToCloud();
+      } else {
+        await syncProfilesWithCloud().catch(() => {});
+      }
     }
 
     function disconnectCloudSync() {
       cloudConfig.enabled = false;
       writeStorage(STORAGE_KEYS.CLOUD_CFG, JSON.stringify(cloudConfig));
       ensureAutoSyncLoop();
+      if (window.cultidateCloudBridge?.unsubscribeVault) {
+        window.cultidateCloudBridge.unsubscribeVault();
+      }
       updateCloudStatusUI('local', 'Local Storage');
       closeModal('cloud-modal');
     }
@@ -2167,6 +2302,7 @@
       openCloudModal,
       saveCloudSettings,
       disconnectCloudSync,
+      testCloudConnection,
       manualSyncNow,
       resetToDemoData,
       exportData,
