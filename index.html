@@ -121,9 +121,14 @@
     <aside class="w-full lg:w-80 shrink-0 bg-[#f3ece0] dark:bg-[#1a1816] border-b lg:border-b-0 lg:border-r border-[#a68246]/30 flex flex-col justify-between">
       <div>
         <div class="px-3.5 sm:px-4 py-2.5 border-b border-[#a68246]/20 flex items-center justify-between gap-2 bg-white/40 dark:bg-black/20">
-          <button type="button" onclick="toggleTheme()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-[#23201d] border border-[#a68246]/35 hover:border-[#d4af64] transition-colors">
-            Theme
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="toggleTheme()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-[#23201d] border border-[#a68246]/35 hover:border-[#d4af64] transition-colors">
+              Theme
+            </button>
+            <button type="button" onclick="openProfileModal()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-[#23201d] border border-[#a68246]/35 hover:border-[#d4af64] text-[#7c5c26] dark:text-[#d4af64] transition-colors">
+              Profile
+            </button>
+          </div>
           <button type="button" onclick="logoutProfile()" title="Sign Out" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors">
             Sign Out
           </button>
@@ -148,12 +153,18 @@
             </div>
           </div>
 
-          <div class="mt-3.5 flex items-center gap-2">
+          <div class="mt-3.5 flex items-center gap-1.5 flex-wrap">
             <button type="button" onclick="openPlantModal()" class="flex-1 py-2 px-3 rounded-xl guild-btn-primary text-white text-xs font-semibold shadow-sm transition-all">
-              + Add New Plant
+              + Add Plant
             </button>
-            <button type="button" onclick="openTentModal()" class="py-2 px-3 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/40 hover:border-[#d4af64] text-xs font-semibold transition-colors">
+            <button type="button" onclick="openTentModal()" class="py-2 px-2.5 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/40 hover:border-[#d4af64] text-xs font-semibold transition-colors">
               Tents
+            </button>
+            <button type="button" onclick="openRoutinesModal()" class="py-2 px-2.5 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/40 hover:border-[#d4af64] text-xs font-semibold transition-colors">
+              Routines
+            </button>
+            <button type="button" onclick="openRecipesModal()" class="py-2 px-2.5 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/40 hover:border-[#d4af64] text-xs font-semibold transition-colors">
+              Feeds
             </button>
           </div>
         </div>
@@ -170,11 +181,20 @@
             </button>
           </div>
 
-          <div id="tent-filter-wrap">
-            <label for="tent-filter" class="block text-[10px] font-bold uppercase tracking-widest text-[#7c5c26] dark:text-[#d4af64] mb-1">Environment / Tent</label>
-            <select id="tent-filter" onchange="setSelectedTent(this.value)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/35 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
-              <option value="ALL">All Tents</option>
-            </select>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+            <div id="tent-filter-wrap">
+              <label for="tent-filter" class="block text-[10px] font-bold uppercase tracking-widest text-[#7c5c26] dark:text-[#d4af64] mb-1">Environment / Tent</label>
+              <select id="tent-filter" onchange="setSelectedTent(this.value)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/35 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
+                <option value="ALL">All Tents</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="strain-filter" class="block text-[10px] font-bold uppercase tracking-widest text-[#7c5c26] dark:text-[#d4af64] mb-1">Cultivar / Genetics</label>
+              <select id="strain-filter" onchange="setSelectedStrain(this.value)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/35 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
+                <option value="ALL">All Cultivars</option>
+              </select>
+            </div>
           </div>
 
           <div class="flex items-center justify-between pt-0.5">
@@ -184,13 +204,15 @@
             <span id="selected-plant-badge" class="text-[11px] text-stone-500 dark:text-stone-400 truncate max-w-[140px]">Showing all</span>
           </div>
 
-          <div id="plant-list" class="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-x-visible sm:max-h-[42vh] sm:overflow-y-auto pb-1 sm:pb-0 pr-0.5"></div>
+          <div id="plant-list" class="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-x-visible sm:max-h-[38vh] sm:overflow-y-auto pb-1 sm:pb-0 pr-0.5"></div>
         </div>
       </div>
     </aside>
 
     <!-- Main Content -->
     <main class="flex-1 p-3.5 sm:p-6 space-y-4 sm:space-y-5 min-w-0">
+      <section id="due-routines-banner" class="hidden rounded-2xl bg-white dark:bg-[#1a1816] border border-[#d4af64]/50 p-3.5 shadow-2xs space-y-2.5"></section>
+
       <section id="mobile-plant-spotlight" class="hidden lg:hidden rounded-2xl bg-white dark:bg-[#1a1816] border border-[#d4af64]/55 p-3.5 shadow-md space-y-3 botanical-banner"></section>
 
       <section class="flex items-center justify-between gap-2 overflow-x-auto pb-0.5">
@@ -237,12 +259,23 @@
         <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-[#a68246]/15"></div>
       </section>
 
+      <section id="harvest-comparison-panel" class="hidden rounded-2xl bg-white dark:bg-[#1a1816] border border-[#d4af64]/45 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold">Harvested Run & Cultivar Comparison</h2>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Compare yields, dry retention, flower duration, and dry/cure notes across harvested plants.</p>
+          </div>
+          <span id="harvest-comparison-summary" class="text-xs font-bold text-[#7c5c26] dark:text-[#d4af64]"></span>
+        </div>
+        <div id="harvest-comparison-body" class="overflow-x-auto"></div>
+      </section>
+
       <section id="plant-detail-panel" class="grid grid-cols-1 xl:grid-cols-3 gap-4">
         <div class="xl:col-span-2 rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 id="detail-plant-title" class="text-base sm:text-lg font-bold">All Plants Overview</h2>
-              <p id="detail-plant-meta" class="text-xs text-stone-500 dark:text-stone-400">Select a plant to inspect its profile photo, phase timeline, growth chart, and logs.</p>
+              <p id="detail-plant-meta" class="text-xs text-stone-500 dark:text-stone-400">Select a plant to inspect its profile photo, phase timeline, growth & climate charts, and logs.</p>
             </div>
             <div class="flex items-center gap-2 flex-wrap shrink-0">
               <button type="button" id="start-veg-selected-btn" onclick="startSelectedPlantVeg()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/45 hover:bg-emerald-700/30 transition-colors">
@@ -284,8 +317,11 @@
           </div>
 
           <div class="rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">Height & Size Progression</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="chart-tab-height" onclick="setAnalyticsChartMode('HEIGHT')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-700 text-white transition-colors">Height</button>
+                <button type="button" id="chart-tab-climate" onclick="setAnalyticsChartMode('CLIMATE')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1a1816] text-stone-700 dark:text-stone-300 border border-[#a68246]/30 hover:border-[#d4af64] transition-colors">VPD & Climate</button>
+              </div>
               <span id="detail-latest-height" class="text-xs font-bold text-emerald-700 dark:text-emerald-400"></span>
             </div>
             <div id="detail-growth-chart" class="w-full overflow-x-auto"></div>
@@ -297,7 +333,7 @@
         <div class="rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-bold uppercase tracking-widest text-[#7c5c26] dark:text-[#d4af64]">Canopy Gallery</h3>
-            <span class="text-[11px] text-stone-500 dark:text-stone-400">Local / URL</span>
+            <span class="text-[11px] text-stone-500 dark:text-stone-400">Tap to zoom</span>
           </div>
           <div id="plant-photo-gallery" class="grid grid-cols-2 gap-2.5"></div>
         </div>
@@ -478,19 +514,179 @@
 
   <!-- TENT MODAL -->
   <div id="tent-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/45 shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-[#a68246]/25 flex items-center justify-between">
-        <h3 class="text-base font-bold">Manage Grow Tents</h3>
+    <div class="w-full max-w-lg max-h-[90vh] rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/45 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#a68246]/25 flex items-center justify-between shrink-0">
+        <h3 class="text-base font-bold">Manage Grow Tents & Climate Targets</h3>
         <button type="button" onclick="closeModal('tent-modal')" class="text-xs font-semibold text-stone-500 px-2 py-1">Close</button>
       </div>
-      <form onsubmit="addTent(event)" class="p-5 space-y-3">
-        <div class="flex gap-2">
-          <input type="text" id="new-tent-name" required placeholder="e.g., Flower Tent B" class="flex-1 px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm" />
-          <input type="color" id="new-tent-color" value="#16a34a" class="w-11 h-10 rounded-xl bg-transparent border border-[#a68246]/35 cursor-pointer" />
-          <button type="submit" class="px-4 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold">Add</button>
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <form onsubmit="addTent(event)" class="space-y-2.5">
+          <div class="flex gap-2">
+            <input type="text" id="new-tent-name" required placeholder="e.g., Flower Tent B" class="flex-1 px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm" />
+            <input type="color" id="new-tent-color" value="#16a34a" class="w-11 h-10 rounded-xl bg-transparent border border-[#a68246]/35 cursor-pointer" />
+            <button type="submit" class="px-4 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold">Add</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-0.5">Temp Min (°F)</label>
+              <input type="number" step="0.5" id="new-tent-temp-min" placeholder="72" class="w-full px-2.5 py-1.5 rounded-lg bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/30" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-0.5">Temp Max (°F)</label>
+              <input type="number" step="0.5" id="new-tent-temp-max" placeholder="82" class="w-full px-2.5 py-1.5 rounded-lg bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/30" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-0.5">VPD Min (kPa)</label>
+              <input type="number" step="0.05" id="new-tent-vpd-min" placeholder="0.8" class="w-full px-2.5 py-1.5 rounded-lg bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/30" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-0.5">VPD Max (kPa)</label>
+              <input type="number" step="0.05" id="new-tent-vpd-max" placeholder="1.5" class="w-full px-2.5 py-1.5 rounded-lg bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/30" />
+            </div>
+          </div>
+        </form>
+        <div id="tent-list-container" class="space-y-2 pt-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROUTINES MODAL -->
+  <div id="routines-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="w-full max-w-lg max-h-[90vh] rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/45 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#a68246]/25 flex items-center justify-between shrink-0">
+        <h3 class="text-base font-bold">Routine & Reminder Rules</h3>
+        <button type="button" onclick="closeModal('routines-modal')" class="text-xs font-semibold text-stone-500 px-2 py-1">Close</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <form onsubmit="addRoutineRule(event)" class="space-y-3 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 p-3.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-semibold mb-1">Task Title *</label>
+              <input type="text" id="routine-title" required placeholder="e.g., Feed / Water" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/35" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Log Category</label>
+              <select id="routine-type" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/35">
+                <option value="Feeding / Watering">Feeding / Watering</option>
+                <option value="Training / Pruning">Training / Pruning</option>
+                <option value="Height Check">Height Check</option>
+                <option value="Environment / VPD">Environment / VPD</option>
+                <option value="Observation">Observation</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block font-semibold mb-1">Schedule Type</label>
+              <select id="routine-cadence" onchange="toggleRoutineCadenceInputs()" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/35">
+                <option value="INTERVAL_DAYS">Every N Days</option>
+                <option value="FLOWER_DAY">Specific Flower Day</option>
+                <option value="DAILY_CURE">Daily During Dry/Cure</option>
+              </select>
+            </div>
+            <div id="routine-interval-wrap">
+              <label class="block font-semibold mb-1">Interval (Days)</label>
+              <input type="number" min="1" max="60" id="routine-interval" value="3" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/35" />
+            </div>
+            <div id="routine-flower-day-wrap" class="hidden">
+              <label class="block font-semibold mb-1">Flower Day #</label>
+              <input type="number" min="1" max="120" id="routine-flower-day" value="21" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/35" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Scope</label>
+              <select id="routine-scope" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/35">
+                <option value="SELECTED_OR_ALL">Selected Plant (or All)</option>
+                <option value="ALL_ACTIVE">All Active Plants</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-xl guild-btn-primary text-white font-semibold">Add Routine</button>
+          </div>
+        </form>
+
+        <div id="routines-list-container" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEED RECIPES MODAL -->
+  <div id="recipes-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="w-full max-w-lg max-h-[90vh] rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/45 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#a68246]/25 flex items-center justify-between shrink-0">
+        <h3 class="text-base font-bold">Saved Feed Recipes / Nutrient Presets</h3>
+        <button type="button" onclick="closeModal('recipes-modal')" class="text-xs font-semibold text-stone-500 px-2 py-1">Close</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <form onsubmit="addFeedRecipe(event)" class="space-y-3 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 p-3.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="sm:col-span-1">
+              <label class="block font-semibold mb-1">Recipe Name *</label>
+              <input type="text" id="recipe-name" required placeholder="e.g., Mid-Flower Bloom" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/35" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Target pH</label>
+              <input type="number" step="0.01" id="recipe-ph" placeholder="6.0" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/35" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Target EC / PPM</label>
+              <input type="number" step="0.01" id="recipe-ec" placeholder="2.0" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/35" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Mix / Notes</label>
+            <input type="text" id="recipe-notes" placeholder="e.g., 4mL/gal A+B, 2mL/gal bloom booster, 1mL/gal cal-mag" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/35" />
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-xl guild-btn-primary text-white font-semibold">Save Recipe</button>
+          </div>
+        </form>
+
+        <div id="recipes-list-container" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE MODAL -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="w-full max-w-md max-h-[90vh] rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/45 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#a68246]/25 flex items-center justify-between shrink-0">
+        <h3 class="text-base font-bold">Grower Profile & Passcode</h3>
+        <button type="button" onclick="closeModal('profile-modal')" class="text-xs font-semibold text-stone-500 px-2 py-1">Close</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto flex-1 text-xs">
+        <div class="p-3 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-bold uppercase text-[#7c5c26] dark:text-[#d4af64]">Signed In As</p>
+            <p id="profile-modal-handle" class="text-sm font-extrabold mt-0.5">@grower</p>
+          </div>
+          <button type="button" onclick="closeModal('profile-modal'); logoutProfile();" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold">Switch / Sign Out</button>
         </div>
-        <div id="tent-list-container" class="space-y-2 max-h-56 overflow-y-auto pt-2"></div>
-      </form>
+
+        <form onsubmit="changeCurrentPasscode(event)" class="space-y-3">
+          <div>
+            <label for="new-passcode-input" class="block font-semibold mb-1">Update Passcode (min 4 chars)</label>
+            <input type="password" id="new-passcode-input" required minlength="4" placeholder="Enter new passcode" class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm" />
+          </div>
+          <p id="profile-passcode-status" class="text-[11px] text-emerald-700 dark:text-emerald-400 min-h-[1rem]"></p>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-xl guild-btn-primary text-white font-semibold">Update Passcode</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHOTO LIGHTBOX MODAL -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-xs p-4" onclick="closeModal('lightbox-modal')">
+    <div class="w-full max-w-2xl rounded-2xl bg-[#1a1816] border border-[#d4af64]/50 shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-4 py-3 border-b border-[#a68246]/25 flex items-center justify-between gap-2">
+        <p id="lightbox-caption" class="text-xs font-bold text-stone-100 truncate"></p>
+        <button type="button" onclick="closeModal('lightbox-modal')" class="text-xs font-semibold text-[#d4af64] px-2 py-1">Close</button>
+      </div>
+      <div class="p-3 bg-[#121110] flex items-center justify-center max-h-[75vh]">
+        <img id="lightbox-img" src="" alt="Canopy photo" class="max-h-[68vh] w-auto object-contain rounded-lg" />
+      </div>
     </div>
   </div>
 
@@ -510,6 +706,14 @@
             <label for="log-plant-id" class="block text-xs font-semibold mb-1">Plant *</label>
             <select id="log-plant-id" required class="w-full px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm"></select>
           </div>
+
+          <div id="log-recipe-bar" class="hidden flex items-center gap-2 flex-wrap text-xs">
+            <label for="log-recipe-select" class="text-[11px] font-bold text-[#7c5c26] dark:text-[#d4af64]">Apply Feed Recipe:</label>
+            <select id="log-recipe-select" onchange="applyFeedRecipeToLog(this.value)" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-xs">
+              <option value="">— Choose saved recipe —</option>
+            </select>
+          </div>
+
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="log-type" class="block text-xs font-semibold mb-1">Activity Type</label>
@@ -743,6 +947,9 @@
           tents: data.tents || [],
           plants: sanitizedPlants,
           logs: sanitizedLogs,
+          routines: data.routines || [],
+          recipes: data.recipes || [],
+          completedRoutines: data.completedRoutines || [],
           updatedAt: data.updatedAt || new Date().toISOString()
         };
         await setDoc(primaryRef, payload);
@@ -856,6 +1063,16 @@
       if (parts.length !== 3 || parts.some(Number.isNaN)) return '';
       const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + daysToAdd));
       return d.toISOString().slice(0, 10);
+    }
+
+    function diffDaysIso(startDateStr, endDateStr) {
+      if (!startDateStr || !endDateStr) return null;
+      const a = String(startDateStr).slice(0, 10).split('-').map(Number);
+      const b = String(endDateStr).slice(0, 10).split('-').map(Number);
+      if (a.length !== 3 || b.length !== 3 || [...a, ...b].some(Number.isNaN)) return null;
+      const utcA = Date.UTC(a[0], a[1] - 1, a[2]);
+      const utcB = Date.UTC(b[0], b[1] - 1, b[2]);
+      return Math.floor((utcB - utcA) / (1000 * 60 * 60 * 24));
     }
 
     function getDaysBetween(startDateStr, endDateStr = null) {
@@ -1106,6 +1323,25 @@
       preview.textContent = vpd !== null ? `VPD: ${vpd} kPa` : 'VPD: — kPa';
     }
 
+    function getTentTargetAlert(plantId, log) {
+      const plant = growData.plants.find(p => p.id === plantId);
+      const tent = plant ? growData.tents.find(t => t.id === plant.tentId) : null;
+      if (!tent) return '';
+      const t = normalizeNumberOrNull(log.tempF);
+      const vpd = log.vpd !== undefined && log.vpd !== null ? normalizeNumberOrNull(log.vpd) : calculateLeafVpdKpa(log.tempF, log.rh);
+      const tMin = normalizeNumberOrNull(tent.tempMin);
+      const tMax = normalizeNumberOrNull(tent.tempMax);
+      const vMin = normalizeNumberOrNull(tent.vpdMin);
+      const vMax = normalizeNumberOrNull(tent.vpdMax);
+
+      const alerts = [];
+      if (t !== null && tMin !== null && t < tMin) alerts.push(`Temp ${t}°F < ${tMin}°F target`);
+      if (t !== null && tMax !== null && t > tMax) alerts.push(`Temp ${t}°F > ${tMax}°F target`);
+      if (vpd !== null && vMin !== null && vpd < vMin) alerts.push(`VPD ${vpd} < ${vMin} kPa`);
+      if (vpd !== null && vMax !== null && vpd > vMax) alerts.push(`VPD ${vpd} > ${vMax} kPa`);
+      return alerts.join(' • ');
+    }
+
     function formatEnvSummary(log) {
       const parts = [];
       const tempF = normalizeNumberOrNull(log.tempF);
@@ -1139,14 +1375,76 @@
       };
     }
 
+    function getRoutineTargetPlants(routine) {
+      const activePlants = growData.plants.filter(p => !isPlantHarvested(p));
+      if (routine.scope === 'ALL_ACTIVE') return activePlants;
+      if (selectedPlantId !== 'ALL') {
+        const chosen = growData.plants.find(p => p.id === selectedPlantId && !isPlantHarvested(p));
+        return chosen ? [chosen] : activePlants;
+      }
+      if (selectedTentId !== 'ALL') {
+        return activePlants.filter(p => p.tentId === selectedTentId);
+      }
+      return activePlants;
+    }
+
+    function isRoutineDueOnDate(routine, plant, dateStr) {
+      if (!routine || routine.enabled === false || !plant || isPlantHarvested(plant)) return false;
+      const start = String(plant.startDate || '').slice(0, 10);
+      if (!start || dateStr < start) return false;
+
+      if (routine.cadence === 'DAILY_CURE') {
+        return plant.stage === 'Drying/Curing';
+      }
+      if (routine.cadence === 'FLOWER_DAY') {
+        const flowerStart = String(plant.flowerStartDate || '').slice(0, 10);
+        if (!flowerStart || plant.stage !== 'Flowering') return false;
+        const targetDay = Math.max(1, Number(routine.flowerDay) || 21);
+        const dayNum = diffDaysIso(flowerStart, dateStr);
+        return dayNum !== null && dayNum + 1 === targetDay;
+      }
+      const interval = Math.max(1, Number(routine.intervalDays) || 3);
+      const anchor = routine.anchorDate ? String(routine.anchorDate).slice(0, 10) : start;
+      if (dateStr < anchor) return false;
+      const elapsed = diffDaysIso(anchor, dateStr);
+      return elapsed !== null && elapsed >= 0 && elapsed % interval === 0;
+    }
+
+    function isRoutineCompletedOnDate(routineId, plantId, dateStr) {
+      const key = `${routineId}__${plantId}__${dateStr}`;
+      return (growData.completedRoutines || []).includes(key);
+    }
+
+    function getScheduledTasksForDate(dateStr, visiblePlantIds) {
+      const tasks = [];
+      for (const routine of (growData.routines || [])) {
+        if (routine.enabled === false) continue;
+        const targets = getRoutineTargetPlants(routine).filter(p => visiblePlantIds.has(p.id));
+        for (const plant of targets) {
+          if (selectedPlantId !== 'ALL' && plant.id !== selectedPlantId) continue;
+          if (isRoutineDueOnDate(routine, plant, dateStr)) {
+            tasks.push({
+              routine,
+              plant,
+              dateStr,
+              completed: isRoutineCompletedOnDate(routine.id, plant.id, dateStr)
+            });
+          }
+        }
+      }
+      return tasks;
+    }
+
     let profiles = [];
     let currentUser = null;
     let viewDate = new Date();
     let calendarViewMode = 'MONTH';
     let plantTabMode = 'ACTIVE';
     let selectedTentId = 'ALL';
+    let selectedStrain = 'ALL';
     let selectedStage = 'ALL';
     let selectedPlantId = 'ALL';
+    let analyticsChartMode = 'HEIGHT';
     let pendingPlantPhotoData = null;
     let syncTimerId = null;
     let isSyncingNow = false;
@@ -1155,6 +1453,9 @@
       tents: [],
       plants: [],
       logs: [],
+      routines: [],
+      recipes: [],
+      completedRoutines: [],
       updatedAt: new Date().toISOString()
     };
 
@@ -1183,6 +1484,21 @@
       calendarViewMode = mode;
       writeStorage(STORAGE_KEYS.CAL_VIEW, mode);
       renderCalendar();
+    }
+
+    function setAnalyticsChartMode(mode) {
+      analyticsChartMode = mode === 'CLIMATE' ? 'CLIMATE' : 'HEIGHT';
+      const hBtn = document.getElementById('chart-tab-height');
+      const cBtn = document.getElementById('chart-tab-climate');
+      if (hBtn && cBtn) {
+        hBtn.className = analyticsChartMode === 'HEIGHT'
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-700 text-white transition-colors'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1a1816] text-stone-700 dark:text-stone-300 border border-[#a68246]/30 hover:border-[#d4af64] transition-colors';
+        cBtn.className = analyticsChartMode === 'CLIMATE'
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-700 text-white transition-colors'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1a1816] text-stone-700 dark:text-stone-300 border border-[#a68246]/30 hover:border-[#d4af64] transition-colors';
+      }
+      renderDetailPanel();
     }
 
     function loadCloudConfig() {
@@ -1276,11 +1592,18 @@
       const localTs = Date.parse(localData?.updatedAt || '') || 0;
       const cloudTs = Date.parse(cloudData?.updatedAt || '') || 0;
       const mergedLogs = mergeById(localData?.logs, cloudData?.logs, localTs, cloudTs).map(normalizeLogRecord);
+      const mergedDone = Array.from(new Set([
+        ...(cloudData?.completedRoutines || []),
+        ...(localData?.completedRoutines || [])
+      ]));
 
       return {
         tents: mergeById(localData?.tents, cloudData?.tents, localTs, cloudTs),
         plants: mergeById(localData?.plants, cloudData?.plants, localTs, cloudTs),
         logs: mergedLogs,
+        routines: mergeById(localData?.routines, cloudData?.routines, localTs, cloudTs),
+        recipes: mergeById(localData?.recipes, cloudData?.recipes, localTs, cloudTs),
+        completedRoutines: mergedDone,
         updatedAt: new Date(Math.max(localTs, cloudTs, Date.now())).toISOString()
       };
     };
@@ -1332,14 +1655,20 @@
       const beforeSnapshot = JSON.stringify({
         tents: growData.tents,
         plants: growData.plants,
-        logs: growData.logs
+        logs: growData.logs,
+        routines: growData.routines,
+        recipes: growData.recipes,
+        completedRoutines: growData.completedRoutines
       });
       growData = window.mergeGrowData(growData, remote);
       writeStorage(getCanonicalVaultKey(currentUser), JSON.stringify(growData));
       const afterSnapshot = JSON.stringify({
         tents: growData.tents,
         plants: growData.plants,
-        logs: growData.logs
+        logs: growData.logs,
+        routines: growData.routines,
+        recipes: growData.recipes,
+        completedRoutines: growData.completedRoutines
       });
       if (beforeSnapshot !== afterSnapshot) {
         renderAll();
@@ -1457,8 +1786,8 @@
       const today = formatLocalDateIso(new Date());
       return {
         tents: [
-          { id: 'tent_1', name: 'Veg Tent A', color: '#16a34a' },
-          { id: 'tent_2', name: 'Flower Tent B', color: '#d4af64' }
+          { id: 'tent_1', name: 'Veg Tent A', color: '#16a34a', tempMin: 72, tempMax: 82, vpdMin: 0.8, vpdMax: 1.2 },
+          { id: 'tent_2', name: 'Flower Tent B', color: '#d4af64', tempMin: 70, tempMax: 80, vpdMin: 1.1, vpdMax: 1.5 }
         ],
         plants: [
           {
@@ -1482,6 +1811,39 @@
           }
         ],
         logs: [],
+        routines: [
+          {
+            id: 'routine_1',
+            title: 'Feed / Water Check',
+            type: 'Feeding / Watering',
+            cadence: 'INTERVAL_DAYS',
+            intervalDays: 3,
+            flowerDay: 21,
+            anchorDate: today,
+            scope: 'SELECTED_OR_ALL',
+            enabled: true,
+            updatedAt: new Date().toISOString()
+          }
+        ],
+        recipes: [
+          {
+            id: 'recipe_1',
+            name: 'Veg Base + Cal-Mag',
+            ph: 5.9,
+            ec: 1.5,
+            notes: '3mL/gal A+B, 1.5mL/gal Cal-Mag, 10% runoff',
+            updatedAt: new Date().toISOString()
+          },
+          {
+            id: 'recipe_2',
+            name: 'Mid-Flower Bloom',
+            ph: 6.1,
+            ec: 2.0,
+            notes: '4mL/gal A+B, 2mL/gal bloom PK, 1mL/gal Cal-Mag',
+            updatedAt: new Date().toISOString()
+          }
+        ],
+        completedRoutines: [],
         updatedAt: new Date().toISOString()
       };
     }
@@ -1499,6 +1861,9 @@
         try {
           growData = { ...getDefaultDemoData(), ...JSON.parse(raw) };
           growData.logs = (growData.logs || []).map(normalizeLogRecord);
+          growData.routines = growData.routines || [];
+          growData.recipes = growData.recipes || [];
+          growData.completedRoutines = growData.completedRoutines || [];
         } catch (_) {
           growData = getDefaultDemoData();
         }
@@ -1633,6 +1998,38 @@
         window.cultidateCloudBridge.unsubscribeVault();
       }
       document.getElementById('auth-gate').classList.remove('hidden');
+    }
+
+    function openProfileModal() {
+      if (!currentUser) return;
+      document.getElementById('profile-modal-handle').textContent = `@${currentUser.username}`;
+      document.getElementById('new-passcode-input').value = '';
+      document.getElementById('profile-passcode-status').textContent = '';
+      openModal('profile-modal');
+    }
+
+    async function changeCurrentPasscode(event) {
+      event.preventDefault();
+      if (!currentUser) return;
+      const nextPass = document.getElementById('new-passcode-input').value;
+      const statusEl = document.getElementById('profile-passcode-status');
+      if (!nextPass || nextPass.length < 4) return;
+      const newHash = await hashPassword(nextPass);
+      currentUser = { ...currentUser, passHash: newHash };
+      profiles = profiles.map(p => (p.id === currentUser.id ? currentUser : p));
+      writeStorage(STORAGE_KEYS.PROFILES, JSON.stringify(profiles));
+      if (statusEl) statusEl.textContent = 'Passcode updated.';
+      document.getElementById('new-passcode-input').value = '';
+      if (cloudConfig.enabled) {
+        await syncProfilesWithCloud().catch(() => {});
+      }
+    }
+
+    function openPhotoLightbox(photoSrc, captionText) {
+      if (!photoSrc) return;
+      document.getElementById('lightbox-img').src = photoSrc;
+      document.getElementById('lightbox-caption').textContent = captionText || 'Canopy Photo';
+      openModal('lightbox-modal');
     }
 
     function toggleTheme() {
@@ -2087,15 +2484,22 @@
 
     function renderTentModalList() {
       const container = document.getElementById('tent-list-container');
-      container.innerHTML = growData.tents.map(t => `
-        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs">
-          <div class="flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full" style="background:${t.color || '#16a34a'}"></span>
-            <span class="font-semibold">${escapeHtml(t.name)}</span>
+      container.innerHTML = growData.tents.map(t => {
+        const tempTarget = (t.tempMin || t.tempMax) ? `${t.tempMin ?? '?'}–${t.tempMax ?? '?'}°F` : 'No temp target';
+        const vpdTarget = (t.vpdMin || t.vpdMax) ? `${t.vpdMin ?? '?'}–${t.vpdMax ?? '?'} kPa` : 'No VPD target';
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background:${t.color || '#16a34a'}"></span>
+                <span class="font-semibold truncate">${escapeHtml(t.name)}</span>
+              </div>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5">${escapeHtml(tempTarget)} • ${escapeHtml(vpdTarget)}</p>
+            </div>
+            <button type="button" onclick="removeTent('${t.id}')" class="text-rose-600 hover:underline font-semibold shrink-0">Remove</button>
           </div>
-          <button type="button" onclick="removeTent('${t.id}')" class="text-rose-600 hover:underline font-semibold">Remove</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function addTent(event) {
@@ -2108,9 +2512,17 @@
         id: `tent_${Date.now()}`,
         name,
         color: colorInput.value || '#16a34a',
+        tempMin: normalizeNumberOrNull(document.getElementById('new-tent-temp-min')?.value),
+        tempMax: normalizeNumberOrNull(document.getElementById('new-tent-temp-max')?.value),
+        vpdMin: normalizeNumberOrNull(document.getElementById('new-tent-vpd-min')?.value),
+        vpdMax: normalizeNumberOrNull(document.getElementById('new-tent-vpd-max')?.value),
         updatedAt: new Date().toISOString()
       });
       nameInput.value = '';
+      document.getElementById('new-tent-temp-min').value = '';
+      document.getElementById('new-tent-temp-max').value = '';
+      document.getElementById('new-tent-vpd-min').value = '';
+      document.getElementById('new-tent-vpd-max').value = '';
       saveLocalGrowData();
       renderTentModalList();
       renderAll();
@@ -2127,6 +2539,175 @@
       await pushLocalDataToCloud();
     }
 
+    function toggleRoutineCadenceInputs() {
+      const cadence = document.getElementById('routine-cadence')?.value;
+      document.getElementById('routine-interval-wrap')?.classList.toggle('hidden', cadence !== 'INTERVAL_DAYS');
+      document.getElementById('routine-flower-day-wrap')?.classList.toggle('hidden', cadence !== 'FLOWER_DAY');
+    }
+
+    function openRoutinesModal() {
+      renderRoutinesModalList();
+      openModal('routines-modal');
+    }
+
+    function renderRoutinesModalList() {
+      const container = document.getElementById('routines-list-container');
+      if (!container) return;
+      const list = growData.routines || [];
+      if (!list.length) {
+        container.innerHTML = `<p class="text-xs text-stone-500">No routine rules yet.</p>`;
+        return;
+      }
+      container.innerHTML = list.map(r => {
+        const desc = r.cadence === 'DAILY_CURE'
+          ? 'Daily during Drying/Curing'
+          : (r.cadence === 'FLOWER_DAY' ? `Flower Day ${r.flowerDay || 21}` : `Every ${r.intervalDays || 3} days`);
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs">
+            <div class="min-w-0">
+              <p class="font-bold truncate">${escapeHtml(r.title)} <span class="text-[10px] font-normal text-stone-500">(${escapeHtml(r.type)})</span></p>
+              <p class="text-[10px] text-[#7c5c26] dark:text-[#d4af64] mt-0.5">${escapeHtml(desc)}</p>
+            </div>
+            <button type="button" onclick="removeRoutineRule('${r.id}')" class="text-rose-600 hover:underline font-semibold shrink-0">Delete</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function addRoutineRule(event) {
+      event.preventDefault();
+      const title = document.getElementById('routine-title').value.trim();
+      if (!title) return;
+      const cadence = document.getElementById('routine-cadence').value;
+      growData.routines = growData.routines || [];
+      growData.routines.push({
+        id: `routine_${Date.now()}`,
+        title,
+        type: document.getElementById('routine-type').value,
+        cadence,
+        intervalDays: Math.max(1, Number(document.getElementById('routine-interval').value) || 3),
+        flowerDay: Math.max(1, Number(document.getElementById('routine-flower-day').value) || 21),
+        anchorDate: formatLocalDateIso(new Date()),
+        scope: document.getElementById('routine-scope').value,
+        enabled: true,
+        updatedAt: new Date().toISOString()
+      });
+      document.getElementById('routine-title').value = '';
+      saveLocalGrowData();
+      renderRoutinesModalList();
+      renderAll();
+      await pushLocalDataToCloud();
+    }
+
+    async function removeRoutineRule(id) {
+      growData.routines = (growData.routines || []).filter(r => r.id !== id);
+      saveLocalGrowData();
+      renderRoutinesModalList();
+      renderAll();
+      await pushLocalDataToCloud();
+    }
+
+    async function completeRoutineTask(routineId, plantId, dateStr) {
+      const routine = (growData.routines || []).find(r => r.id === routineId);
+      const plant = growData.plants.find(p => p.id === plantId);
+      if (!routine || !plant) return;
+
+      const key = `${routineId}__${plantId}__${dateStr}`;
+      growData.completedRoutines = Array.from(new Set([...(growData.completedRoutines || []), key]));
+      growData.logs.push({
+        id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        date: dateStr,
+        plantId,
+        type: routine.type || 'Feeding / Watering',
+        height: null,
+        tempF: null,
+        rh: null,
+        vpd: null,
+        ph: null,
+        ec: null,
+        notes: `Completed routine: ${routine.title}`,
+        updatedAt: new Date().toISOString()
+      });
+
+      saveLocalGrowData();
+      renderAll();
+      await pushLocalDataToCloud();
+    }
+
+    function openRecipesModal() {
+      renderRecipesModalList();
+      openModal('recipes-modal');
+    }
+
+    function renderRecipesModalList() {
+      const container = document.getElementById('recipes-list-container');
+      if (!container) return;
+      const list = growData.recipes || [];
+      if (!list.length) {
+        container.innerHTML = `<p class="text-xs text-stone-500">No saved feed recipes yet.</p>`;
+        return;
+      }
+      container.innerHTML = list.map(r => {
+        const meta = [
+          r.ph !== null && r.ph !== undefined ? `pH ${r.ph}` : '',
+          r.ec !== null && r.ec !== undefined ? `EC ${r.ec}` : ''
+        ].filter(Boolean).join(' • ');
+        return `
+          <div class="flex items-start justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs">
+            <div class="min-w-0">
+              <p class="font-bold truncate">${escapeHtml(r.name)} ${meta ? `<span class="text-emerald-700 dark:text-emerald-400 font-semibold">(${escapeHtml(meta)})</span>` : ''}</p>
+              ${r.notes ? `<p class="text-[11px] text-stone-600 dark:text-stone-300 mt-0.5">${escapeHtml(r.notes)}</p>` : ''}
+            </div>
+            <button type="button" onclick="removeFeedRecipe('${r.id}')" class="text-rose-600 hover:underline font-semibold shrink-0">Delete</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function addFeedRecipe(event) {
+      event.preventDefault();
+      const name = document.getElementById('recipe-name').value.trim();
+      if (!name) return;
+      growData.recipes = growData.recipes || [];
+      growData.recipes.push({
+        id: `recipe_${Date.now()}`,
+        name,
+        ph: normalizeNumberOrNull(document.getElementById('recipe-ph').value),
+        ec: normalizeNumberOrNull(document.getElementById('recipe-ec').value),
+        notes: document.getElementById('recipe-notes').value.trim(),
+        updatedAt: new Date().toISOString()
+      });
+      document.getElementById('recipe-name').value = '';
+      document.getElementById('recipe-ph').value = '';
+      document.getElementById('recipe-ec').value = '';
+      document.getElementById('recipe-notes').value = '';
+      saveLocalGrowData();
+      renderRecipesModalList();
+      await pushLocalDataToCloud();
+    }
+
+    async function removeFeedRecipe(id) {
+      growData.recipes = (growData.recipes || []).filter(r => r.id !== id);
+      saveLocalGrowData();
+      renderRecipesModalList();
+      await pushLocalDataToCloud();
+    }
+
+    function applyFeedRecipeToLog(recipeId) {
+      if (!recipeId) return;
+      const recipe = (growData.recipes || []).find(r => r.id === recipeId);
+      if (!recipe) return;
+      if (recipe.ph !== null && recipe.ph !== undefined) {
+        document.getElementById('log-ph').value = recipe.ph;
+      }
+      if (recipe.ec !== null && recipe.ec !== undefined) {
+        document.getElementById('log-ec').value = recipe.ec;
+      }
+      const notesEl = document.getElementById('log-notes');
+      const snippet = `${recipe.name}${recipe.notes ? `: ${recipe.notes}` : ''}`;
+      notesEl.value = notesEl.value ? `${notesEl.value} | ${snippet}` : snippet;
+    }
+
     function setPlantTabMode(mode) {
       plantTabMode = mode;
       selectedStage = 'ALL';
@@ -2136,6 +2717,15 @@
 
     function setSelectedTent(tentId) {
       selectedTentId = tentId;
+      if (selectedPlantId !== 'ALL') {
+        const stillVisible = getFilteredPlants().some(p => p.id === selectedPlantId);
+        if (!stillVisible) selectedPlantId = 'ALL';
+      }
+      renderAll();
+    }
+
+    function setSelectedStrain(strain) {
+      selectedStrain = strain || 'ALL';
       if (selectedPlantId !== 'ALL') {
         const stillVisible = getFilteredPlants().some(p => p.id === selectedPlantId);
         if (!stillVisible) selectedPlantId = 'ALL';
@@ -2182,11 +2772,13 @@
           const pl = growData.plants.find(x => x.id === l.plantId);
           const hVal = normalizeNumberOrNull(l.height);
           const envSummary = formatEnvSummary(l);
+          const alertMsg = getTentTargetAlert(l.plantId, l);
           return `
             <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs">
               <div class="min-w-0">
                 <p class="font-semibold truncate">${escapeHtml(pl?.name || 'Plant')} — ${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}</p>
                 ${envSummary ? `<p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium mt-0.5">${escapeHtml(envSummary)}</p>` : ''}
+                ${alertMsg ? `<p class="text-[11px] text-amber-700 dark:text-amber-300 font-semibold mt-0.5">Target alert: ${escapeHtml(alertMsg)}</p>` : ''}
                 ${l.notes ? `<p class="text-stone-600 dark:text-stone-300 mt-0.5">${escapeHtml(l.notes)}</p>` : ''}
               </div>
               <button type="button" onclick="deleteDayLog('${l.id}', '${dateStr}')" class="text-rose-600 hover:underline font-semibold shrink-0">Delete</button>
@@ -2215,6 +2807,16 @@
       if (selectedPlantId !== 'ALL' && pool.some(p => p.id === selectedPlantId)) {
         plantSel.value = selectedPlantId;
       }
+
+      const recipeBar = document.getElementById('log-recipe-bar');
+      const recipeSel = document.getElementById('log-recipe-select');
+      const recipes = growData.recipes || [];
+      if (recipeBar && recipeSel) {
+        recipeBar.classList.toggle('hidden', recipes.length === 0);
+        recipeSel.innerHTML = '<option value="">— Choose saved recipe —</option>' +
+          recipes.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('');
+      }
+
       document.getElementById('log-height').value = '';
       document.getElementById('log-temp').value = '';
       document.getElementById('log-rh').value = '';
@@ -2302,6 +2904,7 @@
       growData = getDefaultDemoData();
       plantTabMode = 'ACTIVE';
       selectedTentId = 'ALL';
+      selectedStrain = 'ALL';
       selectedStage = 'ALL';
       selectedPlantId = 'ALL';
       saveLocalGrowData();
@@ -2336,7 +2939,6 @@
       } else if (calendarViewMode === 'WEEK') {
         viewDate = addDaysToDateLocal(viewDate, delta * 7);
       } else {
-        // Step 1 month at a time in MONTH, 3M, 6M, and 12M views
         viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + delta, 1);
       }
       renderCalendar();
@@ -2364,13 +2966,45 @@
       return growData.plants.filter(p => {
         const harvested = isPlantHarvested(p);
         if (plantTabMode === 'HARVESTED') {
-          return harvested;
+          if (!harvested) return false;
+        } else {
+          if (harvested) return false;
+          if (selectedTentId !== 'ALL' && p.tentId !== selectedTentId) return false;
+          if (selectedStage !== 'ALL' && p.stage !== selectedStage) return false;
         }
-        if (harvested) return false;
-        if (selectedTentId !== 'ALL' && p.tentId !== selectedTentId) return false;
-        if (selectedStage !== 'ALL' && p.stage !== selectedStage) return false;
+        if (selectedStrain !== 'ALL' && (p.strain || '') !== selectedStrain) return false;
         return true;
       });
+    }
+
+    function renderDueRoutinesBanner() {
+      const banner = document.getElementById('due-routines-banner');
+      if (!banner) return;
+      const todayStr = formatLocalDateIso(new Date());
+      const visibleIds = new Set(getFilteredPlants().map(p => p.id));
+      const dueTasks = getScheduledTasksForDate(todayStr, visibleIds).filter(t => !t.completed);
+
+      if (!dueTasks.length) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">Due Today (${dueTasks.length})</span>
+          <button type="button" onclick="openRoutinesModal()" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">Manage Routines</button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          ${dueTasks.map(t => `
+            <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/30 text-xs">
+              <span class="font-semibold">${escapeHtml(t.plant.name)}: ${escapeHtml(t.routine.title)}</span>
+              <button type="button" onclick="completeRoutineTask('${t.routine.id}', '${t.plant.id}', '${todayStr}')" class="px-2 py-0.5 rounded-lg bg-emerald-700 text-white text-[10px] font-bold">Done & Log</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
     }
 
     function renderTabButtons() {
@@ -2537,6 +3171,16 @@
       tentFilter.innerHTML = '<option value="ALL">All Tents</option>' +
         growData.tents.map(t => `<option value="${t.id}" ${t.id === selectedTentId ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('');
 
+      const strainFilter = document.getElementById('strain-filter');
+      if (strainFilter) {
+        const strains = Array.from(new Set(growData.plants.map(p => (p.strain || '').trim()).filter(Boolean))).sort();
+        if (selectedStrain !== 'ALL' && !strains.includes(selectedStrain)) {
+          selectedStrain = 'ALL';
+        }
+        strainFilter.innerHTML = '<option value="ALL">All Cultivars</option>' +
+          strains.map(s => `<option value="${escapeHtml(s)}" ${s === selectedStrain ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
+      }
+
       const filteredPlants = getFilteredPlants();
       document.getElementById('active-plant-count').textContent = String(filteredPlants.length);
 
@@ -2546,13 +3190,13 @@
 
       if (selectedPlantId === 'ALL') {
         if (plantTabMode === 'HARVESTED') {
-          badge.textContent = 'Harvested records';
-          if (filterPill) filterPill.textContent = 'Harvested Plants';
+          badge.textContent = selectedStrain !== 'ALL' ? selectedStrain : 'Harvested records';
+          if (filterPill) filterPill.textContent = selectedStrain !== 'ALL' ? `Harvested • ${selectedStrain}` : 'Harvested Plants';
         } else {
           badge.textContent = selectedStage === 'ALL' ? 'Showing all' : selectedStage;
           if (filterPill) {
             const tentName = selectedTentId === 'ALL' ? '' : (growData.tents.find(t => t.id === selectedTentId)?.name || '');
-            const parts = [tentName, selectedStage !== 'ALL' ? selectedStage : ''].filter(Boolean);
+            const parts = [tentName, selectedStrain !== 'ALL' ? selectedStrain : '', selectedStage !== 'ALL' ? selectedStage : ''].filter(Boolean);
             filterPill.textContent = parts.length ? parts.join(' • ') : 'All Plants';
           }
         }
@@ -2566,7 +3210,7 @@
 
       if (!filteredPlants.length) {
         listEl.innerHTML = plantTabMode === 'HARVESTED'
-          ? `<p class="text-xs text-stone-500 dark:text-stone-400 py-3">No harvested plants yet. Change a plant's stage to Harvested to archive its records here.</p>`
+          ? `<p class="text-xs text-stone-500 dark:text-stone-400 py-3">No harvested plants match this filter.</p>`
           : `<p class="text-xs text-stone-500 dark:text-stone-400 py-3">No active plants match this filter.</p>`;
         return;
       }
@@ -2714,6 +3358,81 @@
       const latestEl = document.getElementById('detail-latest-height');
       if (!chartEl || !latestEl) return;
 
+      if (analyticsChartMode === 'CLIMATE') {
+        const climatePts = logsForScope
+          .map(l => ({
+            ...l,
+            vpdVal: l.vpd !== undefined && l.vpd !== null ? normalizeNumberOrNull(l.vpd) : calculateLeafVpdKpa(l.tempF, l.rh),
+            tempVal: normalizeNumberOrNull(l.tempF),
+            rhVal: normalizeNumberOrNull(l.rh)
+          }))
+          .filter(l => l.vpdVal !== null || l.tempVal !== null || l.rhVal !== null)
+          .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+        if (!climatePts.length) {
+          latestEl.textContent = 'No climate entries yet';
+          chartEl.innerHTML = `<p class="text-xs text-stone-500 dark:text-stone-400 py-3">Log Temp (°F) or RH (%) in a daily log to plot VPD and climate trends.</p>`;
+          return;
+        }
+
+        const last = climatePts[climatePts.length - 1];
+        latestEl.textContent = `Latest: ${last.vpdVal !== null ? `${last.vpdVal} kPa` : ''}${last.tempVal !== null ? ` • ${last.tempVal}°F` : ''}${last.rhVal !== null ? ` • ${last.rhVal}% RH` : ''}`;
+
+        const vpdSeries = climatePts.filter(p => p.vpdVal !== null);
+        if (vpdSeries.length < 2) {
+          chartEl.innerHTML = `
+            <div class="space-y-1.5 py-1">
+              ${climatePts.slice(-5).map(p => `
+                <div class="flex items-center justify-between text-xs px-3 py-1.5 rounded-lg bg-white/70 dark:bg-[#1a1816]/70 border border-[#a68246]/20">
+                  <span class="font-semibold">${escapeHtml(p.date)}</span>
+                  <span class="font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml([p.vpdVal !== null ? `${p.vpdVal} kPa` : '', p.tempVal !== null ? `${p.tempVal}°F` : '', p.rhVal !== null ? `${p.rhVal}% RH` : ''].filter(Boolean).join(' • '))}</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          return;
+        }
+
+        const width = 560;
+        const height = 160;
+        const padLeft = 42;
+        const padRight = 18;
+        const padTop = 18;
+        const padBottom = 26;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+        const vals = vpdSeries.map(p => p.vpdVal);
+        const minVal = Math.min(...vals);
+        const maxVal = Math.max(...vals);
+        const span = maxVal - minVal || 0.2;
+
+        const coords = vpdSeries.map((pt, idx) => {
+          const x = padLeft + (idx / (vpdSeries.length - 1)) * plotW;
+          const normY = (pt.vpdVal - minVal) / span;
+          const y = padTop + plotH - normY * plotH;
+          return { x, y, pt };
+        });
+        const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+
+        chartEl.innerHTML = `
+          <svg viewBox="0 0 ${width} ${height}" class="w-full h-36 sm:h-40 select-none">
+            <line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 3" />
+            <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="currentColor" stroke-opacity="0.2" />
+            <text x="${padLeft - 6}" y="${padTop + 4}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${maxVal}k</text>
+            <text x="${padLeft - 6}" y="${padTop + plotH + 3}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${minVal}k</text>
+            <path d="${linePath}" fill="none" stroke="#d4af64" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            ${coords.map(c => `
+              <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#16a34a" stroke="#121110" stroke-width="1.5">
+                <title>${escapeHtml(c.pt.date)}: ${escapeHtml(c.pt.vpdVal)} kPa</title>
+              </circle>
+            `).join('')}
+            <text x="${coords[0].x.toFixed(1)}" y="${height - 6}" text-anchor="start" font-size="10" fill="currentColor" opacity="0.65">${escapeHtml(coords[0].pt.date.slice(5))}</text>
+            <text x="${coords[coords.length - 1].x.toFixed(1)}" y="${height - 6}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${escapeHtml(coords[coords.length - 1].pt.date.slice(5))}</text>
+          </svg>
+        `;
+        return;
+      }
+
       const points = logsForScope
         .map(l => ({ ...l, height: normalizeNumberOrNull(l.height) }))
         .filter(l => typeof l.height === 'number' && !Number.isNaN(l.height))
@@ -2803,6 +3522,7 @@
         { label: 'Veg (V#)', cls: 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/45' },
         { label: 'Flower (F#)', cls: 'bg-amber-500/20 text-amber-900 dark:text-[#d4af64] border-[#d4af64]/55' },
         { label: 'Harvest / Cure (H# / D#)', cls: 'bg-purple-600/15 text-purple-800 dark:text-purple-300 border-purple-500/45' },
+        { label: 'Routine Due', cls: 'bg-sky-500/15 text-sky-800 dark:text-sky-300 border-sky-500/40' },
         { label: 'Logs (#)', cls: 'bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64] border-[#a68246]/35' }
       ];
 
@@ -2837,10 +3557,11 @@
         return true;
       });
 
+      const openTasks = getScheduledTasksForDate(dateStr, visiblePlantIds).filter(t => !t.completed);
       const dayPhase = selectedPlant ? getPlantPhaseForDate(selectedPlant, dateStr, todayStr) : null;
       const phaseDayBadge = selectedPlant && dayPhase ? getPhaseDayBadgeForDate(selectedPlant, dateStr, dayPhase) : null;
       const dayMilestones = milestoneMap.get(dateStr) || [];
-      const hasMarkedDay = dayMilestones.length > 0 || dayLogs.length > 0;
+      const hasMarkedDay = dayMilestones.length > 0 || dayLogs.length > 0 || openTasks.length > 0;
       const totalMarkers = dayMilestones.length + dayLogs.length;
 
       const phaseSpanClass = dayPhase ? getPhaseSpanCellClass(dayPhase) : 'hover:bg-[#faf7f2] dark:hover:bg-[#23201d]/80';
@@ -2872,7 +3593,7 @@
               ${phaseDayBadge ? `<span class="text-[9px] font-extrabold px-1 rounded border leading-tight ${phaseDayBadge.cls}">${escapeHtml(phaseDayBadge.text)}</span>` : ''}
             </div>
             <div class="flex items-center justify-between gap-0.5 mt-0.5">
-              ${dayMilestones.length ? `<span class="w-1.5 h-1.5 rounded-full bg-[#d4af64]"></span>` : '<span></span>'}
+              ${dayMilestones.length ? `<span class="w-1.5 h-1.5 rounded-full bg-[#d4af64]"></span>` : (openTasks.length ? `<span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>` : '<span></span>')}
               ${dayLogs.length ? `<span class="text-[9px] font-extrabold px-1 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300 leading-tight">${dayLogs.length}</span>` : ''}
             </div>
           </div>
@@ -2883,7 +3604,11 @@
         `<div class="text-[10px] truncate px-1.5 py-0.5 rounded font-bold ${m.badgeClass}" title="${escapeHtml(`${selectedPlant.name}: ${m.label} (${dateStr})`)}">${escapeHtml(m.label)}</div>`
       ).join('');
 
-      const remainingSlots = Math.max(0, 3 - dayMilestones.length);
+      const taskChipsHtml = openTasks.slice(0, 1).map(t =>
+        `<div class="text-[10px] truncate px-1.5 py-0.5 rounded font-semibold bg-sky-500/15 text-sky-800 dark:text-sky-300 border border-sky-500/30">Due: ${escapeHtml(t.routine.title)}</div>`
+      ).join('');
+
+      const remainingSlots = Math.max(0, 3 - dayMilestones.length - (openTasks.length ? 1 : 0));
       const logChipsHtml = dayLogs.slice(0, remainingSlots).map(l => {
         const hVal = normalizeNumberOrNull(l.height);
         const vpdVal = l.vpd !== undefined && l.vpd !== null ? normalizeNumberOrNull(l.vpd) : calculateLeafVpdKpa(l.tempF, l.rh);
@@ -2901,6 +3626,7 @@
           </div>
           <div class="space-y-1 mt-1">
             ${milestoneChipsHtml}
+            ${taskChipsHtml}
             ${logChipsHtml}
           </div>
         </div>
@@ -3089,7 +3815,6 @@
         return;
       }
 
-      // Default MONTH view
       if (headerEl) headerEl.classList.remove('hidden');
       if (gridEl) gridEl.className = 'grid grid-cols-7 divide-x divide-y divide-[#a68246]/15';
       if (titleEl) {
@@ -3151,6 +3876,68 @@
         : 'No dry/cure notes added yet.';
     }
 
+    function renderHarvestComparisonPanel() {
+      const panel = document.getElementById('harvest-comparison-panel');
+      const bodyEl = document.getElementById('harvest-comparison-body');
+      const summaryEl = document.getElementById('harvest-comparison-summary');
+      if (!panel || !bodyEl || !summaryEl) return;
+
+      const harvestedPool = growData.plants.filter(p =>
+        isPlantHarvested(p) && (selectedStrain === 'ALL' || (p.strain || '') === selectedStrain)
+      );
+
+      if (plantTabMode !== 'HARVESTED' || harvestedPool.length < 2) {
+        panel.classList.add('hidden');
+        bodyEl.innerHTML = '';
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      const dryTotals = harvestedPool
+        .map(p => normalizeNumberOrNull(p.dryWeight))
+        .filter(n => n !== null);
+      const sumDry = dryTotals.reduce((a, b) => a + b, 0);
+      summaryEl.textContent = dryTotals.length
+        ? `${harvestedPool.length} Runs • Total Dry: ${sumDry.toFixed(1)}${harvestedPool[0]?.weightUnit || 'g'}`
+        : `${harvestedPool.length} Runs`;
+
+      bodyEl.innerHTML = `
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[#a68246]/25 text-[10px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">
+              <th class="py-2 pr-3">Plant</th>
+              <th class="py-2 px-3">Cultivar</th>
+              <th class="py-2 px-3">Flower Days</th>
+              <th class="py-2 px-3">Wet</th>
+              <th class="py-2 px-3">Dry</th>
+              <th class="py-2 px-3">Retention</th>
+              <th class="py-2 pl-3">Cure Notes</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#a68246]/15">
+            ${harvestedPool.map(p => {
+              const unit = p.weightUnit || 'g';
+              const wet = normalizeNumberOrNull(p.wetWeight);
+              const dry = normalizeNumberOrNull(p.dryWeight);
+              const ret = (wet && dry && wet > 0) ? `${Math.round((dry / wet) * 100)}%` : '—';
+              const fDays = (p.flowerStartDate && p.harvestDate) ? getDaysBetween(p.flowerStartDate, p.harvestDate) : null;
+              return `
+                <tr class="hover:bg-[#faf7f2] dark:hover:bg-[#23201d]/60">
+                  <td class="py-2 pr-3 font-bold"><button type="button" onclick="setSelectedPlant('${p.id}')" class="hover:underline text-emerald-700 dark:text-emerald-400">${escapeHtml(p.name)}</button></td>
+                  <td class="py-2 px-3">${escapeHtml(p.strain || '—')}</td>
+                  <td class="py-2 px-3">${fDays ? `${fDays}d` : '—'}</td>
+                  <td class="py-2 px-3">${wet !== null ? `${wet}${escapeHtml(unit)}` : '—'}</td>
+                  <td class="py-2 px-3 font-bold text-[#7c5c26] dark:text-[#d4af64]">${dry !== null ? `${dry}${escapeHtml(unit)}` : '—'}</td>
+                  <td class="py-2 px-3">${ret}</td>
+                  <td class="py-2 pl-3 max-w-[220px] truncate text-stone-500 dark:text-stone-400">${escapeHtml(p.dryCureNotes || '—')}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
     function renderDetailPanel() {
       const editBtn = document.getElementById('edit-selected-plant-btn');
       const startVegBtn = document.getElementById('start-veg-selected-btn');
@@ -3198,7 +3985,7 @@
         `;
       } else if (plantTabMode === 'HARVESTED') {
         titleEl.textContent = 'Harvested Plants Archive';
-        metaEl.textContent = 'Full records, harvest weights, dry/cure notes, growth charts, and logs.';
+        metaEl.textContent = 'Full records, harvest weights, dry/cure notes, growth & climate charts, and logs.';
         editBtn.classList.add('hidden');
         startVegBtn.classList.add('hidden');
         flipBtn.classList.add('hidden');
@@ -3208,7 +3995,7 @@
         extraEl.innerHTML = '';
       } else {
         titleEl.textContent = 'All Plants Overview';
-        metaEl.textContent = 'Select a plant to inspect its profile photo, phase timeline, growth chart, and logs.';
+        metaEl.textContent = 'Select a plant to inspect its profile photo, phase timeline, growth & climate charts, and logs.';
         editBtn.classList.add('hidden');
         startVegBtn.classList.add('hidden');
         flipBtn.classList.add('hidden');
@@ -3220,6 +4007,7 @@
 
       renderPhaseMilestoneCard(singlePlant);
       renderHarvestCard(singlePlant);
+      renderHarvestComparisonPanel();
 
       const relevantIds = new Set(plantsToShow.map(p => p.id));
       const scopedLogs = growData.logs.filter(l => relevantIds.has(l.plantId));
@@ -3232,6 +4020,7 @@
             const pl = growData.plants.find(x => x.id === l.plantId);
             const hVal = normalizeNumberOrNull(l.height);
             const envSummary = formatEnvSummary(l);
+            const alertMsg = getTentTargetAlert(l.plantId, l);
             return `
               <div class="p-3 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs">
                 <div class="flex items-center justify-between font-semibold gap-2">
@@ -3239,6 +4028,7 @@
                   <span class="text-stone-500 shrink-0">${escapeHtml(l.date)}</span>
                 </div>
                 ${envSummary ? `<p class="mt-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">${escapeHtml(envSummary)}</p>` : ''}
+                ${alertMsg ? `<p class="mt-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300">Target alert: ${escapeHtml(alertMsg)}</p>` : ''}
                 ${l.notes ? `<p class="mt-1 text-stone-600 dark:text-stone-300">${escapeHtml(l.notes)}</p>` : ''}
               </div>
             `;
@@ -3247,16 +4037,20 @@
 
       const photos = plantsToShow.filter(p => p.photo);
       galleryEl.innerHTML = photos.length
-        ? photos.map(p => `
-            <div class="rounded-xl overflow-hidden border border-[#a68246]/35 bg-[#121110]">
-              <img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" class="w-full h-28 object-cover" />
-              <p class="px-2 py-1.5 text-[11px] font-semibold truncate text-stone-100">${escapeHtml(p.name)} • Day ${getPlantAgeDays(p.startDate, isPlantHarvested(p) ? p.harvestDate : null)}</p>
-            </div>
-          `).join('')
+        ? photos.map(p => {
+            const cap = `${p.name} • ${p.stage} • Day ${getPlantAgeDays(p.startDate, isPlantHarvested(p) ? p.harvestDate : null)}`;
+            return `
+              <button type="button" onclick="openPhotoLightbox('${escapeHtml(p.photo)}', '${escapeHtml(cap)}')" class="text-left rounded-xl overflow-hidden border border-[#a68246]/35 hover:border-[#d4af64] bg-[#121110] transition-colors">
+                <img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" class="w-full h-28 object-cover" />
+                <p class="px-2 py-1.5 text-[11px] font-semibold truncate text-stone-100">${escapeHtml(p.name)} • Day ${getPlantAgeDays(p.startDate, isPlantHarvested(p) ? p.harvestDate : null)}</p>
+              </button>
+            `;
+          }).join('')
         : `<p class="col-span-2 text-xs text-stone-500 dark:text-stone-400">No plant photos on this device yet.</p>`;
     }
 
     function renderAll() {
+      renderDueRoutinesBanner();
       renderSidebar();
       renderStagePills();
       renderMobileSpotlight();
@@ -3269,6 +4063,9 @@
       handleProfileRegister,
       handleProfileLogin,
       logoutProfile,
+      openProfileModal,
+      changeCurrentPasscode,
+      openPhotoLightbox,
       toggleTheme,
       openModal,
       closeModal,
@@ -3292,11 +4089,22 @@
       openTentModal,
       addTent,
       removeTent,
+      toggleRoutineCadenceInputs,
+      openRoutinesModal,
+      addRoutineRule,
+      removeRoutineRule,
+      completeRoutineTask,
+      openRecipesModal,
+      addFeedRecipe,
+      removeFeedRecipe,
+      applyFeedRecipeToLog,
       setPlantTabMode,
       setSelectedTent,
+      setSelectedStrain,
       setSelectedStage,
       setSelectedPlant,
       setCalendarViewMode,
+      setAnalyticsChartMode,
       openTodayQuickLog,
       openDayLogModal,
       updateLogVpdPreview,
