@@ -49,7 +49,7 @@
     ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 100, 0.55); }
   </style>
 </head>
-<body class="bg-[#f8f4ec] dark:bg-[#121110] text-[#1c1917] dark:text-stone-100 min-h-screen antialiased selection:bg-emerald-600/30">
+<body class="bg-[#f8f4ec] dark:bg-[#121110] text-[#1c1917] dark:text-stone-100 min-h-screen flex flex-col antialiased selection:bg-emerald-600/30">
 
   <!-- AUTH GATE OVERLAY -->
   <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
@@ -116,7 +116,7 @@
   </div>
 
   <!-- MAIN WORKSPACE -->
-  <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row">
+  <div id="app-shell" class="flex-1 flex flex-col lg:flex-row min-w-0">
     <!-- Sidebar -->
     <aside class="w-full lg:w-80 shrink-0 bg-[#f3ece0] dark:bg-[#1a1816] border-b lg:border-b-0 lg:border-r border-[#a68246]/30 flex flex-col justify-between">
       <div>
@@ -124,14 +124,9 @@
           <button type="button" onclick="toggleTheme()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-[#23201d] border border-[#a68246]/35 hover:border-[#d4af64] transition-colors">
             Theme
           </button>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="openCloudModal()" title="Cloud Sync Settings" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-[#23201d] border border-[#a68246]/35 hover:border-[#d4af64] transition-colors">
-              Cloud Sync
-            </button>
-            <button type="button" onclick="logoutProfile()" title="Sign Out" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors">
-              Sign Out
-            </button>
-          </div>
+          <button type="button" onclick="logoutProfile()" title="Sign Out" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors">
+            Sign Out
+          </button>
         </div>
 
         <div class="p-3.5 sm:p-4 border-b border-[#a68246]/25 botanical-banner">
@@ -189,30 +184,7 @@
             <span id="selected-plant-badge" class="text-[11px] text-stone-500 dark:text-stone-400 truncate max-w-[140px]">Showing all</span>
           </div>
 
-          <div id="plant-list" class="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-x-visible sm:max-h-[38vh] sm:overflow-y-auto pb-1 sm:pb-0 pr-0.5"></div>
-        </div>
-      </div>
-
-      <div class="p-3.5 sm:p-4 border-t border-[#a68246]/25 bg-[#e7decb]/70 dark:bg-black/25 space-y-2">
-        <div class="flex items-center justify-between text-xs text-stone-600 dark:text-stone-400 gap-1.5">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-stone-400 shrink-0"></span>
-            <span id="cloud-status-label" class="font-medium truncate">Local Storage</span>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="manualSyncNow()" class="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold">Sync Now</button>
-            <button type="button" onclick="openCloudModal()" class="text-[#7c5c26] dark:text-[#d4af64] hover:underline font-semibold">Setup</button>
-            <button type="button" onclick="resetToDemoData()" class="text-stone-600 dark:text-stone-400 hover:underline font-medium">Reset</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="exportData()" class="py-1.5 px-2.5 rounded-lg bg-white dark:bg-[#23201d] border border-[#a68246]/30 hover:border-[#d4af64] text-xs font-medium transition-colors">
-            Export JSON
-          </button>
-          <label class="py-1.5 px-2.5 rounded-lg bg-white dark:bg-[#23201d] border border-[#a68246]/30 hover:border-[#d4af64] text-xs font-medium text-center cursor-pointer transition-colors">
-            Import JSON
-            <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importData(event)" />
-          </label>
+          <div id="plant-list" class="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-x-visible sm:max-h-[42vh] sm:overflow-y-auto pb-1 sm:pb-0 pr-0.5"></div>
         </div>
       </div>
     </aside>
@@ -272,7 +244,7 @@
               </button>
             </div>
           </div>
-          <div id="detail-plant-extra" class="hidden text-xs rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 px-3 py-2 text-stone-600 dark:text-stone-300"></div>
+          <div id="detail-plant-extra" class="hidden text-xs rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 px-3 py-2 text-stone-600 dark:text-stone-300 space-y-1"></div>
 
           <div id="detail-harvest-card" class="hidden rounded-xl bg-amber-500/10 dark:bg-[#23201d] border border-[#d4af64]/45 p-3.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -304,6 +276,34 @@
       </section>
     </main>
   </div>
+
+  <!-- BOTTOM CLOUD SYNC & BACKUP FOOTER -->
+  <footer class="w-full border-t border-[#a68246]/30 bg-[#f3ece0] dark:bg-[#1a1816] px-4 sm:px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-stone-600 dark:text-stone-400">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-stone-400 shrink-0"></span>
+        <span id="cloud-status-label" class="font-medium truncate">Local Storage</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="manualSyncNow()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#23201d] border border-[#a68246]/35 hover:border-[#d4af64] text-emerald-700 dark:text-emerald-400 font-semibold transition-colors">
+          Sync Now
+        </button>
+        <button type="button" onclick="openCloudModal()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#23201d] border border-[#a68246]/35 hover:border-[#d4af64] text-[#7c5c26] dark:text-[#d4af64] font-semibold transition-colors">
+          Cloud Sync Setup
+        </button>
+        <button type="button" onclick="exportData()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#23201d] border border-[#a68246]/35 hover:border-[#d4af64] font-medium transition-colors">
+          Export JSON
+        </button>
+        <label class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#23201d] border border-[#a68246]/35 hover:border-[#d4af64] font-medium cursor-pointer transition-colors">
+          Import JSON
+          <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importData(event)" />
+        </label>
+        <button type="button" onclick="resetToDemoData()" class="px-2.5 py-1 rounded-lg text-stone-600 dark:text-stone-400 hover:bg-[#a68246]/15 font-medium transition-colors">
+          Reset Demo
+        </button>
+      </div>
+    </div>
+  </footer>
 
   <!-- PLANT MODAL -->
   <div id="plant-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
@@ -360,7 +360,7 @@
             </div>
             <div>
               <label for="plant-stage" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Growth Stage</label>
-              <select id="plant-stage" onchange="toggleHarvestFieldsInModal()" class="w-full px-3 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
+              <select id="plant-stage" onchange="handleStageSelectChange()" class="w-full px-3 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
                 <option value="Seedling">Seedling</option>
                 <option value="Vegetative">Vegetative</option>
                 <option value="Flowering">Flowering</option>
@@ -371,6 +371,17 @@
             <div>
               <label for="plant-start-date" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Start Date *</label>
               <input type="date" id="plant-start-date" required class="w-full px-3 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 p-3">
+            <div>
+              <label for="plant-veg-start-date" class="block text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mb-1">Veg Start Date (for Veg Day counter)</label>
+              <input type="date" id="plant-veg-start-date" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+            </div>
+            <div>
+              <label for="plant-flower-start-date" class="block text-[11px] font-semibold text-[#7c5c26] dark:text-[#d4af64] mb-1">Flower / Flip Date (for Flower Day counter)</label>
+              <input type="date" id="plant-flower-start-date" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
             </div>
           </div>
 
@@ -749,10 +760,10 @@
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    function getPlantAgeDays(startDateStr, endDateStr = null) {
-      if (!startDateStr) return 1;
+    function getDaysBetween(startDateStr, endDateStr = null) {
+      if (!startDateStr) return null;
       const parts = String(startDateStr).split('-').map(Number);
-      if (parts.length !== 3 || parts.some(Number.isNaN)) return 1;
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
       const startUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
 
       let endUtc;
@@ -766,8 +777,36 @@
         const now = new Date();
         endUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
       }
-      const diffDays = Math.floor((endUtc - startUtc) / (1000 * 60 * 60 * 24)) + 1;
-      return Math.max(1, diffDays);
+      return Math.max(1, Math.floor((endUtc - startUtc) / (1000 * 60 * 60 * 24)) + 1);
+    }
+
+    function getPlantAgeDays(startDateStr, endDateStr = null) {
+      return getDaysBetween(startDateStr, endDateStr) || 1;
+    }
+
+    function getPhaseDaySummary(plant) {
+      if (!plant) return { vegDay: null, flowerDay: null, badgeText: '' };
+      const harvested = isPlantHarvested(plant);
+      const endRef = harvested ? plant.harvestDate : null;
+
+      const vegStart = plant.vegStartDate || (plant.stage === 'Vegetative' ? plant.startDate : '');
+      const flowerStart = plant.flowerStartDate || (plant.stage === 'Flowering' ? plant.startDate : '');
+
+      const vegDay = vegStart ? getDaysBetween(vegStart, flowerStart || endRef) : null;
+      const flowerDay = flowerStart ? getDaysBetween(flowerStart, endRef) : null;
+
+      let badgeText = '';
+      if (plant.stage === 'Flowering' && flowerDay) {
+        badgeText = `Flower Day ${flowerDay}`;
+      } else if (plant.stage === 'Vegetative' && vegDay) {
+        badgeText = `Veg Day ${vegDay}`;
+      } else if (flowerDay) {
+        badgeText = `Flower Day ${flowerDay}`;
+      } else if (vegDay) {
+        badgeText = `Veg Day ${vegDay}`;
+      }
+
+      return { vegDay, flowerDay, badgeText };
     }
 
     function isPlantHarvested(plant) {
@@ -1099,6 +1138,8 @@
             tentId: 'tent_1',
             stage: 'Vegetative',
             startDate: today,
+            vegStartDate: today,
+            flowerStartDate: '',
             medium: 'Coco / Perlite',
             notes: 'Photoperiod • Mainlined',
             wetWeight: null,
@@ -1396,6 +1437,21 @@
       applyPreviewImage('');
     }
 
+    function handleStageSelectChange() {
+      const stage = document.getElementById('plant-stage')?.value;
+      const today = new Date().toISOString().slice(0, 10);
+      const vegInput = document.getElementById('plant-veg-start-date');
+      const flowerInput = document.getElementById('plant-flower-start-date');
+
+      if (stage === 'Vegetative' && vegInput && !vegInput.value) {
+        vegInput.value = today;
+      }
+      if (stage === 'Flowering' && flowerInput && !flowerInput.value) {
+        flowerInput.value = today;
+      }
+      toggleHarvestFieldsInModal();
+    }
+
     function toggleHarvestFieldsInModal() {
       const stage = document.getElementById('plant-stage')?.value;
       const section = document.getElementById('plant-harvest-section');
@@ -1414,13 +1470,18 @@
         '<option value="">No Tent (Harvested / Off-Tent)</option>' +
         growData.tents.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
 
+      const defaultStart = new Date().toISOString().slice(0, 10);
+      const defaultStage = plant?.stage || (plantTabMode === 'HARVESTED' ? 'Harvested' : 'Vegetative');
+
       document.getElementById('plant-modal-title').textContent = plant ? 'Edit Plant' : 'Add New Plant';
       document.getElementById('plant-id').value = plant ? plant.id : '';
       document.getElementById('plant-name').value = plant ? plant.name : '';
       document.getElementById('plant-strain').value = plant ? plant.strain : '';
       document.getElementById('plant-tent').value = plant ? (plant.tentId || '') : (growData.tents[0]?.id || '');
-      document.getElementById('plant-stage').value = plant?.stage || (plantTabMode === 'HARVESTED' ? 'Harvested' : 'Vegetative');
-      document.getElementById('plant-start-date').value = plant?.startDate || new Date().toISOString().slice(0, 10);
+      document.getElementById('plant-stage').value = defaultStage;
+      document.getElementById('plant-start-date').value = plant?.startDate || defaultStart;
+      document.getElementById('plant-veg-start-date').value = plant?.vegStartDate || (defaultStage === 'Vegetative' ? (plant?.startDate || defaultStart) : '');
+      document.getElementById('plant-flower-start-date').value = plant?.flowerStartDate || (defaultStage === 'Flowering' ? (plant?.startDate || defaultStart) : '');
       document.getElementById('plant-medium').value = plant?.medium || '';
       document.getElementById('plant-notes').value = plant?.notes || '';
       document.getElementById('plant-wet-weight').value = (plant?.wetWeight !== null && plant?.wetWeight !== undefined) ? plant.wetWeight : '';
@@ -1485,6 +1546,9 @@
       }
 
       const stageVal = document.getElementById('plant-stage').value;
+      const startDateVal = document.getElementById('plant-start-date').value;
+      const vegStartVal = document.getElementById('plant-veg-start-date').value || (stageVal === 'Vegetative' ? startDateVal : '');
+      const flowerStartVal = document.getElementById('plant-flower-start-date').value || (stageVal === 'Flowering' ? startDateVal : '');
       const wetRaw = document.getElementById('plant-wet-weight').value;
       const dryRaw = document.getElementById('plant-dry-weight').value;
       const harvestDateRaw = document.getElementById('plant-harvest-date').value;
@@ -1495,7 +1559,9 @@
         strain: document.getElementById('plant-strain').value.trim(),
         tentId: document.getElementById('plant-tent').value,
         stage: stageVal,
-        startDate: document.getElementById('plant-start-date').value,
+        startDate: startDateVal,
+        vegStartDate: vegStartVal,
+        flowerStartDate: flowerStartVal,
         medium: document.getElementById('plant-medium').value.trim(),
         notes: document.getElementById('plant-notes').value.trim(),
         wetWeight: wetRaw !== '' ? Number(wetRaw) : null,
@@ -1888,6 +1954,7 @@
       const tent = growData.tents.find(t => t.id === plant.tentId);
       const harvested = isPlantHarvested(plant);
       const ageDays = getPlantAgeDays(plant.startDate, harvested ? plant.harvestDate : null);
+      const { vegDay, flowerDay, badgeText } = getPhaseDaySummary(plant);
       const weightChip = formatHarvestSummaryShort(plant);
       const recentLogs = growData.logs
         .filter(l => l.plantId === plant.id)
@@ -1909,6 +1976,7 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <h2 class="text-sm font-extrabold truncate">${escapeHtml(plant.name)}</h2>
                   <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-700/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Day ${ageDays}</span>
+                  ${badgeText ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#a68246]/20 text-[#7c5c26] dark:text-[#d4af64] border border-[#a68246]/35">${escapeHtml(badgeText)}</span>` : ''}
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${getStageBadgeClass(plant.stage)}">${escapeHtml(plant.stage)}</span>
                   ${weightChip ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#a68246]/20 text-[#7c5c26] dark:text-[#d4af64]">${escapeHtml(weightChip)}</span>` : ''}
                 </div>
@@ -1924,7 +1992,8 @@
                 ? `Harvested${plant.harvestDate ? ` ${escapeHtml(plant.harvestDate)}` : ''} • Started ${escapeHtml(plant.startDate)}${tent ? ` • Last Tent: ${escapeHtml(tent.name)}` : ''}`
                 : `Tent: <span class="font-semibold">${escapeHtml(tent?.name || 'None')}</span> • Started ${escapeHtml(plant.startDate)}`
               }
-              ${plant.medium ? ` • ${escapeHtml(plant.medium)}` : ''}
+              ${vegDay ? ` • Veg Day ${vegDay}` : ''}
+              ${flowerDay ? ` • Flower Day ${flowerDay}` : ''}
             </p>
             ${plant.dryCureNotes ? `<p class="text-[11px] text-[#7c5c26] dark:text-[#d4af64] mt-0.5">Cure: ${escapeHtml(plant.dryCureNotes)}</p>` : ''}
             ${plant.notes ? `<p class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5 truncate">${escapeHtml(plant.notes)}</p>` : ''}
@@ -1974,9 +2043,10 @@
         }
       } else {
         const chosen = growData.plants.find(p => p.id === selectedPlantId);
-        const ageVal = chosen ? getPlantAgeDays(chosen.startDate, isPlantHarvested(chosen) ? chosen.harvestDate : null) : 1;
-        badge.textContent = chosen ? `${chosen.name} • Day ${ageVal}` : 'Showing all';
-        if (filterPill) filterPill.textContent = chosen ? `${chosen.name} (Day ${ageVal})` : 'All Plants';
+        const phaseInfo = chosen ? getPhaseDaySummary(chosen) : { badgeText: '' };
+        const dayTag = phaseInfo.badgeText || (chosen ? `Day ${getPlantAgeDays(chosen.startDate, isPlantHarvested(chosen) ? chosen.harvestDate : null)}` : 'Day 1');
+        badge.textContent = chosen ? `${chosen.name} • ${dayTag}` : 'Showing all';
+        if (filterPill) filterPill.textContent = chosen ? `${chosen.name} (${dayTag})` : 'All Plants';
       }
 
       if (!filteredPlants.length) {
@@ -1990,11 +2060,13 @@
         const tent = growData.tents.find(t => t.id === plant.tentId);
         const harvested = isPlantHarvested(plant);
         const ageDays = getPlantAgeDays(plant.startDate, harvested ? plant.harvestDate : null);
+        const { badgeText } = getPhaseDaySummary(plant);
         const isSelected = selectedPlantId === plant.id;
         const yieldTag = formatHarvestSummaryShort(plant);
         const secondaryText = harvested
           ? (yieldTag || (tent?.name ? `Last: ${tent.name}` : 'Harvested'))
-          : (tent?.name || '');
+          : (tent?.name || `Day ${ageDays}`);
+        const counterLabel = badgeText || `Day ${ageDays}`;
         return `
           <button type="button" onclick="setSelectedPlant('${plant.id}')" class="shrink-0 sm:shrink w-52 sm:w-full text-left p-2 sm:p-2.5 rounded-xl border transition-all flex items-center gap-2.5 sm:gap-3 ${
             isSelected
@@ -2010,7 +2082,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1.5">
                 <p class="text-xs font-bold truncate">${escapeHtml(plant.name)}</p>
-                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-700/15 text-emerald-700 dark:text-emerald-300 shrink-0">Day ${ageDays}</span>
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-700/15 text-emerald-700 dark:text-emerald-300 shrink-0">${escapeHtml(counterLabel)}</span>
               </div>
               <div class="flex items-center gap-1.5 mt-0.5">
                 <span class="text-[10px] font-bold px-1.5 py-0.2 rounded border ${getStageBadgeClass(plant.stage)}">${escapeHtml(plant.stage)}</span>
@@ -2216,6 +2288,8 @@
         const tent = growData.tents.find(t => t.id === singlePlant.tentId);
         const harvested = isPlantHarvested(singlePlant);
         const ageDays = getPlantAgeDays(singlePlant.startDate, harvested ? singlePlant.harvestDate : null);
+        const { vegDay, flowerDay } = getPhaseDaySummary(singlePlant);
+
         titleEl.textContent = `${singlePlant.name} • Day ${ageDays}`;
         metaEl.textContent = `${singlePlant.strain} • ${singlePlant.stage} • Started ${singlePlant.startDate}`;
         editBtn.classList.remove('hidden');
@@ -2224,21 +2298,30 @@
         const tentText = harvested
           ? (tent?.name ? `Harvested (Last Tent: ${tent.name})` : 'Harvested (Off-Tent)')
           : `Tent: ${tent?.name || 'None'}`;
-        extraEl.textContent = `${tentText} • Medium: ${singlePlant.medium || 'Not set'}${singlePlant.notes ? ` • Notes: ${singlePlant.notes}` : ''}`;
+        const phaseChips = [
+          `<span class="px-2 py-0.5 rounded-md bg-emerald-700/15 text-emerald-700 dark:text-emerald-300 font-bold">Total Day ${ageDays}</span>`,
+          vegDay ? `<span class="px-2 py-0.5 rounded-md bg-lime-500/15 text-lime-700 dark:text-lime-300 font-bold">Veg Day ${vegDay}</span>` : '',
+          flowerDay ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-[#7c5c26] dark:text-[#d4af64] font-bold">Flower Day ${flowerDay}</span>` : ''
+        ].filter(Boolean).join('');
+
+        extraEl.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5">${phaseChips}</div>
+          <p class="mt-1.5">${escapeHtml(tentText)} • Medium: ${escapeHtml(singlePlant.medium || 'Not set')}${singlePlant.notes ? ` • Notes: ${escapeHtml(singlePlant.notes)}` : ''}</p>
+        `;
       } else if (plantTabMode === 'HARVESTED') {
         titleEl.textContent = 'Harvested Plants Archive';
         metaEl.textContent = 'Full records, harvest weights, dry/cure notes, growth charts, and logs.';
         editBtn.classList.add('hidden');
         reactivateBtn.classList.add('hidden');
         extraEl.classList.add('hidden');
-        extraEl.textContent = '';
+        extraEl.innerHTML = '';
       } else {
         titleEl.textContent = 'All Plants Overview';
         metaEl.textContent = 'Select a plant to inspect its profile photo, growth chart, and logs.';
         editBtn.classList.add('hidden');
         reactivateBtn.classList.add('hidden');
         extraEl.classList.add('hidden');
-        extraEl.textContent = '';
+        extraEl.innerHTML = '';
       }
 
       renderHarvestCard(singlePlant);
@@ -2295,6 +2378,7 @@
       handleImageUpload,
       handlePhotoUrlInput,
       clearPlantPhoto,
+      handleStageSelectChange,
       toggleHarvestFieldsInModal,
       openPlantModal,
       openPlantModalById,
