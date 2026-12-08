@@ -5,26 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CultiDate — Cultivation & Growth Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Optional direct .pdf download libraries (falls back to Print / Save PDF if offline) -->
+  <!-- Optional direct .pdf download libraries (falls back to Print / Save PDF if unavailable) -->
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <script>
-    tailwind.config = {
-      darkMode: 'class'
-    };
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
   </script>
   <style>
     body {
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+    .guild-panel {
+      background: #ffffff;
+      border-color: rgba(166, 130, 70, 0.28);
+      box-shadow: 0 4px 18px -4px rgba(30, 27, 24, 0.08);
+    }
+    .dark .guild-panel {
+      background: #1a1917;
+      border-color: rgba(200, 162, 88, 0.25);
+      box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
     }
     .guild-btn-primary {
-      background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+      background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+      border: 1px solid rgba(200, 162, 88, 0.55);
+      color: #ffffff;
     }
-    .guild-btn-primary:hover {
-      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    .guild-btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #15803d 0%, #166534 100%);
     }
-    .guild-crest-ring {
-      box-shadow: 0 0 0 2px rgba(200, 162, 88, 0.45);
+    .guild-btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     @media print {
@@ -68,104 +94,185 @@
     }
   </style>
 </head>
-<body class="bg-[#141312] text-stone-100 min-h-screen flex flex-col">
+<body class="bg-[#faf7f2] text-[#1e1b18] dark:bg-[#141312] dark:text-stone-100 font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- Top Utility Header -->
-  <header class="no-print bg-[#1b1917] border-b border-[#c8a258]/30 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-emerald-900/60 border border-[#c8a258]/50 flex items-center justify-center text-[#c8a258] font-extrabold text-sm">
-        CD
+  <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Profile Auth Gate -->
+  <div id="auth-gate" class="no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#faf7f2]/95 dark:bg-[#141312]/95 overflow-y-auto">
+    <div class="guild-panel border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden my-auto">
+      <div class="px-6 py-5 border-b border-[#a68246]/25 bg-[#f3ede2] dark:bg-[#23211e]">
+        <h2 class="text-xl font-bold tracking-tight">CultiDate Profiles</h2>
+        <p class="text-xs text-[#7a6035] dark:text-[#c8a258] font-medium mt-0.5">Password-protected grower workspaces</p>
       </div>
-      <div>
-        <div class="flex items-center gap-1.5">
-          <span class="font-extrabold tracking-tight text-base text-stone-100">Culti</span>
-          <span class="font-extrabold tracking-tight text-base text-[#c8a258]">Date</span>
+
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#f3ede2] dark:bg-[#23211e] border border-[#a68246]/25">
+          <button type="button" id="tab-login-btn" class="py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1a1917] shadow-2xs">
+            Sign In
+          </button>
+          <button type="button" id="tab-register-btn" class="py-2 rounded-lg text-xs font-semibold text-stone-600 dark:text-stone-400">
+            Create Profile
+          </button>
         </div>
-        <p class="text-[11px] text-stone-400">Cultivation & Growth Tracker</p>
-      </div>
-    </div>
 
-    <div class="flex items-center gap-2 flex-wrap">
-      <button type="button" onclick="openReportModal({ mode: 'plant', targetId: state.selectedPlantId })"
-        class="px-3 py-1.5 rounded-xl bg-[#24211e] hover:bg-[#2d2925] border border-[#c8a258]/40 text-[#e5c47b] text-xs font-semibold transition-colors">
-        Plant PDF Report
-      </button>
-      <button type="button" onclick="openReportModal({ mode: 'tent', targetId: state.selectedTentId || 'ALL' })"
-        class="px-3 py-1.5 rounded-xl bg-[#24211e] hover:bg-[#2d2925] border border-[#c8a258]/40 text-stone-200 text-xs font-semibold transition-colors">
-        Tent PDF Report
-      </button>
-      <button type="button" onclick="openLogModal()"
-        class="px-3.5 py-1.5 rounded-xl guild-btn-primary text-white text-xs font-semibold transition-colors">
-        + Daily Log
-      </button>
-    </div>
-  </header>
-
-  <!-- Main Workspace -->
-  <div class="flex-1 flex flex-col lg:flex-row min-h-0">
-    <!-- Sidebar -->
-    <aside class="no-print w-full lg:w-80 bg-[#1b1917] border-b lg:border-b-0 lg:border-r border-[#c8a258]/25 p-4 flex flex-col justify-between gap-4">
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#c8a258]">Grow Tents</span>
-          <button type="button" onclick="addQuickTent()" class="text-xs font-semibold text-emerald-400 hover:underline">+ Add Tent</button>
+        <div id="existing-profiles-section" class="hidden space-y-2">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">Saved Grower Profiles</label>
+          <div id="saved-profiles-list" class="flex flex-wrap gap-2"></div>
         </div>
-        <div id="sidebar-tents-list" class="space-y-1.5"></div>
 
-        <div class="pt-2 border-t border-[#c8a258]/20">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-[#c8a258]">Plants</span>
-            <button type="button" onclick="addQuickPlant()" class="text-xs font-semibold text-emerald-400 hover:underline">+ Add Plant</button>
+        <form id="login-profile-form" class="space-y-3.5">
+          <div>
+            <label for="login-username" class="block text-xs font-semibold mb-1">Profile Name *</label>
+            <input type="text" id="login-username" required autocomplete="username" placeholder="e.g., grower_one" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm" />
           </div>
-          <div id="sidebar-plants-list" class="space-y-1.5"></div>
-        </div>
-      </div>
+          <div>
+            <label for="login-password" class="block text-xs font-semibold mb-1">Password *</label>
+            <input type="password" id="login-password" required autocomplete="current-password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm" />
+          </div>
+          <p id="login-error-msg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>
+          <button type="submit" id="login-submit-btn" class="w-full py-2.5 px-4 rounded-xl guild-btn-primary font-semibold text-sm">
+            Unlock Grow Workspace
+          </button>
+        </form>
 
-      <div class="pt-3 border-t border-[#c8a258]/20 space-y-2">
-        <div class="flex items-center justify-between text-[11px] text-stone-400">
-          <span id="sync-status-label">Local Storage Ready</span>
-          <button type="button" onclick="exportCultiDateJson()" class="text-[#c8a258] hover:underline font-semibold">Export JSON</button>
-        </div>
+        <form id="register-profile-form" class="hidden space-y-3.5">
+          <div>
+            <label for="register-display-name" class="block text-xs font-semibold mb-1">Display Name *</label>
+            <input type="text" id="register-display-name" required placeholder="e.g., Alex" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm" />
+          </div>
+          <div>
+            <label for="register-username" class="block text-xs font-semibold mb-1">Profile Login ID *</label>
+            <input type="text" id="register-username" required autocomplete="username" placeholder="e.g., alex_grow" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="register-password" class="block text-xs font-semibold mb-1">Password *</label>
+              <input type="password" id="register-password" required minlength="4" autocomplete="new-password" placeholder="Min 4 chars" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm" />
+            </div>
+            <div>
+              <label for="register-password-confirm" class="block text-xs font-semibold mb-1">Confirm Password *</label>
+              <input type="password" id="register-password-confirm" required minlength="4" autocomplete="new-password" placeholder="Repeat password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-sm" />
+            </div>
+          </div>
+          <p id="register-error-msg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>
+          <button type="submit" id="register-submit-btn" class="w-full py-2.5 px-4 rounded-xl guild-btn-primary font-semibold text-sm">
+            Create &amp; Enter Workspace
+          </button>
+        </form>
       </div>
-    </aside>
+    </div>
+  </div>
 
-    <!-- Main Calendar / Overview Canvas -->
-    <main class="no-print flex-1 p-4 sm:p-6 overflow-y-auto space-y-5">
-      <div id="active-context-bar" class="bg-[#1b1917] border border-[#c8a258]/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+  <!-- Main App Workspace -->
+  <div id="main-app-wrapper" class="min-h-screen flex-col hidden">
+    <header class="no-print px-4 sm:px-6 py-3.5 bg-[#f3ede2] dark:bg-[#1a1917] border-b border-[#a68246]/30 flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-900/60 border border-[#c8a258]/50 flex items-center justify-center text-[#c8a258] font-extrabold text-sm">
+          CD
+        </div>
         <div>
-          <h1 id="workspace-title" class="text-lg font-extrabold text-stone-100">All Tents & Plants</h1>
-          <p id="workspace-subtitle" class="text-xs text-stone-400 mt-0.5">Select a plant or tent to inspect logs or generate a custom date-range PDF report.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="changeMonth(-1)" class="px-3 py-1.5 rounded-xl bg-[#24211e] border border-[#c8a258]/30 text-xs font-semibold">Prev</button>
-          <span id="current-month-label" class="px-2 text-xs font-bold text-[#e5c47b]"></span>
-          <button type="button" onclick="changeMonth(1)" class="px-3 py-1.5 rounded-xl bg-[#24211e] border border-[#c8a258]/30 text-xs font-semibold">Next</button>
+          <div class="flex items-center gap-1">
+            <span class="font-extrabold tracking-tight text-base">Culti</span>
+            <span class="font-extrabold tracking-tight text-base text-[#7a6035] dark:text-[#c8a258]">Date</span>
+          </div>
+          <p id="active-user-banner" class="text-xs text-[#7a6035] dark:text-[#c8a258] font-medium"></p>
         </div>
       </div>
 
-      <div id="calendar-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2.5"></div>
-    </main>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" onclick="openReportModal({ mode: 'plant', targetId: state.selectedPlantId })"
+          class="px-3 py-1.5 rounded-xl bg-white dark:bg-[#23211e] border border-[#a68246]/40 text-[#6e5730] dark:text-[#e5c47b] text-xs font-semibold">
+          Plant PDF Report
+        </button>
+        <button type="button" onclick="openReportModal({ mode: 'tent', targetId: state.selectedTentId || 'ALL' })"
+          class="px-3 py-1.5 rounded-xl bg-white dark:bg-[#23211e] border border-[#a68246]/40 text-xs font-semibold">
+          Tent PDF Report
+        </button>
+        <button type="button" onclick="openLogModal()"
+          class="px-3.5 py-1.5 rounded-xl guild-btn-primary text-xs font-semibold">
+          + Daily Log
+        </button>
+        <button type="button" id="theme-toggle-btn" class="px-3 py-1.5 rounded-xl bg-white dark:bg-[#23211e] border border-[#a68246]/35 text-xs font-semibold">
+          Theme
+        </button>
+        <button type="button" id="lock-profile-btn" class="px-3 py-1.5 rounded-xl bg-white dark:bg-[#23211e] border border-[#a68246]/35 text-xs font-semibold">
+          Switch Profile
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 flex flex-col lg:flex-row min-h-0">
+      <!-- Sidebar -->
+      <aside class="no-print w-full lg:w-80 bg-[#f3ede2]/70 dark:bg-[#1b1917] border-b lg:border-b-0 lg:border-r border-[#a68246]/25 p-4 flex flex-col justify-between gap-4">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">Grow Tents</span>
+            <button type="button" onclick="addQuickTent()" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">+ Add Tent</button>
+          </div>
+          <div id="sidebar-tents-list" class="space-y-1.5"></div>
+
+          <div class="pt-2 border-t border-[#a68246]/20">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258]">Plants</span>
+              <button type="button" onclick="addQuickPlant()" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">+ Add Plant</button>
+            </div>
+            <div id="sidebar-plants-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-[#a68246]/20 space-y-2">
+          <div class="flex items-center justify-between text-[11px] text-stone-600 dark:text-stone-400">
+            <span id="sync-status-label">Local Storage Ready</span>
+            <button type="button" onclick="exportCultiDateJson()" class="text-[#7a6035] dark:text-[#c8a258] hover:underline font-semibold">Export JSON</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Calendar Canvas -->
+      <main class="no-print flex-1 p-4 sm:p-6 overflow-y-auto space-y-5">
+        <div class="guild-panel border rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <h2 id="workspace-title" class="text-xl font-bold">All Tents &amp; Plants</h2>
+              <p id="workspace-subtitle" class="text-xs text-stone-600 dark:text-stone-400 mt-0.5"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="prev-month-btn" class="px-3 py-1.5 rounded-xl bg-[#f3ede2] dark:bg-[#23211e] border border-[#a68246]/30 text-xs font-semibold">Prev</button>
+              <span id="month-heading" class="px-2 text-xs font-bold text-[#6e5730] dark:text-[#c8a258]"></span>
+              <button type="button" id="today-month-btn" class="px-3 py-1.5 rounded-xl bg-[#f3ede2] dark:bg-[#23211e] border border-[#a68246]/30 text-xs font-semibold">Today</button>
+              <button type="button" id="next-month-btn" class="px-3 py-1.5 rounded-xl bg-[#f3ede2] dark:bg-[#23211e] border border-[#a68246]/30 text-xs font-semibold">Next</button>
+            </div>
+          </div>
+
+          <div class="calendar-grid text-center text-xs font-bold uppercase tracking-wider text-[#6e5730] dark:text-[#c8a258] pb-2 border-b border-[#a68246]/25">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div id="calendar-days" class="calendar-grid gap-1.5 pt-2"></div>
+        </div>
+      </main>
+    </div>
   </div>
 
   <!-- Quick Daily Log Modal -->
   <div id="log-modal" class="no-print fixed inset-0 z-40 hidden bg-black/65 flex items-center justify-center p-4">
-    <form id="log-form" onsubmit="saveLogEntry(event)" class="bg-[#1b1917] border border-[#c8a258]/40 rounded-2xl w-full max-w-lg p-5 space-y-3">
+    <form id="log-form" onsubmit="saveLogEntry(event)" class="guild-panel border rounded-2xl w-full max-w-lg p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-stone-100">New Daily Log Entry</h3>
-        <button type="button" onclick="closeLogModal()" class="text-stone-400 hover:text-white">✕</button>
+        <h3 class="text-base font-bold">New Daily Log Entry</h3>
+        <button type="button" onclick="closeLogModal()" class="text-stone-400 hover:text-stone-200">✕</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Date</label>
-          <input type="date" id="log-date" required class="w-full px-3 py-2 rounded-xl bg-[#141312] border border-[#c8a258]/30 text-xs text-stone-100" />
+          <label class="block text-[11px] font-bold uppercase text-stone-500 dark:text-stone-400 mb-1">Date</label>
+          <input type="date" id="log-date" required class="w-full px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#141312] border border-[#a68246]/30 text-xs" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Plant</label>
-          <select id="log-plant-id" required class="w-full px-3 py-2 rounded-xl bg-[#141312] border border-[#c8a258]/30 text-xs text-stone-100"></select>
+          <label class="block text-[11px] font-bold uppercase text-stone-500 dark:text-stone-400 mb-1">Plant</label>
+          <select id="log-plant-id" required class="w-full px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#141312] border border-[#a68246]/30 text-xs"></select>
         </div>
         <div>
-          <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Activity Type</label>
-          <select id="log-type" class="w-full px-3 py-2 rounded-xl bg-[#141312] border border-[#c8a258]/30 text-xs text-stone-100">
+          <label class="block text-[11px] font-bold uppercase text-stone-500 dark:text-stone-400 mb-1">Activity Type</label>
+          <select id="log-type" class="w-full px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#141312] border border-[#a68246]/30 text-xs">
             <option value="Feeding">Feeding</option>
             <option value="Watering">Watering</option>
             <option value="Training / Pruning">Training / Pruning</option>
@@ -175,28 +282,28 @@
           </select>
         </div>
         <div>
-          <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Height (in/cm)</label>
-          <input type="number" step="0.1" id="log-height" placeholder="e.g., 18.5" class="w-full px-3 py-2 rounded-xl bg-[#141312] border border-[#c8a258]/30 text-xs text-stone-100" />
+          <label class="block text-[11px] font-bold uppercase text-stone-500 dark:text-stone-400 mb-1">Height (in/cm)</label>
+          <input type="number" step="0.1" id="log-height" placeholder="e.g., 18.5" class="w-full px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#141312] border border-[#a68246]/30 text-xs" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Temp (°F)</label>
-          <input type="number" step="0.1" id="log-temp" placeholder="e.g., 77" class="w-full px-3 py-2 rounded-xl bg-[#141312] border border-[#c8a258]/30 text-xs text-stone-100" />
+          <label class="block text-[11px] font-bold uppercase text-stone-500 dark:text-stone-400 mb-1">Temp (°F)</label>
+          <input type="number" step="0.1" id="log-temp" placeholder="e.g., 77" class="w-full px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#141312] border border-[#a68246]/30 text-xs" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">RH (%) / VPD (kPa)</label>
+          <label class="block text-[11px] font-bold uppercase text-stone-500 dark:text-stone-400 mb-1">RH (%) / VPD (kPa)</label>
           <div class="grid grid-cols-2 gap-1.5">
-            <input type="number" step="0.1" id="log-rh" placeholder="RH %" class="w-full px-2.5 py-2 rounded-xl bg-[#141312] border border-[#c8a258]/30 text-xs text-stone-100" />
-            <input type="number" step="0.01" id="log-vpd" placeholder="VPD" class="w-full px-2.5 py-2 rounded-xl bg-[#141312] border border-[#c8a258]/30 text-xs text-stone-100" />
+            <input type="number" step="0.1" id="log-rh" placeholder="RH %" class="w-full px-2.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#141312] border border-[#a68246]/30 text-xs" />
+            <input type="number" step="0.01" id="log-vpd" placeholder="VPD" class="w-full px-2.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#141312] border border-[#a68246]/30 text-xs" />
           </div>
         </div>
       </div>
       <div>
-        <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Notes</label>
-        <textarea id="log-notes" rows="3" placeholder="Feed mix, pH/EC, defoliation, canopy notes..." class="w-full px-3 py-2 rounded-xl bg-[#141312] border border-[#c8a258]/30 text-xs text-stone-100"></textarea>
+        <label class="block text-[11px] font-bold uppercase text-stone-500 dark:text-stone-400 mb-1">Notes</label>
+        <textarea id="log-notes" rows="3" placeholder="Feed mix, pH/EC, defoliation, canopy notes..." class="w-full px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#141312] border border-[#a68246]/30 text-xs"></textarea>
       </div>
       <div class="flex justify-end gap-2 pt-1">
-        <button type="button" onclick="closeLogModal()" class="px-3.5 py-2 rounded-xl bg-[#24211e] text-xs font-semibold">Cancel</button>
-        <button type="submit" class="px-4 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold">Save Log</button>
+        <button type="button" onclick="closeLogModal()" class="px-3.5 py-2 rounded-xl bg-[#f3ede2] dark:bg-[#23211e] text-xs font-semibold">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl guild-btn-primary text-xs font-semibold">Save Log</button>
       </div>
     </form>
   </div>
@@ -204,14 +311,13 @@
   <!-- PDF Report Generator Modal -->
   <div id="report-modal" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
     <div class="bg-[#faf7f2] dark:bg-[#1a1917] border border-[#a68246]/40 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      <!-- Modal Header -->
       <div class="no-print px-5 py-4 border-b border-[#a68246]/25 flex items-center justify-between gap-3 bg-[#f3ede2] dark:bg-[#23211e]">
         <div>
           <h3 class="text-base sm:text-lg font-bold text-[#1e1b18] dark:text-stone-100">CultiDate PDF Report Generator</h3>
           <p class="text-xs text-stone-600 dark:text-stone-400">Generate a time-bounded report for a single plant or an entire grow tent.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="printCultiDateReport()" class="px-3.5 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold flex items-center gap-1.5">
+          <button type="button" onclick="printCultiDateReport()" class="px-3.5 py-2 rounded-xl guild-btn-primary text-xs font-semibold flex items-center gap-1.5">
             <span>Print / Save PDF</span>
           </button>
           <button type="button" onclick="downloadCultiDatePdf()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-[#1a1917] border border-[#a68246]/40 text-[#6e5730] dark:text-[#c8a258] text-xs font-semibold hover:bg-[#faf7f2] dark:hover:bg-[#2a2723]">
@@ -223,7 +329,6 @@
         </div>
       </div>
 
-      <!-- Report Controls -->
       <div class="no-print p-4 sm:p-5 border-b border-[#a68246]/20 bg-white/70 dark:bg-black/20 space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
@@ -271,17 +376,39 @@
         </div>
       </div>
 
-      <!-- Printable Report Preview -->
       <div class="p-4 sm:p-6 overflow-y-auto flex-1 bg-stone-200/50 dark:bg-black/40">
-        <div id="cultidate-report-sheet" class="bg-white text-stone-900 rounded-xl p-6 sm:p-8 shadow-sm border border-stone-200 max-w-4xl mx-auto">
-          <!-- Rendered dynamically -->
-        </div>
+        <div id="cultidate-report-sheet" class="bg-white text-stone-900 rounded-xl p-6 sm:p-8 shadow-sm border border-stone-200 max-w-4xl mx-auto"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'cultidate_grow_data_v1';
+    const PROFILES_KEY = 'cultidate_user_profiles_v1';
+    const ACTIVE_USER_KEY = 'cultidate_active_user_id_v1';
+    const GROW_DATA_KEY = 'cultidate_grow_data_v1';
+    const memoryStore = new Map();
+
+    function readStorage(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (_) {
+        return memoryStore.has(key) ? memoryStore.get(key) : null;
+      }
+    }
+
+    function writeStorage(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (_) {}
+      memoryStore.set(key, value);
+    }
+
+    function removeStorage(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch (_) {}
+      memoryStore.delete(key);
+    }
 
     function toLocalDateStr(d = new Date()) {
       const year = d.getFullYear();
@@ -306,7 +433,17 @@
         .replace(/'/g, '&#39;');
     }
 
-    const defaultGrowData = () => {
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2 rounded-xl bg-[#1e1b18] text-white text-xs font-semibold shadow-lg';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    function defaultGrowData() {
       const today = toLocalDateStr(new Date());
       return {
         tents: [
@@ -380,37 +517,135 @@
           }
         ]
       };
-    };
+    }
 
     function loadGrowData() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        const raw = readStorage(GROW_DATA_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            tents: Array.isArray(parsed.tents) ? parsed.tents : [],
+            plants: Array.isArray(parsed.plants) ? parsed.plants : [],
+            logs: Array.isArray(parsed.logs) ? parsed.logs : []
+          };
+        }
       } catch (_) {}
       const initial = defaultGrowData();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+      writeStorage(GROW_DATA_KEY, JSON.stringify(initial));
       return initial;
     }
 
     let growData = loadGrowData();
-    const now = new Date();
     const state = {
+      currentUser: null,
       selectedTentId: 'ALL',
       selectedPlantId: 'ALL',
-      year: now.getFullYear(),
-      month: now.getMonth()
+      year: new Date().getFullYear(),
+      month: new Date().getMonth()
     };
 
     function saveGrowData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(growData));
+      writeStorage(GROW_DATA_KEY, JSON.stringify(growData));
       renderWorkspace();
     }
 
-    function changeMonth(delta) {
-      const d = new Date(state.year, state.month + delta, 1);
-      state.year = d.getFullYear();
-      state.month = d.getMonth();
-      renderCalendar();
+    function makeSalt() {
+      if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+        const buf = new Uint8Array(12);
+        window.crypto.getRandomValues(buf);
+        return Array.from(buf, b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return String(Date.now()) + '_' + Math.random().toString(36).slice(2, 10);
+    }
+
+    function fallbackHash(input) {
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < input.length; i++) {
+        const ch = input.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= ch + i;
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+    }
+
+    async function hashPassword(password, salt) {
+      const text = salt + ':' + password;
+      try {
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+          const bytes = new TextEncoder().encode(text);
+          const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+          return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (_) {}
+      return fallbackHash(text);
+    }
+
+    function getProfiles() {
+      try {
+        const raw = readStorage(PROFILES_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.filter(p => p && p.username) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveProfiles(list) {
+      writeStorage(PROFILES_KEY, JSON.stringify(list));
+    }
+
+    function renderQuickProfiles() {
+      const listEl = document.getElementById('saved-profiles-list');
+      const sectionEl = document.getElementById('existing-profiles-section');
+      const loginForm = document.getElementById('login-profile-form');
+      if (!listEl || !sectionEl || !loginForm) return;
+
+      const profiles = getProfiles();
+      if (loginForm.classList.contains('hidden') || profiles.length === 0) {
+        sectionEl.classList.add('hidden');
+        return;
+      }
+
+      sectionEl.classList.remove('hidden');
+      listEl.innerHTML = '';
+      profiles.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-[#faf7f2] dark:bg-[#23211e] border border-[#a68246]/35 text-xs font-semibold hover:border-emerald-700';
+        btn.textContent = p.displayName || p.username;
+        btn.addEventListener('click', () => {
+          document.getElementById('login-username').value = p.username;
+          document.getElementById('login-password').value = '';
+          document.getElementById('login-password').focus();
+        });
+        listEl.appendChild(btn);
+      });
+    }
+
+    function switchTab(mode) {
+      const loginBtn = document.getElementById('tab-login-btn');
+      const registerBtn = document.getElementById('tab-register-btn');
+      const loginForm = document.getElementById('login-profile-form');
+      const registerForm = document.getElementById('register-profile-form');
+      document.getElementById('login-error-msg').classList.add('hidden');
+      document.getElementById('register-error-msg').classList.add('hidden');
+
+      if (mode === 'register') {
+        registerBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1a1917] shadow-2xs';
+        loginBtn.className = 'py-2 rounded-lg text-xs font-semibold text-stone-600 dark:text-stone-400';
+        registerForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+      } else {
+        loginBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#1a1917] shadow-2xs';
+        registerBtn.className = 'py-2 rounded-lg text-xs font-semibold text-stone-600 dark:text-stone-400';
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+      }
+      renderQuickProfiles();
     }
 
     function selectTent(tentId) {
@@ -433,6 +668,7 @@
         color: 'emerald'
       });
       saveGrowData();
+      showToast('Tent added');
     }
 
     function addQuickPlant() {
@@ -455,6 +691,7 @@
         cureNotes: ''
       });
       saveGrowData();
+      showToast('Plant added');
     }
 
     function openLogModal(dateStr = toLocalDateStr(new Date())) {
@@ -497,6 +734,7 @@
       });
       closeLogModal();
       saveGrowData();
+      showToast('Daily log saved');
     }
 
     function exportCultiDateJson() {
@@ -511,53 +749,65 @@
 
     function renderSidebar() {
       const tentsEl = document.getElementById('sidebar-tents-list');
-      tentsEl.innerHTML = [
-        `<button type="button" onclick="selectTent('ALL')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold ${state.selectedTentId === 'ALL' ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-500/40' : 'bg-[#24211e] text-stone-300'}">All Tents (${growData.tents.length})</button>`,
-        ...growData.tents.map((t) => {
-          const active = state.selectedTentId === t.id;
-          return `<button type="button" onclick="selectTent('${escapeHtml(t.id)}')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold ${active ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-500/40' : 'bg-[#24211e] text-stone-300'}">${escapeHtml(t.name)}</button>`;
-        })
-      ].join('');
+      if (tentsEl) {
+        tentsEl.innerHTML = [
+          `<button type="button" onclick="selectTent('ALL')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold ${state.selectedTentId === 'ALL' ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-500/40' : 'bg-white dark:bg-[#24211e] border border-[#a68246]/20'}">All Tents (${growData.tents.length})</button>`,
+          ...growData.tents.map((t) => {
+            const active = state.selectedTentId === t.id;
+            return `<button type="button" onclick="selectTent('${escapeHtml(t.id)}')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold ${active ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-500/40' : 'bg-white dark:bg-[#24211e] border border-[#a68246]/20'}">${escapeHtml(t.name)}</button>`;
+          })
+        ].join('');
+      }
 
       const visiblePlants = growData.plants.filter(
         (p) => state.selectedTentId === 'ALL' || p.tentId === state.selectedTentId
       );
       const plantsEl = document.getElementById('sidebar-plants-list');
-      plantsEl.innerHTML = visiblePlants.length
-        ? visiblePlants
-            .map((p) => {
-              const active = state.selectedPlantId === p.id;
-              return `<button type="button" onclick="selectPlant('${escapeHtml(p.id)}')" class="w-full text-left px-3 py-2 rounded-xl text-xs ${active ? 'bg-[#2f2a24] border border-[#c8a258] text-[#e5c47b] font-bold' : 'bg-[#24211e] text-stone-300'}">
-                <div class="truncate">${escapeHtml(p.name)}</div>
-                <div class="text-[10px] text-stone-400">${escapeHtml(p.stage || 'Active')}</div>
-              </button>`;
-            })
-            .join('')
-        : `<div class="text-xs text-stone-500 px-1">No plants in this tent.</div>`;
+      if (plantsEl) {
+        plantsEl.innerHTML = visiblePlants.length
+          ? visiblePlants
+              .map((p) => {
+                const active = state.selectedPlantId === p.id;
+                return `<button type="button" onclick="selectPlant('${escapeHtml(p.id)}')" class="w-full text-left px-3 py-2 rounded-xl text-xs ${active ? 'bg-[#2f2a24] border border-[#c8a258] text-[#e5c47b] font-bold' : 'bg-white dark:bg-[#24211e] border border-[#a68246]/20'}">
+                  <div class="truncate">${escapeHtml(p.name)}</div>
+                  <div class="text-[10px] text-stone-500 dark:text-stone-400">${escapeHtml(p.stage || 'Active')}</div>
+                </button>`;
+              })
+              .join('')
+          : `<div class="text-xs text-stone-500 px-1">No plants in this tent.</div>`;
+      }
     }
 
     function renderCalendar() {
-      const monthLabel = new Date(state.year, state.month, 1).toLocaleString(undefined, {
-        month: 'long',
-        year: 'numeric'
-      });
-      document.getElementById('current-month-label').textContent = monthLabel;
+      const heading = document.getElementById('month-heading');
+      const grid = document.getElementById('calendar-days');
+      if (!heading || !grid) return;
+
+      const firstDay = new Date(state.year, state.month, 1);
+      heading.textContent = firstDay.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
       const selectedPlant = growData.plants.find((p) => p.id === state.selectedPlantId);
       const selectedTent = growData.tents.find((t) => t.id === state.selectedTentId);
 
-      document.getElementById('workspace-title').textContent = selectedPlant
-        ? `${selectedPlant.name} (${selectedPlant.stage || 'Plant'})`
-        : selectedTent
-        ? selectedTent.name
-        : 'All Tents & Plants';
+      const titleEl = document.getElementById('workspace-title');
+      const subEl = document.getElementById('workspace-subtitle');
+      if (titleEl) {
+        titleEl.textContent = selectedPlant
+          ? `${selectedPlant.name} (${selectedPlant.stage || 'Plant'})`
+          : selectedTent
+          ? selectedTent.name
+          : 'All Tents & Plants';
+      }
+      if (subEl) {
+        subEl.textContent = selectedPlant
+          ? `Started ${selectedPlant.startDate || '—'} • Medium: ${selectedPlant.medium || '—'}`
+          : `${growData.plants.length} plant(s) • ${growData.logs.length} total log(s)`;
+      }
 
-      document.getElementById('workspace-subtitle').textContent = selectedPlant
-        ? `Started ${selectedPlant.startDate || '—'} • Medium: ${selectedPlant.medium || '—'}`
-        : `${growData.plants.length} plant(s) • ${growData.logs.length} total log(s)`;
-
-      const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
-      const grid = document.getElementById('calendar-grid');
+      const startOffset = firstDay.getDay();
+      const totalDays = new Date(state.year, state.month + 1, 0).getDate();
+      const now = new Date();
+      const isThisMonth = now.getFullYear() === state.year && now.getMonth() === state.month;
 
       const allowedPlantIds = new Set(
         growData.plants
@@ -569,11 +819,16 @@
           .map((p) => p.id)
       );
 
-      const cells = [];
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dateStr = `${state.year}-${String(state.month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const dayLogs = growData.logs.filter((l) => l.date === dateStr && allowedPlantIds.has(l.plantId));
+      grid.innerHTML = '';
+      for (let i = 0; i < startOffset; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'min-h-[88px] rounded-xl bg-[#f3ede2]/50 dark:bg-white/5';
+        grid.appendChild(blank);
+      }
 
+      for (let d = 1; d <= totalDays; d++) {
+        const dateStr = `${state.year}-${String(state.month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dayLogs = growData.logs.filter((l) => l.date === dateStr && allowedPlantIds.has(l.plantId));
         const milestones = [];
         if (selectedPlant) {
           if (selectedPlant.startDate === dateStr) milestones.push('Start');
@@ -582,29 +837,136 @@
           if (selectedPlant.harvestDate === dateStr) milestones.push('Harvest');
         }
 
-        cells.push(`
-          <div onclick="openLogModal('${dateStr}')" class="cursor-pointer bg-[#1b1917] hover:bg-[#23201d] border border-[#c8a258]/20 rounded-xl p-2.5 min-h-[92px] flex flex-col justify-between transition-colors">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-stone-200">${day}</span>
-              ${milestones.length ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#c8a258]/20 text-[#e5c47b] font-semibold">${escapeHtml(milestones.join(', '))}</span>` : ''}
-            </div>
-            <div class="space-y-1 mt-1">
-              ${dayLogs
-                .slice(0, 2)
-                .map((l) => `<div class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 truncate">${escapeHtml(l.type || 'Log')}</div>`)
-                .join('')}
-              ${dayLogs.length > 2 ? `<div class="text-[10px] text-stone-400">+${dayLogs.length - 2} more</div>` : ''}
-            </div>
-          </div>
-        `);
-      }
+        const todayMatch = isThisMonth && now.getDate() === d;
+        const cell = document.createElement('div');
+        cell.className =
+          'cursor-pointer min-h-[88px] p-2 rounded-xl border text-xs flex flex-col justify-between transition-colors ' +
+          (todayMatch
+            ? 'bg-emerald-700/15 border-emerald-700 text-emerald-950 dark:text-emerald-200'
+            : 'bg-[#faf7f2] dark:bg-[#23211e] border-[#a68246]/20 hover:bg-[#f3ede2] dark:hover:bg-[#2a2723]');
 
-      grid.innerHTML = cells.join('');
+        cell.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-bold">${d}</span>
+            ${milestones.length ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#c8a258]/20 text-[#7a6035] dark:text-[#e5c47b] font-semibold">${escapeHtml(milestones.join(', '))}</span>` : ''}
+          </div>
+          <div class="space-y-1 mt-1">
+            ${dayLogs
+              .slice(0, 2)
+              .map((l) => `<div class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-900/80 text-emerald-200 truncate">${escapeHtml(l.type || 'Log')}</div>`)
+              .join('')}
+            ${dayLogs.length > 2 ? `<div class="text-[10px] text-stone-500">+${dayLogs.length - 2} more</div>` : ''}
+          </div>
+        `;
+        cell.addEventListener('click', () => openLogModal(dateStr));
+        grid.appendChild(cell);
+      }
     }
 
     function renderWorkspace() {
       renderSidebar();
       renderCalendar();
+    }
+
+    function openWorkspace(user) {
+      state.currentUser = user;
+      writeStorage(ACTIVE_USER_KEY, user.id);
+      document.getElementById('active-user-banner').textContent = `${user.displayName} (@${user.username})`;
+      document.getElementById('auth-gate').classList.add('hidden');
+      document.getElementById('auth-gate').classList.remove('flex');
+      const main = document.getElementById('main-app-wrapper');
+      main.classList.remove('hidden');
+      main.classList.add('flex');
+      renderWorkspace();
+    }
+
+    function lockWorkspace() {
+      state.currentUser = null;
+      removeStorage(ACTIVE_USER_KEY);
+      const main = document.getElementById('main-app-wrapper');
+      main.classList.add('hidden');
+      main.classList.remove('flex');
+      const gate = document.getElementById('auth-gate');
+      gate.classList.remove('hidden');
+      gate.classList.add('flex');
+      switchTab('login');
+    }
+
+    async function onRegister(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('register-error-msg');
+      errEl.classList.add('hidden');
+
+      const displayName = document.getElementById('register-display-name').value.trim();
+      const username = document.getElementById('register-username').value.trim().toLowerCase();
+      const pw = document.getElementById('register-password').value;
+      const pw2 = document.getElementById('register-password-confirm').value;
+
+      if (!displayName || !username) {
+        errEl.textContent = 'Display name and login ID are required.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (pw.length < 4) {
+        errEl.textContent = 'Password must be at least 4 characters.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (pw !== pw2) {
+        errEl.textContent = 'Passwords do not match.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const profiles = getProfiles();
+      if (profiles.some(p => p.username.toLowerCase() === username)) {
+        errEl.textContent = 'That login ID already exists.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const salt = makeSalt();
+      const passwordHash = await hashPassword(pw, salt);
+      const user = {
+        id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        displayName,
+        username,
+        salt,
+        passwordHash
+      };
+
+      profiles.push(user);
+      saveProfiles(profiles);
+      e.target.reset();
+      showToast(`Created profile for ${displayName}`);
+      openWorkspace(user);
+    }
+
+    async function onLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('login-error-msg');
+      errEl.classList.add('hidden');
+
+      const username = document.getElementById('login-username').value.trim().toLowerCase();
+      const pw = document.getElementById('login-password').value;
+      const profiles = getProfiles();
+      const user = profiles.find(p => p.username.toLowerCase() === username);
+
+      if (!user) {
+        errEl.textContent = 'No profile found with that name.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const hash = await hashPassword(pw, user.salt);
+      if (hash !== user.passwordHash) {
+        errEl.textContent = 'Incorrect password.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      e.target.reset();
+      openWorkspace(user);
     }
 
     /* --- PDF Report Generator Logic --- */
@@ -971,7 +1333,7 @@
         ${tentPlantsBlock}
 
         <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">Activity & Measurement Log (${data.logs.length})</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">Activity &amp; Measurement Log (${data.logs.length})</h3>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
@@ -979,7 +1341,7 @@
                   <th class="py-2 pr-3">Date</th>
                   ${data.mode === 'tent' ? '<th class="py-2 pr-3">Plant</th>' : ''}
                   <th class="py-2 pr-3">Activity</th>
-                  <th class="py-2">Metrics & Notes</th>
+                  <th class="py-2">Metrics &amp; Notes</th>
                 </tr>
               </thead>
               <tbody>${rowsHtml}</tbody>
@@ -1063,7 +1425,6 @@
     }
 
     Object.assign(window, {
-      changeMonth,
       selectTent,
       selectPlant,
       addQuickTent,
@@ -1081,7 +1442,39 @@
       downloadCultiDatePdf
     });
 
-    renderWorkspace();
+    document.getElementById('tab-login-btn').addEventListener('click', () => switchTab('login'));
+    document.getElementById('tab-register-btn').addEventListener('click', () => switchTab('register'));
+    document.getElementById('register-profile-form').addEventListener('submit', onRegister);
+    document.getElementById('login-profile-form').addEventListener('submit', onLogin);
+    document.getElementById('lock-profile-btn').addEventListener('click', lockWorkspace);
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+    document.getElementById('prev-month-btn').addEventListener('click', () => {
+      state.month -= 1;
+      if (state.month < 0) { state.month = 11; state.year -= 1; }
+      renderCalendar();
+    });
+    document.getElementById('next-month-btn').addEventListener('click', () => {
+      state.month += 1;
+      if (state.month > 11) { state.month = 0; state.year += 1; }
+      renderCalendar();
+    });
+    document.getElementById('today-month-btn').addEventListener('click', () => {
+      const d = new Date();
+      state.year = d.getFullYear();
+      state.month = d.getMonth();
+      renderCalendar();
+    });
+
+    const savedProfiles = getProfiles();
+    const activeId = readStorage(ACTIVE_USER_KEY);
+    const activeUser = savedProfiles.find(p => p.id === activeId);
+    if (activeUser) {
+      openWorkspace(activeUser);
+    } else {
+      switchTab(savedProfiles.length ? 'login' : 'register');
+    }
   </script>
 </body>
 </html>
