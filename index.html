@@ -933,10 +933,13 @@
       return map;
     }
 
-    function getPlantPhaseForDate(plant, dateStr) {
+    function getPlantPhaseForDate(plant, dateStr, todayStr = null) {
       if (!plant || !plant.startDate || !dateStr) return null;
       const start = String(plant.startDate).slice(0, 10);
       if (dateStr < start) return null;
+
+      const referenceToday = todayStr || new Date().toISOString().slice(0, 10);
+      if (dateStr > referenceToday) return null;
 
       const vegStart = plant.vegStartDate || (plant.stage === 'Vegetative' ? start : '');
       const flowerStart = plant.flowerStartDate || (plant.stage === 'Flowering' ? start : '');
@@ -969,6 +972,36 @@
         return 'Vegetative';
       }
       return plant.stage || 'Vegetative';
+    }
+
+    function getPhaseDayBadgeForDate(plant, dateStr, phase) {
+      if (!plant || !dateStr || !phase) return null;
+      const start = String(plant.startDate || '').slice(0, 10);
+      const vegStart = plant.vegStartDate || (plant.stage === 'Vegetative' ? start : '');
+      const flowerStart = plant.flowerStartDate || (plant.stage === 'Flowering' ? start : '');
+      const harvestDate = plant.harvestDate || '';
+
+      if (phase === 'Seedling' && start) {
+        const dayNum = getDaysBetween(start, dateStr);
+        return dayNum ? { text: `S${dayNum}`, cls: 'bg-lime-500/20 text-lime-800 dark:text-lime-300 border-lime-500/35' } : null;
+      }
+      if (phase === 'Vegetative') {
+        const anchor = vegStart || start;
+        const dayNum = anchor ? getDaysBetween(anchor, dateStr) : null;
+        return dayNum ? { text: `V${dayNum}`, cls: 'bg-emerald-600/20 text-emerald-800 dark:text-emerald-300 border-emerald-500/35' } : null;
+      }
+      if (phase === 'Flowering') {
+        const anchor = flowerStart || start;
+        const dayNum = anchor ? getDaysBetween(anchor, dateStr) : null;
+        return dayNum ? { text: `F${dayNum}`, cls: 'bg-amber-500/25 text-amber-900 dark:text-[#d4af64] border-[#d4af64]/45' } : null;
+      }
+      if (phase === 'Harvested' || phase === 'Drying/Curing') {
+        const anchor = harvestDate && dateStr >= harvestDate ? harvestDate : start;
+        const prefix = harvestDate && dateStr >= harvestDate ? 'H' : 'D';
+        const dayNum = anchor ? getDaysBetween(anchor, dateStr) : null;
+        return dayNum ? { text: `${prefix}${dayNum}`, cls: 'bg-purple-600/20 text-purple-800 dark:text-purple-300 border-purple-500/40' } : null;
+      }
+      return null;
     }
 
     function getPhaseSpanCellClass(phase) {
@@ -2709,11 +2742,11 @@
       }
 
       const items = [
-        { label: 'Seedling Days', cls: 'bg-lime-500/15 text-lime-800 dark:text-lime-300 border-lime-500/40' },
-        { label: 'Veg Days', cls: 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/45' },
-        { label: 'Flower Days', cls: 'bg-amber-500/20 text-amber-900 dark:text-[#d4af64] border-[#d4af64]/55' },
-        { label: 'Harvested / Cure', cls: 'bg-purple-600/15 text-purple-800 dark:text-purple-300 border-purple-500/45' },
-        { label: 'Milestone / Log', cls: 'bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64] border-[#a68246]/35' }
+        { label: 'Seedling (S#)', cls: 'bg-lime-500/15 text-lime-800 dark:text-lime-300 border-lime-500/40' },
+        { label: 'Veg (V#)', cls: 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/45' },
+        { label: 'Flower (F#)', cls: 'bg-amber-500/20 text-amber-900 dark:text-[#d4af64] border-[#d4af64]/55' },
+        { label: 'Harvest / Cure (H# / D#)', cls: 'bg-purple-600/15 text-purple-800 dark:text-purple-300 border-purple-500/45' },
+        { label: 'Logs (#)', cls: 'bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64] border-[#a68246]/35' }
       ];
 
       legend.classList.remove('hidden');
@@ -2760,7 +2793,8 @@
           return true;
         });
 
-        const dayPhase = selectedPlant ? getPlantPhaseForDate(selectedPlant, dateStr) : null;
+        const dayPhase = selectedPlant ? getPlantPhaseForDate(selectedPlant, dateStr, todayStr) : null;
+        const phaseDayBadge = selectedPlant && dayPhase ? getPhaseDayBadgeForDate(selectedPlant, dateStr, dayPhase) : null;
         const dayMilestones = milestoneMap.get(dateStr) || [];
         const hasMarkedDay = dayMilestones.length > 0 || dayLogs.length > 0;
         const totalMarkers = dayMilestones.length + dayLogs.length;
@@ -2784,11 +2818,27 @@
           ? 'ring-1 ring-inset ring-emerald-500/55'
           : (dayMilestones.length ? 'ring-1 ring-inset ring-[#d4af64]/45' : '');
 
+        const logCountPillHtml = dayLogs.length
+          ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30" title="${escapeHtml(`${dayLogs.length} log(s) on ${dateStr}`)}">${dayLogs.length}</span>`
+          : '';
+
+        let rightBadgeHtml = '';
+        if (phaseDayBadge) {
+          rightBadgeHtml = `
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${phaseDayBadge.cls}" title="${escapeHtml(`${selectedPlant.name} • ${dayPhase} ${phaseDayBadge.text}`)}">${escapeHtml(phaseDayBadge.text)}</span>
+              ${logCountPillHtml}
+            </div>
+          `;
+        } else if (totalMarkers) {
+          rightBadgeHtml = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300 shrink-0">${totalMarkers}</span>`;
+        }
+
         cellsHtml += `
-          <div onclick="openDayLogModal('${dateStr}')" title="${escapeHtml(selectedPlant && dayPhase ? `${selectedPlant.name} — ${dayPhase} (${dateStr})` : dateStr)}" class="min-h-[68px] sm:min-h-[96px] p-1.5 sm:p-2 cursor-pointer transition-colors flex flex-col justify-between ${phaseSpanClass} ${ringClass}">
+          <div onclick="openDayLogModal('${dateStr}')" title="${escapeHtml(selectedPlant && dayPhase ? `${selectedPlant.name} — ${dayPhase}${phaseDayBadge ? ` (${phaseDayBadge.text})` : ''} (${dateStr})` : dateStr)}" class="min-h-[68px] sm:min-h-[96px] p-1.5 sm:p-2 cursor-pointer transition-colors flex flex-col justify-between ${phaseSpanClass} ${ringClass}">
             <div class="flex items-center justify-between gap-1">
               <span class="text-[11px] sm:text-xs font-bold ${isToday ? 'px-1.5 py-0.5 rounded-md bg-emerald-700 text-white' : (hasMarkedDay ? 'underline decoration-[#d4af64]/70 underline-offset-2' : '')}">${d}</span>
-              ${totalMarkers ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300">${totalMarkers}</span>` : ''}
+              ${rightBadgeHtml}
             </div>
             <div class="space-y-1 mt-1">
               ${milestoneChipsHtml}
