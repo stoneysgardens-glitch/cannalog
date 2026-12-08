@@ -525,9 +525,9 @@
         </div>
 
         <div>
-          <label for="cloud-firebase-config" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Firebase Config JSON (Optional override)</label>
-          <textarea id="cloud-firebase-config" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"cannalog-ec090",...}' class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-xs font-mono"></textarea>
-          <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Pre-configured for <code>cannalog-ec090</code>. Leave blank to use default project settings.</p>
+          <label for="cloud-firebase-config" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Firebase Config JSON (Required if default web keys aren't set)</label>
+          <textarea id="cloud-firebase-config" rows="4" placeholder='{"apiKey":"...","authDomain":"cannalog-ec090.firebaseapp.com","projectId":"cannalog-ec090","appId":"..."}' class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-xs font-mono"></textarea>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Paste your full Firebase Web App config JSON from Firebase Console → Project Settings → Your apps.</p>
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#a68246]/20">
@@ -566,7 +566,10 @@
 
     async function ensureFirebaseReady(configOverride = '') {
       const cfg = resolveFirebaseConfig(configOverride);
-      const appName = `cultidate_${cfg.projectId || 'default'}`;
+      if (!cfg || !cfg.projectId) {
+        throw new Error('Missing Firebase projectId in config.');
+      }
+      const appName = `cultidate_${cfg.projectId}_${btoa(JSON.stringify(cfg)).slice(0, 12)}`;
       const existing = getApps().find(a => a.name === appName);
       const fbApp = existing || initializeApp(cfg, appName);
       const fbAuth = getAuth(fbApp);
@@ -591,8 +594,8 @@
 
       async pullVault({ username, syncId, configOverride }) {
         const { db } = await ensureFirebaseReady(configOverride);
-        const cleanUser = String(username || 'grower').toLowerCase().replace(/[^a-z0-9_-]/g, '_');
-        const cleanSync = String(syncId || 'cultidate-ec090-main').replace(/[^a-z0-9_-]/g, '_');
+        const cleanUser = String(username || 'grower').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+        const cleanSync = String(syncId || 'cultidate-ec090-main').trim().replace(/[^a-z0-9_-]/g, '_');
         const vaultDocRef = doc(db, 'artifacts', 'cannalog-default', 'public', 'data', 'cultidate_vaults', `vault_u_${cleanUser}_${cleanSync}`);
         const snap = await getDoc(vaultDocRef);
         return snap.exists() ? snap.data() : null;
@@ -600,8 +603,8 @@
 
       async pushVault({ username, syncId, data, configOverride }) {
         const { db } = await ensureFirebaseReady(configOverride);
-        const cleanUser = String(username || 'grower').toLowerCase().replace(/[^a-z0-9_-]/g, '_');
-        const cleanSync = String(syncId || 'cultidate-ec090-main').replace(/[^a-z0-9_-]/g, '_');
+        const cleanUser = String(username || 'grower').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+        const cleanSync = String(syncId || 'cultidate-ec090-main').trim().replace(/[^a-z0-9_-]/g, '_');
         const vaultDocRef = doc(db, 'artifacts', 'cannalog-default', 'public', 'data', 'cultidate_vaults', `vault_u_${cleanUser}_${cleanSync}`);
 
         const sanitizedPlants = (data.plants || []).map(p => ({
@@ -719,7 +722,7 @@
     let profiles = [];
     let currentUser = null;
     let viewDate = new Date();
-    let plantTabMode = 'ACTIVE'; // 'ACTIVE' | 'HARVESTED'
+    let plantTabMode = 'ACTIVE';
     let selectedTentId = 'ALL';
     let selectedStage = 'ALL';
     let selectedPlantId = 'ALL';
@@ -735,7 +738,7 @@
     };
 
     let cloudConfig = {
-      enabled: false,
+      enabled: true,
       syncId: 'cultidate-ec090-main',
       firebaseConfigJson: ''
     };
@@ -769,6 +772,14 @@
         activeState === 'error' ? 'bg-rose-500' : 'bg-stone-400'
       );
       lbl.textContent = activeLabel;
+    }
+
+    async function waitForCloudBridge(timeoutMs = 3000) {
+      const start = Date.now();
+      while (!window.cultidateCloudBridge && Date.now() - start < timeoutMs) {
+        await new Promise(r => setTimeout(r, 50));
+      }
+      return Boolean(window.cultidateCloudBridge);
     }
 
     window.mergeProfileLists = function (localList = [], cloudList = []) {
@@ -837,8 +848,25 @@
       writeStorage(getVaultStorageKey(currentUser.id), JSON.stringify(growData));
     }
 
+    async function syncProfilesWithCloud() {
+      if (!cloudConfig.enabled) return false;
+      const ready = await waitForCloudBridge();
+      if (!ready || !window.cultidateCloudBridge?.syncProfiles) return false;
+      const merged = await window.cultidateCloudBridge.syncProfiles({
+        profiles,
+        configOverride: cloudConfig.firebaseConfigJson
+      });
+      if (Array.isArray(merged)) {
+        profiles = merged;
+        writeStorage(STORAGE_KEYS.PROFILES, JSON.stringify(profiles));
+      }
+      return true;
+    }
+
     async function pushLocalDataToCloud() {
-      if (!cloudConfig.enabled || !currentUser || !window.cultidateCloudBridge) return;
+      if (!cloudConfig.enabled || !currentUser) return;
+      const ready = await waitForCloudBridge();
+      if (!ready || !window.cultidateCloudBridge?.pushVault) return;
       try {
         updateCloudStatusUI('syncing', 'Syncing...');
         const pushed = await window.cultidateCloudBridge.pushVault({
@@ -857,7 +885,9 @@
     }
 
     async function pullAndMergeCloudData() {
-      if (!cloudConfig.enabled || !currentUser || !window.cultidateCloudBridge) return;
+      if (!cloudConfig.enabled || !currentUser) return;
+      const ready = await waitForCloudBridge();
+      if (!ready || !window.cultidateCloudBridge?.pullVault) return;
       try {
         updateCloudStatusUI('syncing', 'Pulling vault...');
         const beforeSnapshot = JSON.stringify(growData);
@@ -876,7 +906,7 @@
         updateCloudStatusUI('synced', `Synced (${cloudConfig.syncId})`);
       } catch (err) {
         console.warn('Cloud pull skipped/failed:', err);
-        updateCloudStatusUI('error', 'Sync Offline/Error');
+        updateCloudStatusUI('error', 'Sync Error');
       }
     }
 
@@ -888,9 +918,13 @@
       }
       isSyncingNow = true;
       try {
+        await syncProfilesWithCloud();
         await pullAndMergeCloudData();
         await pushLocalDataToCloud();
         renderAll();
+      } catch (err) {
+        console.error('Manual sync failed:', err);
+        updateCloudStatusUI('error', 'Sync Error');
       } finally {
         isSyncingNow = false;
       }
@@ -1006,6 +1040,15 @@
         return;
       }
 
+      if (cloudConfig.enabled) {
+        banner.textContent = 'Checking cloud profiles...';
+        try {
+          await syncProfilesWithCloud();
+        } catch (err) {
+          console.warn('Cloud profile check during register failed:', err);
+        }
+      }
+
       const existing = profiles.find(p => p.username.toLowerCase() === username.toLowerCase());
       if (existing) {
         banner.textContent = 'That grower handle already exists. Try signing in.';
@@ -1025,18 +1068,16 @@
       writeStorage(STORAGE_KEYS.ACTIVE_USER, newProfile.id);
       currentUser = newProfile;
 
-      if (cloudConfig.enabled && window.cultidateCloudBridge) {
+      if (cloudConfig.enabled) {
         banner.textContent = 'Syncing profile to cloud...';
         try {
-          profiles = await window.cultidateCloudBridge.syncProfiles({
-            profiles,
-            configOverride: cloudConfig.firebaseConfigJson
-          });
-          writeStorage(STORAGE_KEYS.PROFILES, JSON.stringify(profiles));
-        } catch (_) {}
+          await syncProfilesWithCloud();
+        } catch (err) {
+          console.warn('Cloud profile push failed:', err);
+          banner.textContent = `Profile created locally (cloud error: ${err?.message || 'check Firebase config/rules'}).`;
+        }
       }
 
-      banner.textContent = '';
       loadUserWorkspace();
     }
 
@@ -1046,20 +1087,22 @@
       const username = document.getElementById('login-username').value.trim();
       const password = document.getElementById('login-password').value;
 
-      if (cloudConfig.enabled && window.cultidateCloudBridge) {
+      if (cloudConfig.enabled) {
         banner.textContent = 'Syncing cloud profiles...';
         try {
-          profiles = await window.cultidateCloudBridge.syncProfiles({
-            profiles,
-            configOverride: cloudConfig.firebaseConfigJson
-          });
-          writeStorage(STORAGE_KEYS.PROFILES, JSON.stringify(profiles));
-        } catch (_) {}
+          await syncProfilesWithCloud();
+          banner.textContent = '';
+        } catch (err) {
+          console.warn('Cloud profile sync failed:', err);
+          banner.textContent = `Cloud unavailable (${err?.message || 'check Firebase config/rules'}). Checking local profiles...`;
+        }
       }
 
       const user = profiles.find(p => p.username.toLowerCase() === username.toLowerCase());
       if (!user) {
-        banner.textContent = 'Profile not found on this device or cloud.';
+        banner.textContent = cloudConfig.enabled
+          ? 'Profile not found locally or in cloud. Confirm your Firebase config & rules or create a profile.'
+          : 'Profile not found on this device.';
         return;
       }
 
@@ -1533,9 +1576,7 @@
       writeStorage(STORAGE_KEYS.CLOUD_CFG, JSON.stringify(cloudConfig));
       ensureAutoSyncLoop();
       closeModal('cloud-modal');
-      await pullAndMergeCloudData();
-      await pushLocalDataToCloud();
-      renderAll();
+      await manualSyncNow();
     }
 
     function disconnectCloudSync() {
@@ -2143,6 +2184,10 @@
       if (rawProfiles) profiles = JSON.parse(rawProfiles) || [];
     } catch (_) {
       profiles = [];
+    }
+
+    if (cloudConfig.enabled) {
+      syncProfilesWithCloud().catch(() => {});
     }
 
     const activeUserId = readStorage(STORAGE_KEYS.ACTIVE_USER);
