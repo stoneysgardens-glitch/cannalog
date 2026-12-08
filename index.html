@@ -6,6 +6,8 @@
   <title>CultiDate — Botanical Cultivation & Growth Tracker</title>
   <link rel="icon" type="image/png" href="./cultidate.png" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -47,6 +49,46 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(166, 130, 70, 0.35); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 100, 0.55); }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #report-modal,
+      #report-modal * {
+        visibility: visible;
+      }
+      #report-modal {
+        position: static !important;
+        inset: auto !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      #report-modal > div {
+        max-width: 100% !important;
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #cultidate-report-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      table {
+        page-break-inside: auto;
+      }
+      tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+    }
   </style>
 </head>
 <body class="bg-[#f8f4ec] dark:bg-[#121110] text-[#1c1917] dark:text-stone-100 min-h-screen flex flex-col antialiased selection:bg-emerald-600/30">
@@ -166,6 +208,9 @@
             <button type="button" onclick="openRecipesModal()" class="py-2 px-2.5 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/40 hover:border-[#d4af64] text-xs font-semibold transition-colors">
               Feeds
             </button>
+            <button type="button" onclick="openReportModal()" class="py-2 px-2.5 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/40 hover:border-[#d4af64] text-[#7c5c26] dark:text-[#d4af64] text-xs font-semibold transition-colors">
+              Reports
+            </button>
           </div>
         </div>
 
@@ -214,6 +259,9 @@
             <p id="tent-overview-subtitle" class="text-xs text-stone-500 dark:text-stone-400">Active plant counts, growth stages, climate targets, and latest readings per tent.</p>
           </div>
           <div class="flex items-center gap-2">
+            <button type="button" onclick="openReportModal({ mode: 'tent' })" class="px-3 py-1.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/40 hover:border-[#d4af64] text-xs font-semibold text-[#7c5c26] dark:text-[#d4af64] transition-colors">
+              Tent PDF Report
+            </button>
             <button type="button" onclick="openTentModal()" class="px-3 py-1.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/40 hover:border-[#d4af64] text-xs font-semibold transition-colors">
               + Tent / Manage
             </button>
@@ -285,6 +333,9 @@
               <p id="detail-plant-meta" class="text-xs text-stone-500 dark:text-stone-400">Select a plant to inspect its profile photo, phase timeline, growth & climate charts, and logs.</p>
             </div>
             <div class="flex items-center gap-2 flex-wrap shrink-0">
+              <button type="button" id="report-selected-plant-btn" onclick="openSelectedPlantReport()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/40 hover:border-[#d4af64] text-[#7c5c26] dark:text-[#d4af64]">
+                PDF Report
+              </button>
               <button type="button" id="start-veg-selected-btn" onclick="startSelectedPlantVeg()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/45 hover:bg-emerald-700/30 transition-colors">
                 Start Veg
               </button>
@@ -356,6 +407,9 @@
         <span id="cloud-status-label" class="font-medium truncate">Local Storage</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openReportModal()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#23201d] border border-[#a68246]/35 hover:border-[#d4af64] text-[#7c5c26] dark:text-[#d4af64] font-semibold transition-colors">
+          PDF Report
+        </button>
         <button type="button" onclick="manualSyncNow()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#23201d] border border-[#a68246]/35 hover:border-[#d4af64] text-emerald-700 dark:text-emerald-400 font-semibold transition-colors">
           Sync Now
         </button>
@@ -786,6 +840,80 @@
             <button type="submit" class="px-5 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold">Save Log</button>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT GENERATOR MODAL -->
+  <div id="report-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-5">
+    <div class="w-full max-w-5xl max-h-[92vh] rounded-2xl bg-[#faf7f2] dark:bg-[#1a1816] border border-[#a68246]/45 shadow-2xl flex flex-col overflow-hidden">
+      <div class="no-print px-5 py-4 border-b border-[#a68246]/25 flex items-center justify-between gap-3 bg-[#f3ece0] dark:bg-[#23201d] shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">CultiDate PDF Report Generator</h3>
+          <p class="text-xs text-stone-600 dark:text-stone-400">Generate a time-bounded report for a selected plant or grow tent.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="printCultiDateReport()" class="px-3.5 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold shadow-xs">
+            Print / Save PDF
+          </button>
+          <button type="button" onclick="downloadCultiDatePdf()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/40 text-[#7c5c26] dark:text-[#d4af64] text-xs font-semibold hover:border-[#d4af64]">
+            Download .PDF
+          </button>
+          <button type="button" onclick="closeModal('report-modal')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-stone-500 hover:text-stone-800 dark:hover:text-stone-200">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <div class="no-print p-4 sm:p-5 border-b border-[#a68246]/20 bg-white/70 dark:bg-black/20 space-y-3 shrink-0">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label for="report-mode" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1">Report Type</label>
+            <select id="report-mode" onchange="onReportModeChange()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/35 text-xs sm:text-sm">
+              <option value="plant">Plant Report</option>
+              <option value="tent">Tent Report</option>
+            </select>
+          </div>
+
+          <div id="report-plant-wrap">
+            <label for="report-plant-select" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1">Select Plant</label>
+            <select id="report-plant-select" onchange="renderCultiDateReportPreview()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/35 text-xs sm:text-sm"></select>
+          </div>
+
+          <div id="report-tent-wrap" class="hidden">
+            <label for="report-tent-select" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1">Select Tent</label>
+            <select id="report-tent-select" onchange="renderCultiDateReportPreview()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/35 text-xs sm:text-sm"></select>
+          </div>
+
+          <div>
+            <label for="report-start-date" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1">Start Date</label>
+            <input type="date" id="report-start-date" onchange="renderCultiDateReportPreview()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/35 text-xs sm:text-sm" />
+          </div>
+
+          <div>
+            <label for="report-end-date" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1">End Date</label>
+            <input type="date" id="report-end-date" onchange="renderCultiDateReportPreview()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/35 text-xs sm:text-sm" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[11px] font-semibold text-stone-500 mr-1">Range Presets:</span>
+            <button type="button" onclick="applyReportPreset('7d')" class="px-2.5 py-1 rounded-lg bg-[#f3ece0] dark:bg-[#23201d] border border-[#a68246]/30 text-[11px] font-semibold">Last 7 Days</button>
+            <button type="button" onclick="applyReportPreset('14d')" class="px-2.5 py-1 rounded-lg bg-[#f3ece0] dark:bg-[#23201d] border border-[#a68246]/30 text-[11px] font-semibold">Last 14 Days</button>
+            <button type="button" onclick="applyReportPreset('30d')" class="px-2.5 py-1 rounded-lg bg-[#f3ece0] dark:bg-[#23201d] border border-[#a68246]/30 text-[11px] font-semibold">Last 30 Days</button>
+            <button type="button" onclick="applyReportPreset('run')" class="px-2.5 py-1 rounded-lg bg-[#f3ece0] dark:bg-[#23201d] border border-[#a68246]/30 text-[11px] font-semibold">Target Start → Today</button>
+            <button type="button" onclick="applyReportPreset('all')" class="px-2.5 py-1 rounded-lg bg-[#f3ece0] dark:bg-[#23201d] border border-[#a68246]/30 text-[11px] font-semibold">All Dates</button>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-stone-700 dark:text-stone-300 cursor-pointer">
+            <input type="checkbox" id="report-include-photos" onchange="renderCultiDateReportPreview()" class="rounded border-[#a68246]/50" />
+            <span>Include photos</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1 bg-stone-200/50 dark:bg-black/40">
+        <div id="cultidate-report-sheet" class="bg-white text-stone-900 rounded-xl p-6 sm:p-8 shadow-sm border border-stone-200 max-w-4xl mx-auto"></div>
       </div>
     </div>
   </div>
@@ -2837,6 +2965,632 @@
       notesEl.value = notesEl.value ? `${notesEl.value} | ${snippet}` : snippet;
     }
 
+    /* =========================================================================
+       REPORT GENERATION & PDF EXPORT FUNCTIONS
+       ========================================================================= */
+    function avgOrNull(nums) {
+      const clean = (nums || []).map(normalizeNumberOrNull).filter(v => v !== null);
+      if (!clean.length) return null;
+      return Number((clean.reduce((a, b) => a + b, 0) / clean.length).toFixed(2));
+    }
+
+    function minOrNull(nums) {
+      const clean = (nums || []).map(normalizeNumberOrNull).filter(v => v !== null);
+      if (!clean.length) return null;
+      return Number(Math.min(...clean).toFixed(2));
+    }
+
+    function maxOrNull(nums) {
+      const clean = (nums || []).map(normalizeNumberOrNull).filter(v => v !== null);
+      if (!clean.length) return null;
+      return Number(Math.max(...clean).toFixed(2));
+    }
+
+    function isDateInRange(dateStr, startDate, endDate) {
+      if (!dateStr) return false;
+      const d = String(dateStr).slice(0, 10);
+      if (startDate && d < startDate) return false;
+      if (endDate && d > endDate) return false;
+      return true;
+    }
+
+    function populateReportSelectors(preferredMode = null, preferredTargetId = null) {
+      const modeSelect = document.getElementById('report-mode');
+      const plantSelect = document.getElementById('report-plant-select');
+      const tentSelect = document.getElementById('report-tent-select');
+      if (!modeSelect || !plantSelect || !tentSelect) return;
+
+      const plants = growData.plants || [];
+      const tents = growData.tents || [];
+
+      plantSelect.innerHTML = plants.length
+        ? plants.map(p => {
+            const st = isPlantHarvested(p) ? 'Harvested' : p.stage;
+            return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(st)})</option>`;
+          }).join('')
+        : `<option value="">No plants available</option>`;
+
+      tentSelect.innerHTML =
+        `<option value="ALL">All Tents</option>` +
+        tents.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join('');
+
+      let chosenMode = preferredMode;
+      let chosenTarget = preferredTargetId;
+
+      if (!chosenMode) {
+        if (selectedPlantId && selectedPlantId !== 'ALL' && plants.some(p => p.id === selectedPlantId)) {
+          chosenMode = 'plant';
+          chosenTarget = selectedPlantId;
+        } else if (selectedTentId && selectedTentId !== 'ALL' && tents.some(t => t.id === selectedTentId)) {
+          chosenMode = 'tent';
+          chosenTarget = selectedTentId;
+        } else {
+          chosenMode = plants.length ? 'plant' : 'tent';
+        }
+      }
+
+      modeSelect.value = chosenMode;
+      if (chosenMode === 'plant') {
+        if (chosenTarget && plants.some(p => p.id === chosenTarget)) {
+          plantSelect.value = chosenTarget;
+        } else if (plants[0]) {
+          plantSelect.value = plants[0].id;
+        }
+      } else if (chosenMode === 'tent') {
+        if (chosenTarget && (chosenTarget === 'ALL' || tents.some(t => t.id === chosenTarget))) {
+          tentSelect.value = chosenTarget;
+        } else {
+          tentSelect.value = 'ALL';
+        }
+      }
+
+      onReportModeChange(false);
+    }
+
+    function onReportModeChange(shouldRender = true) {
+      const mode = document.getElementById('report-mode')?.value || 'plant';
+      const plantWrap = document.getElementById('report-plant-wrap');
+      const tentWrap = document.getElementById('report-tent-wrap');
+      if (plantWrap) plantWrap.classList.toggle('hidden', mode !== 'plant');
+      if (tentWrap) tentWrap.classList.toggle('hidden', mode !== 'tent');
+      if (shouldRender) {
+        renderCultiDateReportPreview();
+      }
+    }
+
+    function applyReportPreset(preset) {
+      const startInput = document.getElementById('report-start-date');
+      const endInput = document.getElementById('report-end-date');
+      if (!startInput || !endInput) return;
+
+      const todayStr = formatLocalDateIso(new Date());
+      endInput.value = todayStr;
+
+      if (preset === '7d') {
+        startInput.value = addDaysToIso(todayStr, -6);
+      } else if (preset === '14d') {
+        startInput.value = addDaysToIso(todayStr, -13);
+      } else if (preset === '30d') {
+        startInput.value = addDaysToIso(todayStr, -29);
+      } else if (preset === 'run') {
+        const mode = document.getElementById('report-mode')?.value || 'plant';
+        if (mode === 'plant') {
+          const plantId = document.getElementById('report-plant-select')?.value;
+          const plant = growData.plants.find(p => p.id === plantId);
+          startInput.value = plant?.startDate || addDaysToIso(todayStr, -29);
+        } else {
+          const tentId = document.getElementById('report-tent-select')?.value;
+          const tentPlants = tentId && tentId !== 'ALL'
+            ? growData.plants.filter(p => p.tentId === tentId)
+            : growData.plants;
+          const earliest = tentPlants
+            .map(p => p.startDate)
+            .filter(Boolean)
+            .sort()[0];
+          startInput.value = earliest || addDaysToIso(todayStr, -29);
+        }
+      } else if (preset === 'all') {
+        startInput.value = '';
+        endInput.value = '';
+      }
+
+      renderCultiDateReportPreview();
+    }
+
+    function openReportModal(options = {}) {
+      populateReportSelectors(options.mode || null, options.targetId || null);
+      const startInput = document.getElementById('report-start-date');
+      const endInput = document.getElementById('report-end-date');
+      if (startInput && endInput && !startInput.value && !endInput.value) {
+        const todayStr = formatLocalDateIso(new Date());
+        startInput.value = addDaysToIso(todayStr, -29);
+        endInput.value = todayStr;
+      }
+      renderCultiDateReportPreview();
+      openModal('report-modal');
+    }
+
+    function openSelectedPlantReport() {
+      if (selectedPlantId === 'ALL') {
+        openReportModal();
+        return;
+      }
+      openReportModal({ mode: 'plant', targetId: selectedPlantId });
+    }
+
+    function buildCultiDateReportData({ mode, targetId, startDate, endDate, includePhotos = false }) {
+      const allPlants = growData.plants || [];
+      const allTents = growData.tents || [];
+      const allLogs = (growData.logs || []).map(normalizeLogRecord);
+      const plantMap = new Map(allPlants.map(p => [p.id, p]));
+      const tentMap = new Map(allTents.map(t => [t.id, t]));
+
+      let scopedPlants = [];
+      let tentObj = null;
+      let reportTitle = '';
+      let reportSubtitle = '';
+
+      if (mode === 'tent') {
+        if (!targetId || targetId === 'ALL') {
+          scopedPlants = allPlants;
+          reportTitle = 'All Tents Cultivation Report';
+          reportSubtitle = 'Multi-Tent Environment & Log Summary';
+        } else {
+          tentObj = tentMap.get(targetId) || null;
+          scopedPlants = allPlants.filter(p => p.tentId === targetId);
+          reportTitle = `${tentObj?.name || 'Grow Tent'} — Tent Report`;
+          reportSubtitle = `${scopedPlants.length} Assigned Plant${scopedPlants.length === 1 ? '' : 's'}`;
+        }
+      } else {
+        const plant = plantMap.get(targetId) || allPlants[0] || null;
+        scopedPlants = plant ? [plant] : [];
+        const tent = plant ? tentMap.get(plant.tentId) : null;
+        reportTitle = plant ? `${plant.name} — Cultivation Report` : 'Plant Report';
+        reportSubtitle = plant
+          ? `${plant.strain || 'Unlabeled Genetics'} • Stage: ${plant.stage || '—'}${tent ? ` • Tent: ${tent.name}` : ''}`
+          : 'No plant selected';
+      }
+
+      const plantIdSet = new Set(scopedPlants.map(p => p.id));
+      const filteredLogs = allLogs
+        .filter(l => plantIdSet.has(l.plantId) && isDateInRange(l.date, startDate, endDate))
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+      const countsByType = {};
+      for (const l of filteredLogs) {
+        const key = l.type || 'Observation';
+        countsByType[key] = (countsByType[key] || 0) + 1;
+      }
+
+      const heights = filteredLogs.map(l => l.height).filter(v => v !== null);
+      const temps = filteredLogs.map(l => l.tempF).filter(v => v !== null);
+      const rhs = filteredLogs.map(l => l.rh).filter(v => v !== null);
+      const vpds = filteredLogs
+        .map(l => (l.vpd !== null && l.vpd !== undefined ? l.vpd : calculateLeafVpdKpa(l.tempF, l.rh)))
+        .filter(v => v !== null);
+      const phs = filteredLogs.map(l => l.ph).filter(v => v !== null);
+      const ecs = filteredLogs.map(l => l.ec).filter(v => v !== null);
+
+      const firstHeight = heights.length ? heights[0] : null;
+      const lastHeight = heights.length ? heights[heights.length - 1] : null;
+      const heightDelta = (firstHeight !== null && lastHeight !== null)
+        ? Number((lastHeight - firstHeight).toFixed(2))
+        : null;
+
+      const targetAlerts = [];
+      for (const l of filteredLogs) {
+        const alertMsg = getTentTargetAlert(l.plantId, l);
+        if (alertMsg) {
+          const pl = plantMap.get(l.plantId);
+          targetAlerts.push(`${l.date} (${pl?.name || 'Plant'}): ${alertMsg}`);
+        }
+      }
+
+      const photos = includePhotos
+        ? scopedPlants
+            .filter(p => Boolean(p.photo))
+            .map(p => ({
+              plantId: p.id,
+              plantName: p.name,
+              stage: p.stage,
+              photo: p.photo
+            }))
+        : [];
+
+      const enrichedLogs = filteredLogs.map(l => {
+        const pl = plantMap.get(l.plantId);
+        const phase = pl ? getPlantPhaseForDate(pl, l.date) : null;
+        const phaseBadge = (pl && phase) ? getPhaseDayBadgeForDate(pl, l.date, phase) : null;
+        return {
+          ...l,
+          plantName: pl?.name || 'Plant',
+          phaseDayTag: phaseBadge?.text || '',
+          envSummary: formatEnvSummary(l),
+          alertText: getTentTargetAlert(l.plantId, l)
+        };
+      });
+
+      return {
+        mode,
+        targetId,
+        reportTitle,
+        reportSubtitle,
+        generatedAt: new Date().toLocaleString(),
+        growerHandle: currentUser?.username ? `@${currentUser.username}` : 'Local Grower',
+        startDate: startDate || 'Beginning',
+        endDate: endDate || 'Present',
+        plant: mode === 'plant' ? (scopedPlants[0] || null) : null,
+        tent: tentObj,
+        plants: scopedPlants.map(p => {
+          const t = tentMap.get(p.tentId);
+          const logCount = filteredLogs.filter(l => l.plantId === p.id).length;
+          return {
+            ...p,
+            tentName: t?.name || 'Unassigned',
+            ageDays: getPlantAgeDays(p.startDate, isPlantHarvested(p) ? p.harvestDate : null),
+            phaseSummary: getPhaseDaySummary(p),
+            logCountInRange: logCount
+          };
+        }),
+        logs: enrichedLogs,
+        metrics: {
+          totalLogs: filteredLogs.length,
+          countsByType,
+          trainingCount: filteredLogs.filter(isTrainingOrDefoliationLog).length,
+          feedingCount: countsByType['Feeding / Watering'] || 0,
+          firstHeight,
+          lastHeight,
+          heightDelta,
+          avgTemp: avgOrNull(temps),
+          minTemp: minOrNull(temps),
+          maxTemp: maxOrNull(temps),
+          avgRh: avgOrNull(rhs),
+          avgVpd: avgOrNull(vpds),
+          minVpd: minOrNull(vpds),
+          maxVpd: maxOrNull(vpds),
+          avgPh: avgOrNull(phs),
+          avgEc: avgOrNull(ecs),
+          targetAlerts
+        },
+        photos
+      };
+    }
+
+    function renderCultiDateReportPreview() {
+      const sheet = document.getElementById('cultidate-report-sheet');
+      if (!sheet) return;
+
+      const mode = document.getElementById('report-mode')?.value || 'plant';
+      const targetId = mode === 'plant'
+        ? (document.getElementById('report-plant-select')?.value || '')
+        : (document.getElementById('report-tent-select')?.value || 'ALL');
+      const startDate = document.getElementById('report-start-date')?.value || '';
+      const endDate = document.getElementById('report-end-date')?.value || '';
+      const includePhotos = Boolean(document.getElementById('report-include-photos')?.checked);
+
+      const report = buildCultiDateReportData({ mode, targetId, startDate, endDate, includePhotos });
+      const m = report.metrics;
+
+      const rangeText = `${report.startDate} → ${report.endDate}`;
+
+      let plantProfileHtml = '';
+      if (mode === 'plant' && report.plant) {
+        const p = report.plant;
+        const t = growData.tents.find(x => x.id === p.tentId);
+        const wet = normalizeNumberOrNull(p.wetWeight);
+        const dry = normalizeNumberOrNull(p.dryWeight);
+        const unit = p.weightUnit || 'g';
+        const retention = (wet && dry && wet > 0) ? `${Math.round((dry / wet) * 100)}%` : '—';
+        const hasHarvestBlock = isPlantHarvested(p) || wet !== null || dry !== null || Boolean(p.dryCureNotes);
+
+        plantProfileHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-stone-50 border border-stone-200 text-xs">
+            <div><span class="font-bold text-stone-500 uppercase text-[10px] block">Start Date</span><span class="font-semibold">${escapeHtml(p.startDate || '—')}</span></div>
+            <div><span class="font-bold text-stone-500 uppercase text-[10px] block">Veg / Flower Dates</span><span class="font-semibold">Veg: ${escapeHtml(p.vegStartDate || '—')} • Flip: ${escapeHtml(p.flowerStartDate || '—')}</span></div>
+            <div><span class="font-bold text-stone-500 uppercase text-[10px] block">Medium & Tent</span><span class="font-semibold">${escapeHtml(p.medium || '—')} • ${escapeHtml(t?.name || 'Unassigned')}</span></div>
+            ${p.notes ? `<div class="sm:col-span-3"><span class="font-bold text-stone-500 uppercase text-[10px] block">Cultivar / Phenotype Notes</span><span>${escapeHtml(p.notes)}</span></div>` : ''}
+          </div>
+          ${hasHarvestBlock ? `
+            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-300/70 text-xs space-y-1.5">
+              <div class="font-bold uppercase text-[10px] tracking-wider text-amber-900">Harvest & Dry / Cure Summary</div>
+              <div class="flex flex-wrap gap-4 font-semibold">
+                <span>Harvest Date: ${escapeHtml(p.harvestDate || '—')}</span>
+                <span>Wet: ${wet !== null ? `${wet} ${unit}` : '—'}</span>
+                <span>Dry: ${dry !== null ? `${dry} ${unit}` : '—'}</span>
+                <span>Retention: ${escapeHtml(retention)}</span>
+              </div>
+              ${p.dryCureNotes ? `<p class="text-stone-700">${escapeHtml(p.dryCureNotes)}</p>` : ''}
+            </div>
+          ` : ''}
+        `;
+      } else if (mode === 'tent') {
+        const targetSummary = report.tent
+          ? `Temp Target: ${report.tent.tempMin ?? '?'}–${report.tent.tempMax ?? '?'}°F • VPD Target: ${report.tent.vpdMin ?? '?'}–${report.tent.vpdMax ?? '?'} kPa`
+          : 'All configured tents included';
+        plantProfileHtml = `
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 text-xs space-y-2.5">
+            <div class="font-semibold text-stone-700">${escapeHtml(targetSummary)}</div>
+            ${report.plants.length ? `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-stone-300 text-[10px] font-bold uppercase text-stone-500">
+                      <th class="py-1.5 pr-3">Plant</th>
+                      <th class="py-1.5 px-3">Stage</th>
+                      <th class="py-1.5 px-3">Age / Phase</th>
+                      <th class="py-1.5 px-3">Start</th>
+                      <th class="py-1.5 pl-3">Logs in Range</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-stone-200">
+                    ${report.plants.map(pl => {
+                      const tag = pl.phaseSummary?.badgeText || `Day ${pl.ageDays}`;
+                      return `
+                        <tr>
+                          <td class="py-1.5 pr-3 font-bold">${escapeHtml(pl.name)}</td>
+                          <td class="py-1.5 px-3">${escapeHtml(pl.stage)}</td>
+                          <td class="py-1.5 px-3 font-semibold">${escapeHtml(tag)} (Day ${pl.ageDays})</td>
+                          <td class="py-1.5 px-3">${escapeHtml(pl.startDate || '—')}</td>
+                          <td class="py-1.5 pl-3 font-bold">${pl.logCountInRange}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<p class="text-stone-500">No plants assigned to this tent.</p>`}
+          </div>
+        `;
+      }
+
+      const heightDeltaText = m.heightDelta !== null
+        ? `${m.heightDelta >= 0 ? '+' : ''}${m.heightDelta}" (${m.firstHeight}" → ${m.lastHeight}")`
+        : (m.lastHeight !== null ? `${m.lastHeight}"` : '—');
+
+      const climateSummaryText = [
+        m.avgTemp !== null ? `Avg Temp ${m.avgTemp}°F (${m.minTemp}–${m.maxTemp}°F)` : '',
+        m.avgRh !== null ? `Avg RH ${m.avgRh}%` : '',
+        m.avgVpd !== null ? `Avg VPD ${m.avgVpd} kPa (${m.minVpd}–${m.maxVpd})` : '',
+        m.avgPh !== null ? `Avg pH ${m.avgPh}` : '',
+        m.avgEc !== null ? `Avg EC ${m.avgEc}` : ''
+      ].filter(Boolean).join(' • ') || 'No environment or feed readings in this date range.';
+
+      const alertsHtml = m.targetAlerts.length
+        ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs space-y-1">
+             <div class="font-bold text-amber-900">Target Range Alerts (${m.targetAlerts.length})</div>
+             ${m.targetAlerts.slice(0, 8).map(a => `<p class="text-amber-800">${escapeHtml(a)}</p>`).join('')}
+           </div>`
+        : '';
+
+      const photosHtml = report.photos.length
+        ? `<div class="space-y-2">
+             <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500">Attached Canopy Photos</h4>
+             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+               ${report.photos.map(ph => `
+                 <div class="border border-stone-200 rounded-lg overflow-hidden bg-stone-50">
+                   <img src="${escapeHtml(ph.photo)}" alt="${escapeHtml(ph.plantName)}" class="w-full h-36 object-cover" />
+                   <div class="p-2 text-[11px]">
+                     <p class="font-bold truncate">${escapeHtml(ph.plantName)}</p>
+                     <p class="text-stone-500 truncate">${escapeHtml(ph.stage || '')}</p>
+                   </div>
+                 </div>
+               `).join('')}
+             </div>
+           </div>`
+        : '';
+
+      const logsTableHtml = report.logs.length
+        ? `<div class="overflow-x-auto border border-stone-200 rounded-xl">
+             <table class="w-full text-left border-collapse text-xs">
+               <thead>
+                 <tr class="bg-stone-100 border-b border-stone-200 text-[10px] font-bold uppercase tracking-wider text-stone-600">
+                   <th class="py-2 px-3">Date</th>
+                   ${mode === 'tent' ? '<th class="py-2 px-3">Plant</th>' : ''}
+                   <th class="py-2 px-3">Day</th>
+                   <th class="py-2 px-3">Activity</th>
+                   <th class="py-2 px-3">Height</th>
+                   <th class="py-2 px-3">Readings</th>
+                   <th class="py-2 px-3">Notes</th>
+                 </tr>
+               </thead>
+               <tbody class="divide-y divide-stone-200">
+                 ${report.logs.map(l => `
+                   <tr class="align-top">
+                     <td class="py-2 px-3 font-semibold whitespace-nowrap">${escapeHtml(l.date)}</td>
+                     ${mode === 'tent' ? `<td class="py-2 px-3 font-semibold">${escapeHtml(l.plantName)}</td>` : ''}
+                     <td class="py-2 px-3 font-bold text-emerald-800 whitespace-nowrap">${escapeHtml(l.phaseDayTag || '—')}</td>
+                     <td class="py-2 px-3 font-medium">${escapeHtml(l.type || 'Observation')}</td>
+                     <td class="py-2 px-3 whitespace-nowrap">${l.height !== null ? `${escapeHtml(l.height)}"` : '—'}</td>
+                     <td class="py-2 px-3 text-stone-700">${escapeHtml(l.envSummary || '—')}</td>
+                     <td class="py-2 px-3 text-stone-700">${escapeHtml(l.notes || '—')}</td>
+                   </tr>
+                 `).join('')}
+               </tbody>
+             </table>
+           </div>`
+        : `<div class="p-6 rounded-xl border border-dashed border-stone-300 text-center text-xs text-stone-500">
+             No cultivation logs found for ${escapeHtml(rangeText)}.
+           </div>`;
+
+      sheet.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-stone-200">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-800">CultiDate Cultivation Report</p>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-stone-900 mt-0.5">${escapeHtml(report.reportTitle)}</h2>
+              <p class="text-xs text-stone-600 mt-0.5">${escapeHtml(report.reportSubtitle)}</p>
+            </div>
+            <div class="text-right text-xs text-stone-600">
+              <p class="font-bold text-stone-800">Date Window: ${escapeHtml(rangeText)}</p>
+              <p>Grower: ${escapeHtml(report.growerHandle)}</p>
+              <p class="text-[11px] text-stone-500">Generated: ${escapeHtml(report.generatedAt)}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+              <p class="text-[10px] font-bold uppercase text-stone-500">Total Logs</p>
+              <p class="text-lg font-extrabold text-stone-900 mt-0.5">${m.totalLogs}</p>
+            </div>
+            <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+              <p class="text-[10px] font-bold uppercase text-stone-500">Feedings / Water</p>
+              <p class="text-lg font-extrabold text-emerald-800 mt-0.5">${m.feedingCount}</p>
+            </div>
+            <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+              <p class="text-[10px] font-bold uppercase text-stone-500">Training / Pruning</p>
+              <p class="text-lg font-extrabold text-stone-900 mt-0.5">${m.trainingCount}</p>
+            </div>
+            <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+              <p class="text-[10px] font-bold uppercase text-stone-500">Height Change</p>
+              <p class="text-sm font-extrabold text-stone-900 mt-1">${escapeHtml(heightDeltaText)}</p>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/80 text-xs">
+            <span class="font-bold uppercase text-[10px] tracking-wider text-emerald-900 block mb-0.5">Climate & Feed Averages</span>
+            <span class="text-stone-800 font-medium">${escapeHtml(climateSummaryText)}</span>
+          </div>
+
+          ${plantProfileHtml}
+          ${alertsHtml}
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-600">Chronological Log Entries (${report.logs.length})</h3>
+            ${logsTableHtml}
+          </div>
+
+          ${photosHtml}
+        </div>
+      `;
+    }
+
+    function printCultiDateReport() {
+      renderCultiDateReportPreview();
+      window.print();
+    }
+
+    function downloadCultiDatePdf() {
+      const mode = document.getElementById('report-mode')?.value || 'plant';
+      const targetId = mode === 'plant'
+        ? (document.getElementById('report-plant-select')?.value || '')
+        : (document.getElementById('report-tent-select')?.value || 'ALL');
+      const startDate = document.getElementById('report-start-date')?.value || '';
+      const endDate = document.getElementById('report-end-date')?.value || '';
+      const includePhotos = Boolean(document.getElementById('report-include-photos')?.checked);
+
+      const report = buildCultiDateReportData({ mode, targetId, startDate, endDate, includePhotos });
+      const jsPdfCtor = window.jspdf?.jsPDF;
+
+      if (!jsPdfCtor || typeof jsPdfCtor !== 'function') {
+        printCultiDateReport();
+        return;
+      }
+
+      const docPdf = new jsPdfCtor({ unit: 'pt', format: 'letter' });
+      const pageWidth = docPdf.internal.pageSize.getWidth();
+      let y = 44;
+
+      docPdf.setFont('helvetica', 'bold');
+      docPdf.setFontSize(16);
+      docPdf.text(report.reportTitle, 40, y);
+      y += 18;
+
+      docPdf.setFont('helvetica', 'normal');
+      docPdf.setFontSize(10);
+      docPdf.text(report.reportSubtitle, 40, y);
+      y += 14;
+      docPdf.text(`Range: ${report.startDate} to ${report.endDate}  |  Grower: ${report.growerHandle}`, 40, y);
+      y += 18;
+
+      const m = report.metrics;
+      const statsLine = `Logs: ${m.totalLogs}   |   Feedings: ${m.feedingCount}   |   Training: ${m.trainingCount}   |   Height Delta: ${
+        m.heightDelta !== null ? `${m.heightDelta >= 0 ? '+' : ''}${m.heightDelta}"` : '—'
+      }`;
+      docPdf.setFont('helvetica', 'bold');
+      docPdf.setFontSize(9.5);
+      docPdf.text(statsLine, 40, y);
+      y += 14;
+
+      const envLine = [
+        m.avgTemp !== null ? `Avg Temp: ${m.avgTemp}F` : '',
+        m.avgRh !== null ? `Avg RH: ${m.avgRh}%` : '',
+        m.avgVpd !== null ? `Avg VPD: ${m.avgVpd} kPa` : '',
+        m.avgPh !== null ? `Avg pH: ${m.avgPh}` : '',
+        m.avgEc !== null ? `Avg EC: ${m.avgEc}` : ''
+      ].filter(Boolean).join('   |   ');
+
+      if (envLine) {
+        docPdf.setFont('helvetica', 'normal');
+        docPdf.text(envLine, 40, y);
+        y += 16;
+      }
+
+      if (mode === 'plant' && report.plant) {
+        const p = report.plant;
+        const wet = normalizeNumberOrNull(p.wetWeight);
+        const dry = normalizeNumberOrNull(p.dryWeight);
+        const unit = p.weightUnit || 'g';
+        if (wet !== null || dry !== null || p.dryCureNotes) {
+          docPdf.setFont('helvetica', 'bold');
+          docPdf.text(
+            `Harvest: ${p.harvestDate || '—'}  |  Wet: ${wet !== null ? `${wet}${unit}` : '—'}  |  Dry: ${dry !== null ? `${dry}${unit}` : '—'}`,
+            40,
+            y
+          );
+          y += 13;
+          if (p.dryCureNotes) {
+            docPdf.setFont('helvetica', 'normal');
+            const wrappedCure = docPdf.splitTextToSize(`Cure Notes: ${p.dryCureNotes}`, pageWidth - 80);
+            docPdf.text(wrappedCure, 40, y);
+            y += wrappedCure.length * 12 + 6;
+          }
+        }
+      }
+
+      const headers = mode === 'tent'
+        ? ['Date', 'Plant', 'Day', 'Activity', 'Height', 'Readings', 'Notes']
+        : ['Date', 'Day', 'Activity', 'Height', 'Readings', 'Notes'];
+
+      const rows = report.logs.map(l => {
+        const base = [
+          l.date,
+          l.phaseDayTag || '—',
+          l.type || 'Observation',
+          l.height !== null ? `${l.height}"` : '—',
+          l.envSummary || '—',
+          l.notes || '—'
+        ];
+        if (mode === 'tent') {
+          base.splice(1, 0, l.plantName);
+        }
+        return base;
+      });
+
+      if (typeof docPdf.autoTable === 'function') {
+        docPdf.autoTable({
+          startY: y + 4,
+          head: [headers],
+          body: rows.length ? rows : [['—', ...(mode === 'tent' ? ['—'] : []), '—', '—', '—', 'No logs in selected range']],
+          styles: { fontSize: 8.5, cellPadding: 4 },
+          headStyles: { fillColor: [21, 128, 61] }
+        });
+      } else {
+        let lineY = y + 12;
+        docPdf.setFontSize(8.5);
+        for (const r of rows) {
+          docPdf.text(r.join(' | ').slice(0, 125), 40, lineY);
+          lineY += 12;
+        }
+      }
+
+      const slugPart = (report.plant?.name || report.tent?.name || report.targetId || 'cultidate')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      const rangePart = `${report.startDate || 'start'}_to_${report.endDate || 'end'}`;
+      docPdf.save(`cultidate-${mode}-${slugPart}-${rangePart}.pdf`);
+    }
+
     function setPlantTabMode(mode) {
       plantTabMode = mode;
       selectedStage = 'ALL';
@@ -3171,6 +3925,7 @@
                   <button type="button" onclick="setSelectedTent('${isTentSelected ? 'ALL' : tent.id}')" class="${isTentSelected ? 'text-emerald-700 dark:text-emerald-400 font-bold' : 'text-stone-500 hover:text-stone-200'}">
                     ${isTentSelected ? 'Filtered' : 'Filter'}
                   </button>
+                  <button type="button" onclick="openReportModal({ mode: 'tent', targetId: '${tent.id}' })" class="text-emerald-700 dark:text-emerald-400 hover:underline">Report</button>
                   <button type="button" onclick="openTentModal('${tent.id}')" class="text-[#7c5c26] dark:text-[#d4af64] hover:underline">Edit</button>
                 </div>
               </div>
@@ -3362,6 +4117,7 @@
               ${showStartVeg ? `<button type="button" onclick="startPlantVeg('${plant.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-700/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/45">Start Veg</button>` : ''}
               ${showFlip ? `<button type="button" onclick="flipPlantToFlower('${plant.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-900 dark:text-[#d4af64] border border-[#d4af64]/50">Flip to Flower</button>` : ''}
               ${showHarvest ? `<button type="button" onclick="harvestPlant('${plant.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-600/20 text-purple-800 dark:text-purple-300 border border-purple-500/45">Harvest</button>` : ''}
+              <button type="button" onclick="openReportModal({ mode: 'plant', targetId: '${plant.id}' })" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/40 text-[#7c5c26] dark:text-[#d4af64]">Report</button>
               <button type="button" onclick="openPlantModalById('${plant.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/40">Edit</button>
             </div>
             <p class="text-[11px] text-stone-600 dark:text-stone-300 mt-1.5">
@@ -3450,531 +4206,158 @@
         return `
           <button type="button" onclick="setSelectedPlant('${plant.id}')" class="shrink-0 sm:shrink w-52 sm:w-full text-left p-2 sm:p-2.5 rounded-xl border transition-all flex items-center gap-2.5 sm:gap-3 ${
             isSelected
-              ? 'bg-emerald-950/25 dark:bg-emerald-900/30 border-emerald-500/70 shadow-xs'
+              ? 'bg-emerald-950/25 dark:bg-emerald-900/30 border-emerald-500/60 ring-1 ring-emerald-500/35'
               : 'bg-white dark:bg-[#23201d] border-[#a68246]/25 hover:border-[#d4af64]'
           }">
-            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg overflow-hidden bg-[#121110] shrink-0 flex items-center justify-center border border-[#a68246]/35">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden bg-[#121110] border border-[#a68246]/35 shrink-0 flex items-center justify-center">
               ${plant.photo
                 ? `<img src="${escapeHtml(plant.photo)}" alt="${escapeHtml(plant.name)}" class="w-full h-full object-cover" />`
                 : `<span class="text-xs font-bold text-[#d4af64]">${escapeHtml((plant.name || 'P').slice(0, 2).toUpperCase())}</span>`
               }
             </div>
             <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center justify-between gap-1">
                 <p class="text-xs font-bold truncate">${escapeHtml(plant.name)}</p>
                 <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md shrink-0 ${stageIndicatorClass}" title="${escapeHtml(`${plant.stage} • Total Day ${ageDays}`)}">${escapeHtml(counterLabel)}</span>
               </div>
-              <div class="flex items-center gap-1.5 mt-0.5">
-                <span class="text-[10px] font-bold px-1.5 py-0.2 rounded border ${getStageBadgeClass(plant.stage)}">${escapeHtml(plant.stage)}</span>
-                <span class="text-[10px] text-stone-500 dark:text-stone-400 truncate">${escapeHtml(secondaryText)}</span>
+              <p class="text-[11px] text-stone-500 dark:text-stone-400 truncate mt-0.5">${escapeHtml(plant.strain)}</p>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md border ${getStageBadgeClass(plant.stage)}">${escapeHtml(plant.stage)}</span>
+                <span class="text-[10px] font-semibold text-[#7c5c26] dark:text-[#d4af64] truncate">${escapeHtml(secondaryText)}</span>
               </div>
             </div>
           </button>
         `;
       }).join('');
-    }
-
-    function renderPhaseMilestoneCard(singlePlant) {
-      const card = document.getElementById('detail-milestone-card');
-      const forecastEl = document.getElementById('detail-milestone-forecast');
-      const barEl = document.getElementById('detail-milestone-bar');
-      const gridEl = document.getElementById('detail-milestone-grid');
-      if (!card || !forecastEl || !barEl || !gridEl) return;
-
-      if (!singlePlant) {
-        card.classList.add('hidden');
-        return;
-      }
-
-      card.classList.remove('hidden');
-
-      const harvested = isPlantHarvested(singlePlant);
-      const endRef = harvested ? singlePlant.harvestDate : null;
-      const totalDays = getPlantAgeDays(singlePlant.startDate, endRef);
-      const { seedlingDays, vegDay, flowerDay } = getPhaseDaySummary(singlePlant);
-
-      const vegStart = singlePlant.vegStartDate || (singlePlant.stage === 'Vegetative' ? singlePlant.startDate : '');
-      const flowerStart = singlePlant.flowerStartDate || (singlePlant.stage === 'Flowering' ? singlePlant.startDate : '');
-
-      const seedWeight = vegStart && vegStart > singlePlant.startDate
-        ? Math.max(1, (seedlingDays || 1) - 1)
-        : (flowerStart && flowerStart > singlePlant.startDate && !vegStart ? Math.max(1, (seedlingDays || 1) - 1) : (singlePlant.stage === 'Seedling' ? totalDays : 0));
-
-      const vegWeight = vegStart
-        ? (flowerStart && flowerStart >= vegStart ? Math.max(1, (vegDay || 1) - 1) : (vegDay || 0))
-        : 0;
-
-      const flowerWeight = flowerStart ? (flowerDay || 0) : 0;
-      const sumWeights = Math.max(1, seedWeight + vegWeight + flowerWeight);
-
-      const seedPct = Math.round((seedWeight / sumWeights) * 100);
-      const vegPct = Math.round((vegWeight / sumWeights) * 100);
-      const flowerPct = Math.max(0, 100 - seedPct - vegPct);
-
-      barEl.innerHTML = [
-        seedWeight > 0 ? `<div style="width:${seedPct}%" class="bg-lime-500 h-full" title="Seedling"></div>` : '',
-        vegWeight > 0 ? `<div style="width:${vegPct}%" class="bg-emerald-600 h-full" title="Vegetative"></div>` : '',
-        flowerWeight > 0 ? `<div style="width:${flowerPct}%" class="bg-[#d4af64] h-full" title="Flowering"></div>` : ''
-      ].join('');
-
-      if (flowerStart && !harvested && singlePlant.stage === 'Flowering') {
-        const estEarly = addDaysToIso(flowerStart, 56);
-        const estLate = addDaysToIso(flowerStart, 70);
-        const weekNum = Math.ceil((flowerDay || 1) / 7);
-        forecastEl.textContent = `Week ${weekNum} of Flower • Est. Harvest Window: ${estEarly} – ${estLate}`;
-      } else if (harvested && singlePlant.harvestDate) {
-        forecastEl.textContent = `Completed Cycle • ${totalDays} Total Days`;
-      } else {
-        forecastEl.textContent = `Total Cycle Age: ${totalDays} Days`;
-      }
-
-      const seedSub = singlePlant.startDate ? `Started ${escapeHtml(singlePlant.startDate)}` : 'Not set';
-      const vegSub = vegStart ? `Since ${escapeHtml(vegStart)}` : 'Not started';
-      const flowerSub = flowerStart ? `Flipped ${escapeHtml(flowerStart)}` : 'Pre-flip';
-      const harvestSub = singlePlant.harvestDate
-        ? `Cut ${escapeHtml(singlePlant.harvestDate)}`
-        : (flowerStart ? `Target ~${escapeHtml(addDaysToIso(flowerStart, 63))}` : 'Pending flip');
-
-      gridEl.innerHTML = `
-        <div class="p-2.5 rounded-lg bg-white dark:bg-[#1a1816] border border-lime-500/30">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-lime-500"></span>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Seedling</span>
-          </div>
-          <p class="text-sm font-extrabold mt-1">${seedlingDays ? `${seedlingDays}d` : '—'}</p>
-          <p class="text-[10px] text-stone-500 dark:text-stone-400 truncate mt-0.5">${seedSub}</p>
-        </div>
-
-        <div class="p-2.5 rounded-lg bg-white dark:bg-[#1a1816] border border-emerald-500/30">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Vegetative</span>
-          </div>
-          <p class="text-sm font-extrabold text-emerald-700 dark:text-emerald-400 mt-1">${vegDay ? `Day ${vegDay}` : '—'}</p>
-          <p class="text-[10px] text-stone-500 dark:text-stone-400 truncate mt-0.5">${vegSub}</p>
-        </div>
-
-        <div class="p-2.5 rounded-lg bg-white dark:bg-[#1a1816] border border-[#d4af64]/40">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-[#d4af64]"></span>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Flowering</span>
-          </div>
-          <p class="text-sm font-extrabold text-[#7c5c26] dark:text-[#d4af64] mt-1">${flowerDay ? `Day ${flowerDay}` : '—'}</p>
-          <p class="text-[10px] text-stone-500 dark:text-stone-400 truncate mt-0.5">${flowerSub}</p>
-        </div>
-
-        <div class="p-2.5 rounded-lg bg-white dark:bg-[#1a1816] border border-purple-500/30">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">${harvested ? 'Harvested' : 'Target Harvest'}</span>
-          </div>
-          <p class="text-sm font-extrabold mt-1">${harvested ? `Day ${totalDays}` : (flowerStart ? 'Wks 8–10' : 'TBD')}</p>
-          <p class="text-[10px] text-stone-500 dark:text-stone-400 truncate mt-0.5">${harvestSub}</p>
-        </div>
-      `;
-    }
-
-    function renderGrowthChart(plant, logsForScope) {
-      const chartEl = document.getElementById('detail-growth-chart');
-      const latestEl = document.getElementById('detail-latest-height');
-      if (!chartEl || !latestEl) return;
-
-      if (analyticsChartMode === 'CLIMATE') {
-        const climatePts = logsForScope
-          .map(l => ({
-            ...l,
-            vpdVal: l.vpd !== undefined && l.vpd !== null ? normalizeNumberOrNull(l.vpd) : calculateLeafVpdKpa(l.tempF, l.rh),
-            tempVal: normalizeNumberOrNull(l.tempF),
-            rhVal: normalizeNumberOrNull(l.rh)
-          }))
-          .filter(l => l.vpdVal !== null || l.tempVal !== null || l.rhVal !== null)
-          .sort((a, b) => String(a.date).localeCompare(String(b.date)));
-
-        if (!climatePts.length) {
-          latestEl.textContent = 'No climate entries yet';
-          chartEl.innerHTML = `<p class="text-xs text-stone-500 dark:text-stone-400 py-3">Log Temp (°F) or RH (%) in a daily log to plot VPD and climate trends.</p>`;
-          return;
-        }
-
-        const last = climatePts[climatePts.length - 1];
-        latestEl.textContent = `Latest: ${last.vpdVal !== null ? `${last.vpdVal} kPa` : ''}${last.tempVal !== null ? ` • ${last.tempVal}°F` : ''}${last.rhVal !== null ? ` • ${last.rhVal}% RH` : ''}`;
-
-        const vpdSeries = climatePts.filter(p => p.vpdVal !== null);
-        if (vpdSeries.length < 2) {
-          chartEl.innerHTML = `
-            <div class="space-y-1.5 py-1">
-              ${climatePts.slice(-5).map(p => `
-                <div class="flex items-center justify-between text-xs px-3 py-1.5 rounded-lg bg-white/70 dark:bg-[#1a1816]/70 border border-[#a68246]/20">
-                  <span class="font-semibold">${escapeHtml(p.date)}</span>
-                  <span class="font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml([p.vpdVal !== null ? `${p.vpdVal} kPa` : '', p.tempVal !== null ? `${p.tempVal}°F` : '', p.rhVal !== null ? `${p.rhVal}% RH` : ''].filter(Boolean).join(' • '))}</span>
-                </div>
-              `).join('')}
-            </div>
-          `;
-          return;
-        }
-
-        const width = 560;
-        const height = 160;
-        const padLeft = 42;
-        const padRight = 18;
-        const padTop = 18;
-        const padBottom = 26;
-        const plotW = width - padLeft - padRight;
-        const plotH = height - padTop - padBottom;
-        const vals = vpdSeries.map(p => p.vpdVal);
-        const minVal = Math.min(...vals);
-        const maxVal = Math.max(...vals);
-        const span = maxVal - minVal || 0.2;
-
-        const coords = vpdSeries.map((pt, idx) => {
-          const x = padLeft + (idx / (vpdSeries.length - 1)) * plotW;
-          const normY = (pt.vpdVal - minVal) / span;
-          const y = padTop + plotH - normY * plotH;
-          return { x, y, pt };
-        });
-        const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
-
-        chartEl.innerHTML = `
-          <svg viewBox="0 0 ${width} ${height}" class="w-full h-36 sm:h-40 select-none">
-            <line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 3" />
-            <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="currentColor" stroke-opacity="0.2" />
-            <text x="${padLeft - 6}" y="${padTop + 4}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${maxVal}k</text>
-            <text x="${padLeft - 6}" y="${padTop + plotH + 3}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${minVal}k</text>
-            <path d="${linePath}" fill="none" stroke="#d4af64" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-            ${coords.map(c => `
-              <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#16a34a" stroke="#121110" stroke-width="1.5">
-                <title>${escapeHtml(c.pt.date)}: ${escapeHtml(c.pt.vpdVal)} kPa</title>
-              </circle>
-            `).join('')}
-            <text x="${coords[0].x.toFixed(1)}" y="${height - 6}" text-anchor="start" font-size="10" fill="currentColor" opacity="0.65">${escapeHtml(coords[0].pt.date.slice(5))}</text>
-            <text x="${coords[coords.length - 1].x.toFixed(1)}" y="${height - 6}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${escapeHtml(coords[coords.length - 1].pt.date.slice(5))}</text>
-          </svg>
-        `;
-        return;
-      }
-
-      const trainingMarkers = logsForScope
-        .filter(isTrainingOrDefoliationLog)
-        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
-
-      const points = logsForScope
-        .map(l => ({ ...l, height: normalizeNumberOrNull(l.height) }))
-        .filter(l => typeof l.height === 'number' && !Number.isNaN(l.height))
-        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
-
-      const trainingChipsHtml = trainingMarkers.length
-        ? `<div class="flex flex-wrap gap-1.5 pt-1">
-            ${trainingMarkers.slice(-6).map(tm => `
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-teal-500/15 text-teal-800 dark:text-teal-300 border border-teal-500/35" title="${escapeHtml(`${tm.date}: ${tm.notes || tm.type}`)}">${escapeHtml(`${tm.date.slice(5)} ${formatTrainingMarkerLabel(tm)}`)}</span>
-            `).join('')}
-          </div>`
-        : '';
-
-      if (!points.length) {
-        latestEl.textContent = 'No height entries yet';
-        chartEl.innerHTML = `
-          <p class="text-xs text-stone-500 dark:text-stone-400 py-2">Log a height measurement on any calendar day to plot size progression${plant ? ` for ${escapeHtml(plant.name)}` : ''}.</p>
-          ${trainingChipsHtml}
-        `;
-        return;
-      }
-
-      const latest = points[points.length - 1];
-      latestEl.textContent = `Latest: ${latest.height}" (${latest.date})`;
-
-      if (points.length === 1) {
-        chartEl.innerHTML = `
-          <div class="flex items-center justify-between text-xs py-2 px-3 rounded-lg bg-white/60 dark:bg-[#1a1816]/70 border border-[#a68246]/20">
-            <span class="font-semibold">${escapeHtml(points[0].date)}</span>
-            <span class="font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(points[0].height)}"</span>
-          </div>
-          ${trainingChipsHtml}
-        `;
-        return;
-      }
-
-      const width = 560;
-      const height = 160;
-      const padLeft = 38;
-      const padRight = 18;
-      const padTop = 18;
-      const padBottom = 26;
-      const plotW = width - padLeft - padRight;
-      const plotH = height - padTop - padBottom;
-
-      const values = points.map(p => p.height);
-      const minVal = Math.min(...values);
-      const maxVal = Math.max(...values);
-      const span = maxVal - minVal || 1;
-
-      const coords = points.map((pt, idx) => {
-        const x = padLeft + (idx / (points.length - 1)) * plotW;
-        const normY = (pt.height - minVal) / span;
-        const y = padTop + plotH - normY * plotH;
-        return { x, y, pt };
-      });
-
-      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
-      const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`;
-
-      const startTs = parseIsoDateLocal(coords[0].pt.date).getTime();
-      const endTs = parseIsoDateLocal(coords[coords.length - 1].pt.date).getTime();
-      const timeSpan = Math.max(1, endTs - startTs);
-      const trainPinsHtml = trainingMarkers.map(tm => {
-        const tTs = parseIsoDateLocal(tm.date).getTime();
-        const ratio = Math.min(1, Math.max(0, (tTs - startTs) / timeSpan));
-        const px = padLeft + ratio * plotW;
-        return `
-          <line x1="${px.toFixed(1)}" y1="${padTop}" x2="${px.toFixed(1)}" y2="${padTop + plotH}" stroke="#14b8a6" stroke-width="1.25" stroke-dasharray="2 2" />
-          <circle cx="${px.toFixed(1)}" cy="${padTop + 4}" r="3.5" fill="#14b8a6">
-            <title>${escapeHtml(`${tm.date} • ${formatTrainingMarkerLabel(tm)}: ${tm.notes || tm.type}`)}</title>
-          </circle>
-        `;
-      }).join('');
-
-      chartEl.innerHTML = `
-        <svg viewBox="0 0 ${width} ${height}" class="w-full h-36 sm:h-40 select-none">
-          <defs>
-            <linearGradient id="cultidateAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#16a34a" stop-opacity="0.35" />
-              <stop offset="100%" stop-color="#d4af64" stop-opacity="0.02" />
-            </linearGradient>
-          </defs>
-          <line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 3" />
-          <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="currentColor" stroke-opacity="0.2" />
-          <text x="${padLeft - 6}" y="${padTop + 4}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${maxVal}"</text>
-          <text x="${padLeft - 6}" y="${padTop + plotH + 3}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${minVal}"</text>
-          ${trainPinsHtml}
-          <path d="${areaPath}" fill="url(#cultidateAreaGrad)" />
-          <path d="${linePath}" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-          ${coords.map(c => `
-            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#d4af64" stroke="#121110" stroke-width="1.5">
-              <title>${escapeHtml(c.pt.date)}: ${escapeHtml(c.pt.height)}"</title>
-            </circle>
-          `).join('')}
-          <text x="${coords[0].x.toFixed(1)}" y="${height - 6}" text-anchor="start" font-size="10" fill="currentColor" opacity="0.65">${escapeHtml(coords[0].pt.date.slice(5))}</text>
-          <text x="${coords[coords.length - 1].x.toFixed(1)}" y="${height - 6}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${escapeHtml(coords[coords.length - 1].pt.date.slice(5))}</text>
-        </svg>
-        ${trainingChipsHtml}
-      `;
-    }
-
-    function renderCalendarMilestoneLegend(selectedPlant) {
-      const legend = document.getElementById('calendar-milestone-legend');
-      if (!legend) return;
-
-      if (!selectedPlant) {
-        legend.classList.add('hidden');
-        legend.classList.remove('flex');
-        legend.innerHTML = '';
-        return;
-      }
-
-      const items = [
-        { label: 'Seedling (S#)', cls: 'bg-lime-500/15 text-lime-800 dark:text-lime-300 border-lime-500/40' },
-        { label: 'Veg (V#)', cls: 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/45' },
-        { label: 'Flower (F#)', cls: 'bg-amber-500/20 text-amber-900 dark:text-[#d4af64] border-[#d4af64]/55' },
-        { label: 'Harvest / Cure (H# / D#)', cls: 'bg-purple-600/15 text-purple-800 dark:text-purple-300 border-purple-500/45' },
-        { label: 'Train / Defoliate', cls: 'bg-teal-500/15 text-teal-800 dark:text-teal-300 border-teal-500/40' },
-        { label: 'Routine Due', cls: 'bg-sky-500/15 text-sky-800 dark:text-sky-300 border-sky-500/40' },
-        { label: 'Logs (#)', cls: 'bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64] border-[#a68246]/35' }
-      ];
-
-      legend.classList.remove('hidden');
-      legend.classList.add('flex');
-      legend.innerHTML = items
-        .map(it => `<span class="px-2 py-0.5 rounded-md border ${it.cls}">${escapeHtml(it.label)}</span>`)
-        .join('');
     }
 
     function updateCalendarViewButtons() {
       document.querySelectorAll('.cal-view-btn').forEach(btn => {
-        const mode = btn.getAttribute('data-cal-view');
-        const isActive = mode === calendarViewMode;
-        btn.className = 'cal-view-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ' + (
+        const isActive = btn.dataset.calView === calendarViewMode;
+        btn.className = `cal-view-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
           isActive
-            ? 'bg-emerald-700 text-white shadow-xs'
-            : 'text-stone-700 dark:text-stone-300 hover:bg-[#a68246]/15'
-        );
+            ? 'bg-emerald-700 text-white shadow-2xs'
+            : 'text-stone-700 dark:text-stone-300 hover:bg-white/70 dark:hover:bg-[#1a1816]'
+        }`;
       });
     }
 
-    function getDayCellData(dateObj, todayStr, selectedPlant, milestoneMap, visiblePlantIds, compact = false) {
-      const dateStr = formatLocalDateIso(dateObj);
-      const isToday = dateStr === todayStr;
-      const dayNumber = dateObj.getDate();
-
-      const dayLogs = growData.logs.filter(l => {
-        if (l.date !== dateStr) return false;
-        if (!visiblePlantIds.has(l.plantId)) return false;
-        if (selectedPlantId !== 'ALL' && l.plantId !== selectedPlantId) return false;
-        return true;
-      });
-
-      const dayTrainingLogs = dayLogs.filter(isTrainingOrDefoliationLog);
-      const openTasks = getScheduledTasksForDate(dateStr, visiblePlantIds).filter(t => !t.completed);
-      const dayPhase = selectedPlant ? getPlantPhaseForDate(selectedPlant, dateStr, todayStr) : null;
-      const phaseDayBadge = selectedPlant && dayPhase ? getPhaseDayBadgeForDate(selectedPlant, dateStr, dayPhase) : null;
-      const dayMilestones = milestoneMap.get(dateStr) || [];
-      const hasMarkedDay = dayMilestones.length > 0 || dayLogs.length > 0 || openTasks.length > 0;
-      const totalMarkers = dayMilestones.length + dayLogs.length;
-
-      const phaseSpanClass = dayPhase ? getPhaseSpanCellClass(dayPhase) : 'hover:bg-[#faf7f2] dark:hover:bg-[#23201d]/80';
-      const ringClass = isToday
-        ? 'ring-1 ring-inset ring-emerald-500/55'
-        : (dayMilestones.length ? 'ring-1 ring-inset ring-[#d4af64]/45' : '');
-
-      const logCountPillHtml = dayLogs.length
-        ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30" title="${escapeHtml(`${dayLogs.length} log(s) on ${dateStr}`)}">${dayLogs.length}</span>`
-        : '';
-
-      let rightBadgeHtml = '';
-      if (phaseDayBadge) {
-        rightBadgeHtml = `
-          <div class="flex items-center gap-1 shrink-0">
-            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${phaseDayBadge.cls}" title="${escapeHtml(`${selectedPlant.name} • ${dayPhase} ${phaseDayBadge.text}`)}">${escapeHtml(phaseDayBadge.text)}</span>
-            ${logCountPillHtml}
-          </div>
-        `;
-      } else if (totalMarkers) {
-        rightBadgeHtml = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300 shrink-0">${totalMarkers}</span>`;
-      }
-
-      if (compact) {
-        return `
-          <div onclick="openDayLogModal('${dateStr}')" title="${escapeHtml(selectedPlant && dayPhase ? `${selectedPlant.name} — ${dayPhase}${phaseDayBadge ? ` (${phaseDayBadge.text})` : ''} (${dateStr})` : dateStr)}" class="min-h-[46px] sm:min-h-[54px] p-1 cursor-pointer transition-colors flex flex-col justify-between ${phaseSpanClass} ${ringClass}">
-            <div class="flex items-center justify-between gap-0.5">
-              <span class="text-[10px] font-bold leading-none ${isToday ? 'px-1 py-0.5 rounded bg-emerald-700 text-white' : (hasMarkedDay ? 'underline decoration-[#d4af64]/70 underline-offset-2' : '')}">${dayNumber}</span>
-              ${phaseDayBadge ? `<span class="text-[9px] font-extrabold px-1 rounded border leading-tight ${phaseDayBadge.cls}">${escapeHtml(phaseDayBadge.text)}</span>` : ''}
-            </div>
-            <div class="flex items-center justify-between gap-0.5 mt-0.5">
-              ${dayTrainingLogs.length ? `<span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>` : (dayMilestones.length ? `<span class="w-1.5 h-1.5 rounded-full bg-[#d4af64]"></span>` : (openTasks.length ? `<span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>` : '<span></span>'))}
-              ${dayLogs.length ? `<span class="text-[9px] font-extrabold px-1 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300 leading-tight">${dayLogs.length}</span>` : ''}
-            </div>
-          </div>
-        `;
-      }
-
-      const milestoneChipsHtml = dayMilestones.map(m =>
-        `<div class="text-[10px] truncate px-1.5 py-0.5 rounded font-bold ${m.badgeClass}" title="${escapeHtml(`${selectedPlant.name}: ${m.label} (${dateStr})`)}">${escapeHtml(m.label)}</div>`
-      ).join('');
-
-      const trainingChipsHtml = dayTrainingLogs.slice(0, 1).map(tl =>
-        `<div class="text-[10px] truncate px-1.5 py-0.5 rounded font-bold bg-teal-500/15 text-teal-800 dark:text-teal-300 border border-teal-500/35" title="${escapeHtml(tl.notes || tl.type)}">${escapeHtml(formatTrainingMarkerLabel(tl))}</div>`
-      ).join('');
-
-      const taskChipsHtml = openTasks.slice(0, 1).map(t =>
-        `<div class="text-[10px] truncate px-1.5 py-0.5 rounded font-semibold bg-sky-500/15 text-sky-800 dark:text-sky-300 border border-sky-500/30">Due: ${escapeHtml(t.routine.title)}</div>`
-      ).join('');
-
-      const nonTrainingLogs = dayLogs.filter(l => !isTrainingOrDefoliationLog(l));
-      const remainingSlots = Math.max(0, 3 - dayMilestones.length - (dayTrainingLogs.length ? 1 : 0) - (openTasks.length ? 1 : 0));
-      const logChipsHtml = nonTrainingLogs.slice(0, remainingSlots).map(l => {
-        const hVal = normalizeNumberOrNull(l.height);
-        const vpdVal = l.vpd !== undefined && l.vpd !== null ? normalizeNumberOrNull(l.vpd) : calculateLeafVpdKpa(l.tempF, l.rh);
-        const chipLabel = hVal !== null
-          ? `${l.type} (${hVal}")`
-          : (vpdVal !== null ? `${l.type} (${vpdVal} kPa)` : l.type);
-        return `<div class="text-[10px] truncate px-1.5 py-0.5 rounded bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64] font-medium">${escapeHtml(chipLabel)}</div>`;
-      }).join('');
-
-      return `
-        <div onclick="openDayLogModal('${dateStr}')" title="${escapeHtml(selectedPlant && dayPhase ? `${selectedPlant.name} — ${dayPhase}${phaseDayBadge ? ` (${phaseDayBadge.text})` : ''} (${dateStr})` : dateStr)}" class="min-h-[68px] sm:min-h-[96px] p-1.5 sm:p-2 cursor-pointer transition-colors flex flex-col justify-between ${phaseSpanClass} ${ringClass}">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] sm:text-xs font-bold ${isToday ? 'px-1.5 py-0.5 rounded-md bg-emerald-700 text-white' : (hasMarkedDay ? 'underline decoration-[#d4af64]/70 underline-offset-2' : '')}">${dayNumber}</span>
-            ${rightBadgeHtml}
-          </div>
-          <div class="space-y-1 mt-1">
-            ${milestoneChipsHtml}
-            ${trainingChipsHtml}
-            ${taskChipsHtml}
-            ${logChipsHtml}
-          </div>
-        </div>
-      `;
+    function getSpanMonthsForView(mode) {
+      if (mode === '3M') return 3;
+      if (mode === '6M') return 6;
+      if (mode === '12M') return 12;
+      return 1;
     }
 
-    function buildMonthGridHtml(year, month, todayStr, selectedPlant, milestoneMap, visiblePlantIds, compact = false) {
+    function buildSingleMonthMatrix(year, month) {
       const firstDay = new Date(year, month, 1).getDay();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const emptyClass = compact ? 'min-h-[46px] sm:min-h-[54px] p-1' : 'min-h-[68px] sm:min-h-[96px] p-1.5 sm:p-2';
+      const prevMonthDays = new Date(year, month, 0).getDate();
+      const cells = [];
 
-      let cells = '';
-      for (let i = 0; i < firstDay; i++) {
-        cells += `<div class="${emptyClass} bg-[#faf7f2]/50 dark:bg-[#121110]/45"></div>`;
+      for (let i = firstDay - 1; i >= 0; i--) {
+        const d = prevMonthDays - i;
+        const prevMonth = month === 0 ? 11 : month - 1;
+        const prevYear = month === 0 ? year - 1 : year;
+        cells.push({
+          dateStr: `${prevYear}-${String(prevMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+          dayNum: d,
+          inMonth: false
+        });
       }
+
       for (let d = 1; d <= daysInMonth; d++) {
-        cells += getDayCellData(new Date(year, month, d), todayStr, selectedPlant, milestoneMap, visiblePlantIds, compact);
+        cells.push({
+          dateStr: `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+          dayNum: d,
+          inMonth: true
+        });
       }
+
+      const trailing = (7 - (cells.length % 7)) % 7;
+      for (let t = 1; t <= trailing; t++) {
+        const nextMonth = month === 11 ? 0 : month + 1;
+        const nextYear = month === 11 ? year + 1 : year;
+        cells.push({
+          dateStr: `${nextYear}-${String(nextMonth + 1).padStart(2, '0')}-${String(t).padStart(2, '0')}`,
+          dayNum: t,
+          inMonth: false
+        });
+      }
+
       return cells;
     }
 
-    function renderDayView(dateStr, todayStr, selectedPlant, milestoneMap, visiblePlantIds) {
-      const headerEl = document.getElementById('calendar-weekday-header');
-      const gridEl = document.getElementById('calendar-grid');
-      if (headerEl) headerEl.classList.add('hidden');
-      if (!gridEl) return;
+    function buildDayCellHtml(cell, todayStr, visiblePlantIds, focusedPlant, milestoneMap, options = {}) {
+      const { compact = false, showMonthLabel = false, fixedHeightClass = 'min-h-[82px] sm:min-h-[108px]' } = options;
+      const dayLogs = growData.logs.filter(l => l.date === cell.dateStr && visiblePlantIds.has(l.plantId));
+      const scheduledTasks = getScheduledTasksForDate(cell.dateStr, visiblePlantIds);
+      const isToday = cell.dateStr === todayStr;
+      const milestones = milestoneMap.get(cell.dateStr) || [];
+      const activePhase = focusedPlant ? getPlantPhaseForDate(focusedPlant, cell.dateStr, todayStr) : null;
+      const phaseDayBadge = (focusedPlant && activePhase) ? getPhaseDayBadgeForDate(focusedPlant, cell.dateStr, activePhase) : null;
+      const spanCellClass = activePhase ? getPhaseSpanCellClass(activePhase) : '';
 
-      gridEl.className = 'p-4 sm:p-5 space-y-4';
+      const dayNumParts = cell.dateStr.split('-').map(Number);
+      const shortMonthName = new Date(dayNumParts[0], (dayNumParts[1] || 1) - 1, 1).toLocaleString('default', { month: 'short' });
 
-      const dayDate = parseIsoDateLocal(dateStr);
-      const isToday = dateStr === todayStr;
-      const dayPhase = selectedPlant ? getPlantPhaseForDate(selectedPlant, dateStr, todayStr) : null;
-      const phaseDayBadge = selectedPlant && dayPhase ? getPhaseDayBadgeForDate(selectedPlant, dateStr, dayPhase) : null;
-      const dayMilestones = milestoneMap.get(dateStr) || [];
+      const badges = [];
+      for (const m of milestones) {
+        badges.push(`<span class="block text-[9px] font-extrabold px-1.5 py-0.5 rounded-md truncate ${m.badgeClass}">${escapeHtml(m.label)}</span>`);
+      }
 
-      const dayLogs = growData.logs
-        .filter(l => {
-          if (l.date !== dateStr) return false;
-          if (!visiblePlantIds.has(l.plantId)) return false;
-          if (selectedPlantId !== 'ALL' && l.plantId !== selectedPlantId) return false;
-          return true;
-        });
+      const maxChips = compact ? 1 : 2;
+      for (const l of dayLogs.slice(0, maxChips)) {
+        const pl = growData.plants.find(x => x.id === l.plantId);
+        const hVal = normalizeNumberOrNull(l.height);
+        const envSummary = formatEnvSummary(l);
+        const isTrain = isTrainingOrDefoliationLog(l);
+        const chipCls = isTrain
+          ? 'bg-teal-500/15 text-teal-800 dark:text-teal-200 border border-teal-500/35 font-bold'
+          : 'bg-emerald-700/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 font-semibold';
+        const label = isTrain
+          ? `${selectedPlantId === 'ALL' && pl ? `${pl.name.split(' ')[0]} ` : ''}${formatTrainingMarkerLabel(l)}`
+          : `${selectedPlantId === 'ALL' && pl ? `${pl.name.split(' ')[0]}: ` : ''}${hVal !== null ? `${hVal}"` : (envSummary ? envSummary.split(' • ')[0] : l.type)}`;
+        badges.push(`<span class="block text-[10px] px-1.5 py-0.5 rounded-md truncate ${chipCls}">${escapeHtml(label)}</span>`);
+      }
 
-      const phaseSpanClass = dayPhase ? getPhaseSpanCellClass(dayPhase) : 'bg-[#faf7f2]/60 dark:bg-[#23201d]/40';
+      for (const task of scheduledTasks.slice(0, compact ? 1 : 2)) {
+        const taskLabel = `${task.completed ? '✓ ' : '⏰ '}${task.routine.title}`;
+        const taskCls = task.completed
+          ? 'bg-stone-500/15 text-stone-600 dark:text-stone-400 line-through'
+          : 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border border-amber-500/30 font-semibold';
+        badges.push(`<span class="block text-[10px] px-1.5 py-0.5 rounded-md truncate ${taskCls}">${escapeHtml(taskLabel)}</span>`);
+      }
 
-      gridEl.innerHTML = `
-        <div class="rounded-2xl border border-[#a68246]/30 p-4 ${phaseSpanClass} flex flex-wrap items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-base sm:text-lg font-extrabold">${escapeHtml(dayDate.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }))}</span>
-              ${isToday ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-700 text-white">Today</span>' : ''}
-              ${phaseDayBadge ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${phaseDayBadge.cls}">${escapeHtml(`${dayPhase} ${phaseDayBadge.text}`)}</span>` : ''}
+      const overflowCount = Math.max(0, (dayLogs.length - maxChips) + (scheduledTasks.length - (compact ? 1 : 2)));
+      if (overflowCount > 0) {
+        badges.push(`<span class="block text-[9px] font-bold text-[#7c5c26] dark:text-[#d4af64] px-1">+${overflowCount} more</span>`);
+      }
+
+      const monthOpacity = cell.inMonth ? '' : 'opacity-45';
+      const todayRing = isToday ? 'ring-1 ring-inset ring-emerald-500/70' : '';
+      const baseSurface = spanCellClass || 'hover:bg-[#faf7f2] dark:hover:bg-[#23201d]/80';
+
+      return `
+        <button type="button" onclick="openDayLogModal('${cell.dateStr}')" class="${fixedHeightClass} p-1.5 sm:p-2 text-left flex flex-col justify-between transition-colors ${baseSurface} ${monthOpacity} ${todayRing}">
+          <div class="flex items-center justify-between gap-1 w-full">
+            <div class="flex items-center gap-1 min-w-0">
+              <span class="text-[11px] sm:text-xs font-bold inline-flex items-center justify-center ${
+                isToday
+                  ? 'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-700 text-white'
+                  : 'text-stone-700 dark:text-stone-300'
+              }">${cell.dayNum}</span>
+              ${showMonthLabel ? `<span class="text-[9px] font-semibold text-stone-400 uppercase">${escapeHtml(shortMonthName)}</span>` : ''}
             </div>
-            <p class="text-xs text-stone-600 dark:text-stone-400">${dayLogs.length} log entry${dayLogs.length === 1 ? '' : 's'} • ${dayMilestones.length} milestone${dayMilestones.length === 1 ? '' : 's'}</p>
+            ${phaseDayBadge
+              ? `<span class="text-[9px] font-extrabold px-1 py-0.2 rounded border shrink-0 ${phaseDayBadge.cls}" title="${escapeHtml(`${activePhase} • ${phaseDayBadge.text}`)}">${escapeHtml(phaseDayBadge.text)}</span>`
+              : (milestones.length ? `<span class="w-2 h-2 rounded-full bg-[#d4af64] shrink-0"></span>` : '')
+            }
           </div>
-          <button type="button" onclick="openDayLogModal('${dateStr}')" class="px-3.5 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold shadow-xs">
-            + Add Log on This Day
-          </button>
-        </div>
-
-        ${dayMilestones.length ? `
-          <div class="flex flex-wrap gap-2">
-            ${dayMilestones.map(m => `<span class="text-xs font-bold px-2.5 py-1 rounded-lg ${m.badgeClass}">${escapeHtml(m.label)}</span>`).join('')}
+          <div class="space-y-0.5 w-full overflow-hidden mt-1">
+            ${badges.join('')}
           </div>
-        ` : ''}
-
-        ${dayLogs.length ? `
-          <div class="space-y-2.5">
-            ${dayLogs.map(l => {
-              const pl = growData.plants.find(x => x.id === l.plantId);
-              const hVal = normalizeNumberOrNull(l.height);
-              const envSummary = formatEnvSummary(l);
-              const isTrain = isTrainingOrDefoliationLog(l);
-              return `
-                <div class="p-3.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs space-y-1">
-                  <div class="flex items-center justify-between gap-2 font-bold">
-                    <span>${isTrain ? '✂ ' : ''}${escapeHtml(pl?.name || 'Plant')} — ${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}</span>
-                    <button type="button" onclick="deleteDayLog('${l.id}', '${dateStr}')" class="text-rose-600 hover:underline font-semibold text-[11px]">Delete</button>
-                  </div>
-                  ${envSummary ? `<p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">${escapeHtml(envSummary)}</p>` : ''}
-                  ${l.notes ? `<p class="text-stone-600 dark:text-stone-300">${escapeHtml(l.notes)}</p>` : ''}
-                </div>
-              `;
-            }).join('')}
-          </div>
-        ` : `<p class="text-xs text-stone-500 dark:text-stone-400 py-4 text-center">No logs recorded on ${escapeHtml(dateStr)} for the current filter.</p>`}
+        </button>
       `;
     }
 
@@ -3984,133 +4367,224 @@
       const year = viewDate.getFullYear();
       const month = viewDate.getMonth();
       const todayStr = formatLocalDateIso(new Date());
-      const titleEl = document.getElementById('calendar-month-title');
-      const headerEl = document.getElementById('calendar-weekday-header');
-      const gridEl = document.getElementById('calendar-grid');
-
-      const selectedPlant = selectedPlantId !== 'ALL'
+      const visiblePlantIds = new Set(getFilteredPlants().map(p => p.id));
+      const focusedPlant = selectedPlantId !== 'ALL'
         ? growData.plants.find(p => p.id === selectedPlantId) || null
         : null;
+      const milestoneMap = focusedPlant ? getPlantMilestonesByDate(focusedPlant) : new Map();
 
-      renderCalendarMilestoneLegend(selectedPlant);
+      const titleEl = document.getElementById('calendar-month-title');
+      const weekdayHeader = document.getElementById('calendar-weekday-header');
+      const containerEl = document.getElementById('calendar-container');
+      const gridEl = document.getElementById('calendar-grid');
+      const legendEl = document.getElementById('calendar-milestone-legend');
 
-      const milestoneMap = selectedPlant ? getPlantMilestonesByDate(selectedPlant) : new Map();
-      const visiblePlantIds = new Set(getFilteredPlants().map(p => p.id));
+      if (legendEl) {
+        if (focusedPlant) {
+          legendEl.classList.remove('hidden');
+          legendEl.classList.add('flex');
+          const { vegDay, flowerDay, badgeText } = getPhaseDaySummary(focusedPlant);
+          const totalAge = getPlantAgeDays(focusedPlant.startDate, isPlantHarvested(focusedPlant) ? focusedPlant.harvestDate : null);
+          legendEl.innerHTML = `
+            <span class="px-2 py-0.5 rounded-md bg-lime-500/15 text-lime-800 dark:text-lime-300 border border-lime-500/30">S# Seedling</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">V# Veg${vegDay ? ` (${vegDay}d)` : ''}</span>
+            <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-900 dark:text-[#d4af64] border border-[#d4af64]/45">F# Flower${flowerDay ? ` (${flowerDay}d)` : ''}</span>
+            <span class="px-2 py-0.5 rounded-md bg-purple-600/15 text-purple-800 dark:text-purple-300 border border-purple-500/35">H# Harvest</span>
+            <span class="px-2 py-0.5 rounded-md bg-teal-500/15 text-teal-800 dark:text-teal-200 border border-teal-500/35">✂ Train / Defol</span>
+            <span class="px-2 py-0.5 rounded-md bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64]">Active: ${escapeHtml(badgeText || `Day ${totalAge}`)} (Total Day ${totalAge})</span>
+          `;
+        } else {
+          legendEl.classList.add('hidden');
+          legendEl.classList.remove('flex');
+          legendEl.innerHTML = '';
+        }
+      }
 
       if (calendarViewMode === 'DAY') {
-        const iso = formatLocalDateIso(viewDate);
-        if (titleEl) {
-          titleEl.textContent = viewDate.toLocaleDateString(undefined, {
-            weekday: 'short',
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric'
-          });
-        }
-        renderDayView(iso, todayStr, selectedPlant, milestoneMap, visiblePlantIds);
+        const dayIso = formatLocalDateIso(viewDate);
+        titleEl.textContent = viewDate.toLocaleDateString('default', {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric'
+        });
+        weekdayHeader.classList.add('hidden');
+        containerEl.className = 'rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 overflow-hidden shadow-sm';
+        gridEl.className = 'grid grid-cols-1';
+
+        const dayLogs = growData.logs.filter(l => l.date === dayIso && visiblePlantIds.has(l.plantId));
+        const dayTasks = getScheduledTasksForDate(dayIso, visiblePlantIds);
+        const milestones = milestoneMap.get(dayIso) || [];
+        const activePhase = focusedPlant ? getPlantPhaseForDate(focusedPlant, dayIso, todayStr) : null;
+        const phaseDayBadge = (focusedPlant && activePhase) ? getPhaseDayBadgeForDate(focusedPlant, dayIso, activePhase) : null;
+
+        gridEl.innerHTML = `
+          <div class="p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#a68246]/20">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-extrabold">${dayIso === todayStr ? 'Today' : escapeHtml(dayIso)}</span>
+                ${phaseDayBadge ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md border ${phaseDayBadge.cls}">${escapeHtml(phaseDayBadge.text)} (${escapeHtml(activePhase)})</span>` : ''}
+                ${milestones.map(m => `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${m.badgeClass}">${escapeHtml(m.label)}</span>`).join('')}
+              </div>
+              <button type="button" onclick="openDayLogModal('${dayIso}')" class="px-3.5 py-1.5 rounded-xl guild-btn-primary text-white text-xs font-semibold">+ Add Log for This Day</button>
+            </div>
+
+            ${dayTasks.length ? `
+              <div class="space-y-1.5">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">Scheduled Routines</p>
+                ${dayTasks.map(task => `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs">
+                    <span class="font-semibold ${task.completed ? 'line-through opacity-65' : ''}">${escapeHtml(task.plant.name)} — ${escapeHtml(task.routine.title)}</span>
+                    ${task.completed
+                      ? `<span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Completed</span>`
+                      : `<button type="button" onclick="completeRoutineTask('${task.routine.id}', '${task.plant.id}', '${dayIso}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-bold">Done & Log</button>`
+                    }
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            ${dayLogs.length ? `
+              <div class="space-y-2">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Logged Entries (${dayLogs.length})</p>
+                ${dayLogs.map(l => {
+                  const pl = growData.plants.find(x => x.id === l.plantId);
+                  const hVal = normalizeNumberOrNull(l.height);
+                  const envSummary = formatEnvSummary(l);
+                  const alertMsg = getTentTargetAlert(l.plantId, l);
+                  const isTrain = isTrainingOrDefoliationLog(l);
+                  return `
+                    <div class="p-3 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs space-y-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold">${isTrain ? '✂ ' : ''}${escapeHtml(pl?.name || 'Plant')} — ${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}</span>
+                        <button type="button" onclick="openDayLogModal('${dayIso}')" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">Manage</button>
+                      </div>
+                      ${envSummary ? `<p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">${escapeHtml(envSummary)}</p>` : ''}
+                      ${alertMsg ? `<p class="text-[11px] text-amber-700 dark:text-amber-300 font-semibold">Target alert: ${escapeHtml(alertMsg)}</p>` : ''}
+                      ${l.notes ? `<p class="text-stone-600 dark:text-stone-300">${escapeHtml(l.notes)}</p>` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `<p class="text-xs text-stone-500 dark:text-stone-400">No logs recorded on this date yet.</p>`}
+          </div>
+        `;
         return;
       }
+
+      weekdayHeader.classList.remove('hidden');
+      gridEl.className = 'grid grid-cols-7 divide-x divide-y divide-[#a68246]/15';
 
       if (calendarViewMode === 'WEEK') {
-        if (headerEl) headerEl.classList.remove('hidden');
-        if (gridEl) gridEl.className = 'grid grid-cols-7 divide-x divide-[#a68246]/15';
+        const startOfWeek = new Date(viewDate.getFullYear(), viewDate.getMonth(), viewDate.getDate() - viewDate.getDay());
+        const endOfWeek = addDaysToDateLocal(startOfWeek, 6);
+        titleEl.textContent = `${startOfWeek.toLocaleDateString('default', { month: 'short', day: 'numeric' })} – ${endOfWeek.toLocaleDateString('default', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+        containerEl.className = 'rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 overflow-hidden shadow-sm';
 
-        const weekStart = addDaysToDateLocal(viewDate, -viewDate.getDay());
-        const weekEnd = addDaysToDateLocal(weekStart, 6);
-        if (titleEl) {
-          const startLabel = weekStart.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-          const endLabel = weekEnd.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-          titleEl.textContent = `${startLabel} – ${endLabel}`;
-        }
-
-        let weekCells = '';
+        const weekCells = [];
         for (let i = 0; i < 7; i++) {
-          weekCells += getDayCellData(addDaysToDateLocal(weekStart, i), todayStr, selectedPlant, milestoneMap, visiblePlantIds, false);
+          const d = addDaysToDateLocal(startOfWeek, i);
+          weekCells.push({
+            dateStr: formatLocalDateIso(d),
+            dayNum: d.getDate(),
+            inMonth: true
+          });
         }
-        if (gridEl) gridEl.innerHTML = weekCells;
+        gridEl.innerHTML = weekCells.map(c => buildDayCellHtml(c, todayStr, visiblePlantIds, focusedPlant, milestoneMap, {
+          compact: false,
+          showMonthLabel: true,
+          fixedHeightClass: 'min-h-[150px] sm:min-h-[190px]'
+        })).join('');
         return;
       }
 
-      if (calendarViewMode === '3M' || calendarViewMode === '6M' || calendarViewMode === '12M') {
-        const spanMonths = calendarViewMode === '3M' ? 3 : (calendarViewMode === '6M' ? 6 : 12);
-        if (headerEl) headerEl.classList.add('hidden');
+      const spanMonths = getSpanMonthsForView(calendarViewMode);
+      if (spanMonths === 1) {
+        titleEl.textContent = viewDate.toLocaleString('default', { month: 'long', year: 'numeric' });
+        containerEl.className = 'rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 overflow-hidden shadow-sm';
+        const cells = buildSingleMonthMatrix(year, month);
+        gridEl.innerHTML = cells.map(c => buildDayCellHtml(c, todayStr, visiblePlantIds, focusedPlant, milestoneMap, {
+          compact: false,
+          showMonthLabel: false,
+          fixedHeightClass: 'min-h-[82px] sm:min-h-[108px]'
+        })).join('');
+        return;
+      }
 
-        const multiCols = spanMonths === 3 ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3';
-        if (gridEl) gridEl.className = `grid ${multiCols} gap-3.5 p-3.5 sm:p-4 bg-[#faf7f2]/40 dark:bg-[#121110]/30`;
+      const endMonthDate = new Date(year, month + spanMonths - 1, 1);
+      titleEl.textContent = `${new Date(year, month, 1).toLocaleString('default', { month: 'short', year: 'numeric' })} – ${endMonthDate.toLocaleString('default', { month: 'short', year: 'numeric' })} (${calendarViewMode})`;
+      weekdayHeader.classList.add('hidden');
+      containerEl.className = 'bg-transparent border-0 shadow-none';
+      gridEl.className = spanMonths === 3
+        ? 'grid grid-cols-1 md:grid-cols-3 gap-3.5'
+        : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5';
 
-        const firstMonthDate = new Date(year, month, 1);
-        const lastMonthDate = new Date(year, month + spanMonths - 1, 1);
-        if (titleEl) {
-          const startStr = firstMonthDate.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
-          const endStr = lastMonthDate.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
-          titleEl.textContent = `${startStr} – ${endStr} (${spanMonths}M)`;
-        }
+      const cards = [];
+      for (let offset = 0; offset < spanMonths; offset++) {
+        const mDate = new Date(year, month + offset, 1);
+        const mYear = mDate.getFullYear();
+        const mIdx = mDate.getMonth();
+        const mLabel = mDate.toLocaleString('default', { month: 'long', year: 'numeric' });
+        const mCells = buildSingleMonthMatrix(mYear, mIdx);
 
-        const miniDow = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
-          .map(ch => `<div class="py-1 text-center text-[9px] font-bold text-[#7c5c26] dark:text-[#d4af64]">${ch}</div>`)
-          .join('');
-
-        let cardsHtml = '';
-        for (let mOffset = 0; mOffset < spanMonths; mOffset++) {
-          const curM = new Date(year, month + mOffset, 1);
-          const mYear = curM.getFullYear();
-          const mIdx = curM.getMonth();
-          const mLabel = curM.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-          const mCells = buildMonthGridHtml(mYear, mIdx, todayStr, selectedPlant, milestoneMap, visiblePlantIds, true);
-          const isAnchorMonth = mOffset === 0;
-
-          cardsHtml += `
-            <div class="rounded-xl bg-white dark:bg-[#1a1816] border ${isAnchorMonth ? 'border-emerald-500/45' : 'border-[#a68246]/30'} overflow-hidden shadow-2xs">
-              <div class="px-2.5 py-1.5 bg-[#f3ece0] dark:bg-[#23201d] border-b border-[#a68246]/20 flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold">${escapeHtml(mLabel)}</span>
-                ${isAnchorMonth
-                  ? `<span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-700/15 text-emerald-700 dark:text-emerald-300">Start</span>`
-                  : `<button type="button" onclick="focusMonthWindow(${mYear}, ${mIdx})" title="Set as first month of view" class="text-[10px] font-bold text-[#7c5c26] dark:text-[#d4af64] hover:underline">Anchor</button>`
-                }
-              </div>
-              <div class="grid grid-cols-7 bg-[#faf7f2] dark:bg-[#23201d]/60 border-b border-[#a68246]/15">${miniDow}</div>
-              <div class="grid grid-cols-7 divide-x divide-y divide-[#a68246]/15">${mCells}</div>
+        cards.push(`
+          <div class="rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 overflow-hidden shadow-2xs flex flex-col">
+            <div class="px-3 py-2 bg-[#f3ece0] dark:bg-[#23201d] border-b border-[#a68246]/20 flex items-center justify-between">
+              <span class="text-xs font-extrabold text-[#7c5c26] dark:text-[#d4af64]">${escapeHtml(mLabel)}</span>
+              <button type="button" onclick="focusMonthWindow(${mYear}, ${mIdx})" class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline">Focus</button>
             </div>
-          `;
-        }
-
-        if (gridEl) gridEl.innerHTML = cardsHtml;
-        return;
+            <div class="grid grid-cols-7 text-[9px] font-bold uppercase text-stone-400 border-b border-[#a68246]/15 bg-[#faf7f2]/60 dark:bg-[#121110]/40">
+              <div class="py-1 text-center">S</div>
+              <div class="py-1 text-center">M</div>
+              <div class="py-1 text-center">T</div>
+              <div class="py-1 text-center">W</div>
+              <div class="py-1 text-center">T</div>
+              <div class="py-1 text-center">F</div>
+              <div class="py-1 text-center">S</div>
+            </div>
+            <div class="grid grid-cols-7 divide-x divide-y divide-[#a68246]/15 flex-1">
+              ${mCells.map(c => buildDayCellHtml(c, todayStr, visiblePlantIds, focusedPlant, milestoneMap, {
+                compact: true,
+                showMonthLabel: false,
+                fixedHeightClass: 'min-h-[54px] sm:min-h-[62px]'
+              })).join('')}
+            </div>
+          </div>
+        `);
       }
 
-      if (headerEl) headerEl.classList.remove('hidden');
-      if (gridEl) gridEl.className = 'grid grid-cols-7 divide-x divide-y divide-[#a68246]/15';
-
-      if (titleEl) {
-        titleEl.textContent = viewDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-      }
-      if (gridEl) {
-        gridEl.innerHTML = buildMonthGridHtml(year, month, todayStr, selectedPlant, milestoneMap, visiblePlantIds, false);
-      }
+      gridEl.innerHTML = cards.join('');
     }
 
     function renderHarvestComparisonPanel() {
       const panel = document.getElementById('harvest-comparison-panel');
-      const summaryEl = document.getElementById('harvest-comparison-summary');
       const bodyEl = document.getElementById('harvest-comparison-body');
-      if (!panel || !summaryEl || !bodyEl) return;
+      const summaryEl = document.getElementById('harvest-comparison-summary');
+      if (!panel || !bodyEl) return;
 
       const harvestedPlants = growData.plants.filter(isPlantHarvested);
-      if (!harvestedPlants.length) {
+      if (plantTabMode !== 'HARVESTED' || harvestedPlants.length === 0) {
         panel.classList.add('hidden');
         bodyEl.innerHTML = '';
         return;
       }
 
       panel.classList.remove('hidden');
-      summaryEl.textContent = `${harvestedPlants.length} Harvested Run${harvestedPlants.length === 1 ? '' : 's'}`;
+      const totalDryGrams = harvestedPlants.reduce((sum, p) => {
+        const d = normalizeNumberOrNull(p.dryWeight);
+        if (d === null) return sum;
+        return sum + ((p.weightUnit === 'oz') ? d * 28.3495 : d);
+      }, 0);
+      if (summaryEl) {
+        summaryEl.textContent = `${harvestedPlants.length} Harvested • ${totalDryGrams.toFixed(1)}g Total Dry`;
+      }
 
       bodyEl.innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
           <thead>
             <tr class="border-b border-[#a68246]/30 text-[10px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">
               <th class="py-2 pr-3">Plant</th>
-              <th class="py-2 px-3">Breeder</th>
+              <th class="py-2 px-3">Genetics</th>
               <th class="py-2 px-3">Flower Days</th>
               <th class="py-2 px-3">Wet</th>
               <th class="py-2 px-3">Dry</th>
@@ -4120,24 +4594,20 @@
           </thead>
           <tbody class="divide-y divide-[#a68246]/15">
             ${harvestedPlants.map(p => {
-              const unit = p.weightUnit || 'g';
               const wet = normalizeNumberOrNull(p.wetWeight);
               const dry = normalizeNumberOrNull(p.dryWeight);
-              const retention = (wet && dry && wet > 0) ? `${Math.round((dry / wet) * 100)}%` : '—';
-              const flowerDays = (p.flowerStartDate && p.harvestDate)
-                ? `${getDaysBetween(p.flowerStartDate, p.harvestDate)}d`
-                : (getPhaseDaySummary(p).flowerDay ? `${getPhaseDaySummary(p).flowerDay}d` : '—');
+              const unit = p.weightUnit || 'g';
+              const ret = (wet && dry && wet > 0) ? `${Math.round((dry / wet) * 100)}%` : '—';
+              const fDays = (p.flowerStartDate && p.harvestDate) ? getDaysBetween(p.flowerStartDate, p.harvestDate) : null;
               return `
                 <tr class="hover:bg-[#faf7f2] dark:hover:bg-[#23201d]/60">
-                  <td class="py-2 pr-3 font-bold">
-                    <button type="button" onclick="plantTabMode='HARVESTED'; setSelectedPlant('${p.id}');" class="text-emerald-700 dark:text-emerald-400 hover:underline text-left">${escapeHtml(p.name)}</button>
-                  </td>
+                  <td class="py-2 pr-3 font-bold"><button type="button" onclick="setSelectedPlant('${p.id}')" class="text-emerald-700 dark:text-emerald-400 hover:underline">${escapeHtml(p.name)}</button></td>
                   <td class="py-2 px-3 text-stone-600 dark:text-stone-300">${escapeHtml(p.strain || '—')}</td>
-                  <td class="py-2 px-3 font-semibold">${escapeHtml(flowerDays)}</td>
+                  <td class="py-2 px-3 font-semibold">${fDays ? `${fDays}d` : '—'}</td>
                   <td class="py-2 px-3">${wet !== null ? `${wet}${unit}` : '—'}</td>
                   <td class="py-2 px-3 font-bold text-[#7c5c26] dark:text-[#d4af64]">${dry !== null ? `${dry}${unit}` : '—'}</td>
-                  <td class="py-2 px-3">${escapeHtml(retention)}</td>
-                  <td class="py-2 pl-3 text-stone-600 dark:text-stone-300 max-w-[220px] truncate" title="${escapeHtml(p.dryCureNotes || '')}">${escapeHtml(p.dryCureNotes || '—')}</td>
+                  <td class="py-2 px-3">${escapeHtml(ret)}</td>
+                  <td class="py-2 pl-3 text-stone-600 dark:text-stone-300 max-w-xs truncate">${escapeHtml(p.dryCureNotes || '—')}</td>
                 </tr>
               `;
             }).join('')}
@@ -4150,141 +4620,325 @@
       const titleEl = document.getElementById('detail-plant-title');
       const metaEl = document.getElementById('detail-plant-meta');
       const extraEl = document.getElementById('detail-plant-extra');
+      const milestoneCard = document.getElementById('detail-milestone-card');
+      const milestoneBar = document.getElementById('detail-milestone-bar');
+      const milestoneGrid = document.getElementById('detail-milestone-grid');
+      const milestoneForecast = document.getElementById('detail-milestone-forecast');
       const harvestCard = document.getElementById('detail-harvest-card');
-      const harvestMetricsEl = document.getElementById('detail-harvest-metrics');
-      const harvestCureEl = document.getElementById('detail-harvest-cure-notes');
+      const harvestMetrics = document.getElementById('detail-harvest-metrics');
+      const harvestCureNotes = document.getElementById('detail-harvest-cure-notes');
+      const reportPlantBtn = document.getElementById('report-selected-plant-btn');
       const startVegBtn = document.getElementById('start-veg-selected-btn');
       const flipBtn = document.getElementById('flip-flower-selected-btn');
       const harvestBtn = document.getElementById('harvest-selected-btn');
       const reactivateBtn = document.getElementById('reactivate-selected-plant-btn');
       const editBtn = document.getElementById('edit-selected-plant-btn');
+      const chartEl = document.getElementById('detail-growth-chart');
+      const latestHeightEl = document.getElementById('detail-latest-height');
       const logsEl = document.getElementById('detail-logs-list');
       const galleryEl = document.getElementById('plant-photo-gallery');
 
-      const filteredPlants = getFilteredPlants();
-      const visibleIds = new Set(filteredPlants.map(p => p.id));
+      const visiblePlants = getFilteredPlants();
+      const visibleIds = new Set(visiblePlants.map(p => p.id));
+      const focusedPlant = selectedPlantId !== 'ALL' ? growData.plants.find(p => p.id === selectedPlantId) : null;
 
-      const singlePlant = selectedPlantId !== 'ALL'
-        ? growData.plants.find(p => p.id === selectedPlantId) || null
-        : null;
+      if (reportPlantBtn) {
+        reportPlantBtn.classList.toggle('hidden', !focusedPlant);
+      }
 
-      renderPhaseMilestoneCard(singlePlant);
+      if (focusedPlant) {
+        const tent = growData.tents.find(t => t.id === focusedPlant.tentId);
+        const harvested = isPlantHarvested(focusedPlant);
+        const ageDays = getPlantAgeDays(focusedPlant.startDate, harvested ? focusedPlant.harvestDate : null);
+        const { vegDay, flowerDay, badgeText } = getPhaseDaySummary(focusedPlant);
+        const counterLabel = badgeText || `Day ${ageDays}`;
 
-      if (singlePlant) {
-        const tent = growData.tents.find(t => t.id === singlePlant.tentId);
-        const harvested = isPlantHarvested(singlePlant);
-        const ageDays = getPlantAgeDays(singlePlant.startDate, harvested ? singlePlant.harvestDate : null);
-        const { vegDay, flowerDay } = getPhaseDaySummary(singlePlant);
+        titleEl.textContent = `${focusedPlant.name} — ${counterLabel}`;
+        metaEl.textContent = `${focusedPlant.strain} • ${focusedPlant.stage} (Total Day ${ageDays})${tent ? ` • ${tent.name}` : ''}`;
 
-        titleEl.textContent = `${singlePlant.name} — Total Day ${ageDays}`;
-        metaEl.textContent = `${singlePlant.strain} • ${singlePlant.stage}${tent ? ` • ${tent.name}` : ''}`;
+        if (milestoneCard && milestoneBar && milestoneGrid) {
+          milestoneCard.classList.remove('hidden');
+          const startStr = focusedPlant.startDate || '';
+          const vegStr = focusedPlant.vegStartDate || (focusedPlant.stage === 'Vegetative' ? startStr : '');
+          const flowerStr = focusedPlant.flowerStartDate || (focusedPlant.stage === 'Flowering' ? startStr : '');
+          const harvestStr = harvested ? (focusedPlant.harvestDate || formatLocalDateIso(new Date())) : '';
 
-        startVegBtn?.classList.toggle('hidden', !canStartPlantVeg(singlePlant));
-        flipBtn?.classList.toggle('hidden', !canFlipPlantToFlower(singlePlant));
-        harvestBtn?.classList.toggle('hidden', !canHarvestPlant(singlePlant));
-        reactivateBtn?.classList.toggle('hidden', !harvested);
-        editBtn?.classList.remove('hidden');
+          const seedlingEnd = vegStr || flowerStr || harvestStr || formatLocalDateIso(new Date());
+          const vegEnd = flowerStr || harvestStr || (focusedPlant.stage === 'Vegetative' ? formatLocalDateIso(new Date()) : '');
+          const flowerEnd = harvestStr || (focusedPlant.stage === 'Flowering' ? formatLocalDateIso(new Date()) : '');
 
-        const details = [];
-        if (singlePlant.startDate) details.push(`Started: ${singlePlant.startDate}`);
-        if (singlePlant.vegStartDate) details.push(`Veg Start: ${singlePlant.vegStartDate}${vegDay ? ` (Veg Day ${vegDay})` : ''}`);
-        if (singlePlant.flowerStartDate) details.push(`Flower Flip: ${singlePlant.flowerStartDate}${flowerDay ? ` (Flower Day ${flowerDay})` : ''}`);
-        if (harvested && singlePlant.harvestDate) details.push(`Harvested: ${singlePlant.harvestDate}`);
-        if (singlePlant.medium) details.push(`Medium: ${singlePlant.medium}`);
-        if (singlePlant.notes) details.push(`Notes: ${singlePlant.notes}`);
+          const sDays = (startStr && seedlingEnd && seedlingEnd >= startStr) ? getDaysBetween(startStr, seedlingEnd) : 0;
+          const vDays = (vegStr && vegEnd && vegEnd >= vegStr) ? getDaysBetween(vegStr, vegEnd) : 0;
+          const fDays = (flowerStr && flowerEnd && flowerEnd >= flowerStr) ? getDaysBetween(flowerStr, flowerEnd) : 0;
+          const totalTracked = Math.max(1, sDays + vDays + fDays);
 
-        if (details.length) {
-          extraEl.classList.remove('hidden');
-          extraEl.innerHTML = details.map(d => `<p>${escapeHtml(d)}</p>`).join('');
-        } else {
-          extraEl.classList.add('hidden');
-          extraEl.innerHTML = '';
+          const sPct = Math.round((sDays / totalTracked) * 100);
+          const vPct = Math.round((vDays / totalTracked) * 100);
+          const fPct = Math.max(0, 100 - sPct - vPct);
+
+          milestoneBar.innerHTML = `
+            ${sDays > 0 ? `<div style="width:${sPct}%" class="bg-lime-500 h-full" title="Seedling: ${sDays}d"></div>` : ''}
+            ${vDays > 0 ? `<div style="width:${vPct}%" class="bg-emerald-600 h-full" title="Veg: ${vDays}d"></div>` : ''}
+            ${fDays > 0 ? `<div style="width:${fPct}%" class="bg-[#d4af64] h-full" title="Flower: ${fDays}d"></div>` : ''}
+          `;
+
+          milestoneGrid.innerHTML = `
+            <div class="p-2 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/20">
+              <p class="text-[10px] font-bold uppercase text-lime-700 dark:text-lime-300">Seedling</p>
+              <p class="font-extrabold mt-0.5">${sDays ? `${sDays}d` : '—'}</p>
+              <p class="text-[10px] text-stone-500 truncate">${escapeHtml(startStr || '—')}</p>
+            </div>
+            <div class="p-2 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/20">
+              <p class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Vegetative</p>
+              <p class="font-extrabold mt-0.5">${vDays ? `${vDays}d` : '—'}</p>
+              <p class="text-[10px] text-stone-500 truncate">${escapeHtml(vegStr || 'Not started')}</p>
+            </div>
+            <div class="p-2 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/20">
+              <p class="text-[10px] font-bold uppercase text-[#7c5c26] dark:text-[#d4af64]">Flowering</p>
+              <p class="font-extrabold mt-0.5">${fDays ? `${fDays}d` : '—'}</p>
+              <p class="text-[10px] text-stone-500 truncate">${escapeHtml(flowerStr || 'Not flipped')}</p>
+            </div>
+            <div class="p-2 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/20">
+              <p class="text-[10px] font-bold uppercase text-purple-700 dark:text-purple-300">${harvested ? 'Harvested' : 'Est. 63d Finish'}</p>
+              <p class="font-extrabold mt-0.5">${harvested ? escapeHtml(harvestStr || 'Done') : (flowerStr ? escapeHtml(addDaysToIso(flowerStr, 63)) : '—')}</p>
+              <p class="text-[10px] text-stone-500 truncate">${harvested ? 'Run complete' : (flowerStr ? 'Flower Wk 9 target' : 'Flip to schedule')}</p>
+            </div>
+          `;
+
+          if (milestoneForecast) {
+            if (harvested) {
+              milestoneForecast.textContent = `Harvested ${harvestStr || ''}`;
+            } else if (flowerStr) {
+              milestoneForecast.textContent = `Est. Harvest (Day 63 Flower): ${addDaysToIso(flowerStr, 63)}`;
+            } else {
+              milestoneForecast.textContent = `Started ${startStr}`;
+            }
+          }
         }
 
-        const wet = normalizeNumberOrNull(singlePlant.wetWeight);
-        const dry = normalizeNumberOrNull(singlePlant.dryWeight);
-        const unit = singlePlant.weightUnit || 'g';
-        const hasHarvestInfo = harvested || wet !== null || dry !== null || Boolean(singlePlant.dryCureNotes);
-        if (harvestCard && harvestMetricsEl && harvestCureEl) {
-          if (hasHarvestInfo) {
-            harvestCard.classList.remove('hidden');
+        const extraBits = [];
+        extraBits.push(`Started: <strong>${escapeHtml(focusedPlant.startDate || '—')}</strong>`);
+        if (focusedPlant.vegStartDate) extraBits.push(`Veg Start: <strong>${escapeHtml(focusedPlant.vegStartDate)}</strong>`);
+        if (focusedPlant.flowerStartDate) extraBits.push(`Flower Flip: <strong>${escapeHtml(focusedPlant.flowerStartDate)}</strong>`);
+        if (harvested && focusedPlant.harvestDate) extraBits.push(`Harvested: <strong>${escapeHtml(focusedPlant.harvestDate)}</strong>`);
+        if (focusedPlant.medium) extraBits.push(`Medium: <strong>${escapeHtml(focusedPlant.medium)}</strong>`);
+        if (focusedPlant.notes) extraBits.push(`Notes: ${escapeHtml(focusedPlant.notes)}`);
+        extraEl.innerHTML = extraBits.length ? `<p>${extraBits.join(' • ')}</p>` : '';
+        extraEl.classList.toggle('hidden', extraBits.length === 0);
+
+        const wetVal = normalizeNumberOrNull(focusedPlant.wetWeight);
+        const dryVal = normalizeNumberOrNull(focusedPlant.dryWeight);
+        const unit = focusedPlant.weightUnit || 'g';
+        const showHarvestSummary = harvested || wetVal !== null || dryVal !== null || Boolean(focusedPlant.dryCureNotes);
+        if (harvestCard && harvestMetrics && harvestCureNotes) {
+          harvestCard.classList.toggle('hidden', !showHarvestSummary);
+          if (showHarvestSummary) {
             const chips = [];
-            if (singlePlant.harvestDate) chips.push(`Harvest Date: ${singlePlant.harvestDate}`);
-            if (wet !== null) chips.push(`Wet: ${wet} ${unit}`);
-            if (dry !== null) chips.push(`Dry: ${dry} ${unit}`);
-            if (wet && dry && wet > 0) chips.push(`Retention: ${Math.round((dry / wet) * 100)}%`);
-            harvestMetricsEl.innerHTML = chips.length
-              ? chips.map(c => `<span class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/30 font-semibold">${escapeHtml(c)}</span>`).join('')
-              : `<span class="text-stone-500 dark:text-stone-400">No weight recorded yet.</span>`;
-            harvestCureEl.textContent = singlePlant.dryCureNotes ? `Dry / Cure Notes: ${singlePlant.dryCureNotes}` : '';
-            harvestCureEl.classList.toggle('hidden', !singlePlant.dryCureNotes);
+            if (focusedPlant.harvestDate) chips.push(`<span class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/30 font-semibold">Harvest: ${escapeHtml(focusedPlant.harvestDate)}</span>`);
+            if (wetVal !== null) chips.push(`<span class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/30 font-semibold">Wet: ${escapeHtml(wetVal)} ${escapeHtml(unit)}</span>`);
+            if (dryVal !== null) chips.push(`<span class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#1a1816] border border-[#d4af64]/50 font-extrabold text-[#7c5c26] dark:text-[#d4af64]">Dry: ${escapeHtml(dryVal)} ${escapeHtml(unit)}</span>`);
+            if (wetVal && dryVal && wetVal > 0) {
+              const pct = Math.round((dryVal / wetVal) * 100);
+              chips.push(`<span class="px-2.5 py-1 rounded-lg bg-emerald-700/15 text-emerald-800 dark:text-emerald-300 font-bold">Retention: ${pct}%</span>`);
+            }
+            harvestMetrics.innerHTML = chips.length ? chips.join('') : `<span class="text-stone-500">No weights recorded yet.</span>`;
+            harvestCureNotes.textContent = focusedPlant.dryCureNotes ? `Dry & Cure: ${focusedPlant.dryCureNotes}` : 'No dry/cure notes recorded yet.';
+          }
+        }
+
+        startVegBtn.classList.toggle('hidden', !canStartPlantVeg(focusedPlant));
+        flipBtn.classList.toggle('hidden', !canFlipPlantToFlower(focusedPlant));
+        harvestBtn.classList.toggle('hidden', !canHarvestPlant(focusedPlant));
+        reactivateBtn.classList.toggle('hidden', !harvested);
+        editBtn.classList.remove('hidden');
+      } else {
+        titleEl.textContent = plantTabMode === 'HARVESTED' ? 'Harvested Plants Overview' : 'All Plants Overview';
+        metaEl.textContent = `${visiblePlants.length} plant${visiblePlants.length === 1 ? '' : 's'} in current view. Select a plant to inspect its profile photo, phase milestones, charts, and logs.`;
+        extraEl.classList.add('hidden');
+        extraEl.innerHTML = '';
+        if (milestoneCard) milestoneCard.classList.add('hidden');
+        if (harvestCard) harvestCard.classList.add('hidden');
+        startVegBtn.classList.add('hidden');
+        flipBtn.classList.add('hidden');
+        harvestBtn.classList.add('hidden');
+        reactivateBtn.classList.add('hidden');
+        editBtn.classList.add('hidden');
+      }
+
+      if (analyticsChartMode === 'CLIMATE') {
+        const climateSeries = growData.logs
+          .filter(l => (focusedPlant ? l.plantId === focusedPlant.id : visibleIds.has(l.plantId)))
+          .map(l => ({
+            ...l,
+            vpdVal: l.vpd !== undefined && l.vpd !== null ? normalizeNumberOrNull(l.vpd) : calculateLeafVpdKpa(l.tempF, l.rh),
+            tempVal: normalizeNumberOrNull(l.tempF),
+            rhVal: normalizeNumberOrNull(l.rh)
+          }))
+          .filter(l => l.vpdVal !== null || l.tempVal !== null || l.rhVal !== null)
+          .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+        const latestCl = climateSeries[climateSeries.length - 1];
+        if (latestHeightEl) {
+          latestHeightEl.textContent = latestCl
+            ? [
+                latestCl.vpdVal !== null ? `Latest VPD: ${latestCl.vpdVal} kPa` : '',
+                latestCl.tempVal !== null ? `${latestCl.tempVal}°F` : '',
+                latestCl.rhVal !== null ? `${latestCl.rhVal}% RH` : ''
+              ].filter(Boolean).join(' • ')
+            : 'No VPD/climate logs yet';
+        }
+
+        if (chartEl) {
+          if (climateSeries.length < 2) {
+            const single = climateSeries[0];
+            chartEl.innerHTML = single
+              ? `<p class="text-xs text-stone-600 dark:text-stone-300">Single reading on <strong>${escapeHtml(single.date)}</strong>: ${escapeHtml([single.vpdVal !== null ? `${single.vpdVal} kPa VPD` : '', single.tempVal !== null ? `${single.tempVal}°F` : '', single.rhVal !== null ? `${single.rhVal}% RH` : ''].filter(Boolean).join(' • '))}. Log another climate reading to draw a trend line.</p>`
+              : `<p class="text-xs text-stone-500 dark:text-stone-400">Log Temp (°F) and RH (%) in a daily log to calculate leaf VPD and track climate trends.</p>`;
           } else {
-            harvestCard.classList.add('hidden');
+            const width = 560;
+            const height = 140;
+            const padX = 36;
+            const padY = 18;
+            const vpdVals = climateSeries.map(d => d.vpdVal).filter(v => v !== null);
+            const minV = vpdVals.length ? Math.min(0.4, ...vpdVals) : 0.4;
+            const maxV = vpdVals.length ? Math.max(2.0, ...vpdVals) : 2.0;
+            const spanV = Math.max(0.2, maxV - minV);
+
+            const coords = climateSeries
+              .map((pt, idx) => {
+                if (pt.vpdVal === null) return null;
+                const x = padX + (idx / (climateSeries.length - 1)) * (width - padX * 2);
+                const y = height - padY - ((pt.vpdVal - minV) / spanV) * (height - padY * 2);
+                return { x, y, vpd: pt.vpdVal, date: pt.date, temp: pt.tempVal, rh: pt.rhVal };
+              })
+              .filter(Boolean);
+
+            const polylinePoints = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+            const dotsSvg = coords.map(c => `
+              <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="#d4af64">
+                <title>${escapeHtml(`${c.date}: ${c.vpd} kPa${c.temp !== null ? ` (${c.temp}°F` : ''}${c.rh !== null ? `, ${c.rh}% RH` : ''}${c.temp !== null ? ')' : ''}`)}</title>
+              </circle>
+            `).join('');
+
+            chartEl.innerHTML = `
+              <svg viewBox="0 0 ${width} ${height}" class="w-full h-36 overflow-visible">
+                <line x1="${padX}" y1="${height - padY}" x2="${width - padX}" y2="${height - padY}" stroke="currentColor" stroke-opacity="0.2" />
+                <line x1="${padX}" y1="${padY}" x2="${padX}" y2="${height - padY}" stroke="currentColor" stroke-opacity="0.2" />
+                <text x="6" y="${padY + 4}" font-size="10" fill="currentColor" opacity="0.65">${maxV.toFixed(1)}</text>
+                <text x="6" y="${height - padY}" font-size="10" fill="currentColor" opacity="0.65">${minV.toFixed(1)}</text>
+                ${coords.length > 1 ? `<polyline fill="none" stroke="#d4af64" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />` : ''}
+                ${dotsSvg}
+                <text x="${padX}" y="${height - 2}" font-size="10" fill="currentColor" opacity="0.65">${escapeHtml(climateSeries[0].date)}</text>
+                <text x="${width - padX}" y="${height - 2}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${escapeHtml(climateSeries[climateSeries.length - 1].date)}</text>
+              </svg>
+            `;
           }
         }
       } else {
-        titleEl.textContent = plantTabMode === 'HARVESTED' ? 'Harvested Plants Overview' : 'All Plants Overview';
-        metaEl.textContent = `${filteredPlants.length} plant${filteredPlants.length === 1 ? '' : 's'} in current view`;
-        startVegBtn?.classList.add('hidden');
-        flipBtn?.classList.add('hidden');
-        harvestBtn?.classList.add('hidden');
-        reactivateBtn?.classList.add('hidden');
-        editBtn?.classList.add('hidden');
-        extraEl.classList.add('hidden');
-        extraEl.innerHTML = '';
-        harvestCard?.classList.add('hidden');
+        const heightSeries = growData.logs
+          .filter(l => (focusedPlant ? l.plantId === focusedPlant.id : visibleIds.has(l.plantId)) && normalizeNumberOrNull(l.height) !== null)
+          .map(l => ({ ...l, heightNum: normalizeNumberOrNull(l.height) }))
+          .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+        const latestEntry = heightSeries[heightSeries.length - 1];
+        if (latestHeightEl) {
+          latestHeightEl.textContent = latestEntry
+            ? `Latest Height: ${latestEntry.heightNum}" (${latestEntry.date})`
+            : 'No height logs yet';
+        }
+
+        if (chartEl) {
+          if (heightSeries.length < 2) {
+            const single = heightSeries[0];
+            chartEl.innerHTML = single
+              ? `<p class="text-xs text-stone-600 dark:text-stone-300">Single height measurement on <strong>${escapeHtml(single.date)}</strong>: <strong>${escapeHtml(single.heightNum)}"</strong>. Log another height check to draw a progression curve.</p>`
+              : `<p class="text-xs text-stone-500 dark:text-stone-400">Add height measurements (in) in daily logs to visualize growth progression.</p>`;
+          } else {
+            const width = 560;
+            const height = 140;
+            const padX = 34;
+            const padY = 18;
+            const values = heightSeries.map(d => d.heightNum);
+            const minVal = Math.min(...values);
+            const maxVal = Math.max(...values);
+            const span = Math.max(0.5, maxVal - minVal);
+
+            const coords = heightSeries.map((pt, idx) => {
+              const x = padX + (idx / (heightSeries.length - 1)) * (width - padX * 2);
+              const y = height - padY - ((pt.heightNum - minVal) / span) * (height - padY * 2);
+              return { x, y, val: pt.heightNum, date: pt.date };
+            });
+
+            const polylinePoints = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+            const dotsSvg = coords.map(c => `
+              <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="#16a34a">
+                <title>${escapeHtml(`${c.date}: ${c.val}"`)}</title>
+              </circle>
+            `).join('');
+
+            chartEl.innerHTML = `
+              <svg viewBox="0 0 ${width} ${height}" class="w-full h-36 overflow-visible">
+                <line x1="${padX}" y1="${height - padY}" x2="${width - padX}" y2="${height - padY}" stroke="currentColor" stroke-opacity="0.2" />
+                <line x1="${padX}" y1="${padY}" x2="${padX}" y2="${height - padY}" stroke="currentColor" stroke-opacity="0.2" />
+                <text x="4" y="${padY + 4}" font-size="10" fill="currentColor" opacity="0.65">${maxVal}"</text>
+                <text x="4" y="${height - padY}" font-size="10" fill="currentColor" opacity="0.65">${minVal}"</text>
+                <polyline fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />
+                ${dotsSvg}
+                <text x="${padX}" y="${height - 2}" font-size="10" fill="currentColor" opacity="0.65">${escapeHtml(heightSeries[0].date)}</text>
+                <text x="${width - padX}" y="${height - 2}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${escapeHtml(heightSeries[heightSeries.length - 1].date)}</text>
+              </svg>
+            `;
+          }
+        }
       }
 
-      const scopedLogs = growData.logs
-        .filter(l => {
-          if (singlePlant) return l.plantId === singlePlant.id;
-          return visibleIds.has(l.plantId);
-        })
-        .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const relevantLogs = growData.logs
+        .filter(l => (focusedPlant ? l.plantId === focusedPlant.id : visibleIds.has(l.plantId)))
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+        .slice(0, 12);
 
-      renderGrowthChart(singlePlant, scopedLogs);
-
-      if (!scopedLogs.length) {
-        logsEl.innerHTML = `<p class="text-xs text-stone-500 dark:text-stone-400">No cultivation logs recorded yet.</p>`;
+      if (!relevantLogs.length) {
+        logsEl.innerHTML = `<p class="text-xs text-stone-500 dark:text-stone-400">No cultivation logs recorded yet for this view.</p>`;
       } else {
-        logsEl.innerHTML = scopedLogs.slice(0, 12).map(l => {
+        logsEl.innerHTML = relevantLogs.map(l => {
           const pl = growData.plants.find(x => x.id === l.plantId);
           const hVal = normalizeNumberOrNull(l.height);
           const envSummary = formatEnvSummary(l);
           const alertMsg = getTentTargetAlert(l.plantId, l);
           const isTrain = isTrainingOrDefoliationLog(l);
+          const phase = pl ? getPlantPhaseForDate(pl, l.date) : null;
+          const phaseBadge = (pl && phase) ? getPhaseDayBadgeForDate(pl, l.date, phase) : null;
           return `
-            <div class="p-3 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/20 text-xs flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <p class="font-semibold">${isTrain ? '✂ ' : ''}${escapeHtml(pl?.name || 'Plant')} • ${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}</p>
-                ${envSummary ? `<p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">${escapeHtml(envSummary)}</p>` : ''}
-                ${alertMsg ? `<p class="text-[11px] font-bold text-amber-700 dark:text-amber-300 mt-0.5">Target alert: ${escapeHtml(alertMsg)}</p>` : ''}
-                ${l.notes ? `<p class="text-stone-600 dark:text-stone-300 mt-0.5">${escapeHtml(l.notes)}</p>` : ''}
+            <div class="p-3 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/20 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                  <span class="font-bold truncate">${isTrain ? '✂ ' : ''}${escapeHtml(pl?.name || 'Plant')} — ${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}</span>
+                  ${phaseBadge ? `<span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded border shrink-0 ${phaseBadge.cls}">${escapeHtml(phaseBadge.text)}</span>` : ''}
+                </div>
+                <span class="text-[11px] text-stone-500 shrink-0">${escapeHtml(l.date)}</span>
               </div>
-              <span class="text-[11px] text-stone-500 dark:text-stone-400 shrink-0">${escapeHtml(l.date)}</span>
+              ${envSummary ? `<p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium mt-0.5">${escapeHtml(envSummary)}</p>` : ''}
+              ${alertMsg ? `<p class="text-[11px] text-amber-700 dark:text-amber-300 font-semibold mt-0.5">Target alert: ${escapeHtml(alertMsg)}</p>` : ''}
+              ${l.notes ? `<p class="text-stone-600 dark:text-stone-300 mt-1">${escapeHtml(l.notes)}</p>` : ''}
             </div>
           `;
         }).join('');
       }
 
-      const photoPlants = singlePlant
-        ? (singlePlant.photo ? [singlePlant] : [])
-        : filteredPlants.filter(p => Boolean(p.photo));
-
+      const photoPlants = focusedPlant ? (focusedPlant.photo ? [focusedPlant] : []) : visiblePlants.filter(p => p.photo);
       if (!photoPlants.length) {
-        galleryEl.innerHTML = `<p class="col-span-2 text-xs text-stone-500 dark:text-stone-400">No plant canopy photos yet.</p>`;
+        galleryEl.innerHTML = `<p class="col-span-2 text-xs text-stone-500 dark:text-stone-400">No plant photos attached yet. Add or edit a plant to upload a photo.</p>`;
       } else {
         galleryEl.innerHTML = photoPlants.map(p => {
-          const safePhoto = escapeHtml(p.photo);
-          const safeCaption = escapeHtml(`${p.name} — ${p.stage} (${p.strain})`);
+          const cap = `${p.name} • ${p.stage}`;
           return `
-            <div onclick="openPhotoLightbox('${safePhoto}', '${safeCaption}')" class="group relative rounded-xl overflow-hidden bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 hover:border-[#d4af64] aspect-square cursor-pointer">
-              <img src="${safePhoto}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-              <div class="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent text-white">
+            <button type="button" onclick="openPhotoLightbox(${JSON.stringify(p.photo)}, ${JSON.stringify(cap)})" class="group rounded-xl overflow-hidden border border-[#a68246]/25 bg-[#faf7f2] dark:bg-[#23201d] text-left hover:border-[#d4af64] transition-colors">
+              <img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" class="w-full h-28 object-cover group-hover:scale-105 transition-transform duration-200" />
+              <div class="p-2">
                 <p class="text-[11px] font-bold truncate">${escapeHtml(p.name)}</p>
-                <p class="text-[10px] text-stone-300 truncate">${escapeHtml(p.stage)}</p>
+                <p class="text-[10px] text-stone-500 truncate">${escapeHtml(p.stage)}</p>
               </div>
-            </div>
+            </button>
           `;
         }).join('');
       }
@@ -4309,8 +4963,8 @@
       applyUrlSyncParam();
 
       try {
-        const rawProfiles = readStorage(STORAGE_KEYS.PROFILES);
-        profiles = rawProfiles ? JSON.parse(rawProfiles) : [];
+        profiles = JSON.parse(readStorage(STORAGE_KEYS.PROFILES) || '[]');
+        if (!Array.isArray(profiles)) profiles = [];
       } catch (_) {
         profiles = [];
       }
@@ -4319,21 +4973,20 @@
         try {
           await syncProfilesWithCloud();
         } catch (err) {
-          console.warn('Initial cloud profile sync failed:', err);
+          console.warn('Initial cloud profile sync skipped:', err);
         }
       }
 
       const activeId = readStorage(STORAGE_KEYS.ACTIVE_USER);
       if (activeId) {
-        const found = profiles.find(p => p.id === activeId);
-        if (found) {
-          currentUser = found;
-          await loadUserWorkspace();
-          return;
-        }
+        currentUser = profiles.find(p => p.id === activeId) || null;
       }
 
-      document.getElementById('auth-gate').classList.remove('hidden');
+      if (currentUser) {
+        await loadUserWorkspace();
+      } else {
+        document.getElementById('auth-gate').classList.remove('hidden');
+      }
     }
 
     bootstrapApp();
