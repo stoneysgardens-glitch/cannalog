@@ -206,7 +206,7 @@
             <h1 id="calendar-month-title" class="text-lg sm:text-2xl font-extrabold tracking-tight">Month Year</h1>
             <span id="calendar-filter-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-700/15 text-emerald-700 dark:text-emerald-300 border border-emerald-600/25">All Plants</span>
           </div>
-          <p class="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 mt-0.5">Tap any date to record feedings, training, height checks, or stage updates.</p>
+          <p class="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 mt-0.5">Tap any date to record feedings, training, height checks, VPD/environment, or stage updates.</p>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2">
           <button type="button" onclick="changeMonth(-1)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 hover:border-[#d4af64] text-xs font-semibold">Prev</button>
@@ -236,8 +236,14 @@
               <p id="detail-plant-meta" class="text-xs text-stone-500 dark:text-stone-400">Select a plant to inspect its profile photo, phase timeline, growth chart, and logs.</p>
             </div>
             <div class="flex items-center gap-2 flex-wrap shrink-0">
+              <button type="button" id="start-veg-selected-btn" onclick="startSelectedPlantVeg()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/45 hover:bg-emerald-700/30 transition-colors">
+                Start Veg
+              </button>
               <button type="button" id="flip-flower-selected-btn" onclick="flipSelectedPlantToFlower()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-900 dark:text-[#d4af64] border border-[#d4af64]/55 hover:bg-amber-500/30 transition-colors">
-                Flip to Flower (12/12)
+                Flip to Flower
+              </button>
+              <button type="button" id="harvest-selected-btn" onclick="harvestSelectedPlant()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600/20 text-purple-800 dark:text-purple-300 border border-purple-500/45 hover:bg-purple-600/30 transition-colors">
+                Harvest Plant
               </button>
               <button type="button" id="reactivate-selected-plant-btn" onclick="reactivateSelectedPlant()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-700/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 hover:bg-emerald-700/25">
                 Re-activate
@@ -502,6 +508,7 @@
                 <option value="Feeding / Watering">Feeding / Watering</option>
                 <option value="Training / Pruning">Training / Pruning</option>
                 <option value="Height Check">Height Check</option>
+                <option value="Environment / VPD">Environment / VPD</option>
                 <option value="Stage Change">Stage Change</option>
                 <option value="Observation">Observation</option>
               </select>
@@ -511,9 +518,35 @@
               <input type="number" step="0.1" id="log-height" placeholder="e.g., 14.5" class="w-full px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm" />
             </div>
           </div>
+
+          <div class="rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">Environment & Feed Readings (Optional)</span>
+              <span id="log-vpd-preview" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">VPD: — kPa</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label for="log-temp" class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Temp (°F)</label>
+                <input type="number" step="0.1" id="log-temp" oninput="updateLogVpdPreview()" placeholder="77" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/35 text-xs" />
+              </div>
+              <div>
+                <label for="log-rh" class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">RH (%)</label>
+                <input type="number" step="0.1" min="1" max="100" id="log-rh" oninput="updateLogVpdPreview()" placeholder="60" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/35 text-xs" />
+              </div>
+              <div>
+                <label for="log-ph" class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">pH</label>
+                <input type="number" step="0.01" min="0" max="14" id="log-ph" placeholder="6.0" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/35 text-xs" />
+              </div>
+              <div>
+                <label for="log-ec" class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">EC / PPM</label>
+                <input type="number" step="0.01" id="log-ec" placeholder="1.8" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/35 text-xs" />
+              </div>
+            </div>
+          </div>
+
           <div>
             <label for="log-notes" class="block text-xs font-semibold mb-1">Notes</label>
-            <textarea id="log-notes" rows="3" placeholder="pH, EC/PPM, runoff, defoliation, or canopy notes..." class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm"></textarea>
+            <textarea id="log-notes" rows="3" placeholder="Runoff, defoliation, canopy notes, or feed recipe..." class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm"></textarea>
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal('day-log-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold hover:bg-[#a68246]/15">Cancel</button>
@@ -678,6 +711,21 @@
           ...l,
           height: (l.height !== null && l.height !== undefined && l.height !== '' && !Number.isNaN(Number(l.height)))
             ? Number(l.height)
+            : null,
+          tempF: (l.tempF !== null && l.tempF !== undefined && l.tempF !== '' && !Number.isNaN(Number(l.tempF)))
+            ? Number(l.tempF)
+            : null,
+          rh: (l.rh !== null && l.rh !== undefined && l.rh !== '' && !Number.isNaN(Number(l.rh)))
+            ? Number(l.rh)
+            : null,
+          vpd: (l.vpd !== null && l.vpd !== undefined && l.vpd !== '' && !Number.isNaN(Number(l.vpd)))
+            ? Number(l.vpd)
+            : null,
+          ph: (l.ph !== null && l.ph !== undefined && l.ph !== '' && !Number.isNaN(Number(l.ph)))
+            ? Number(l.ph)
+            : null,
+          ec: (l.ec !== null && l.ec !== undefined && l.ec !== '' && !Number.isNaN(Number(l.ec)))
+            ? Number(l.ec)
             : null
         }));
 
@@ -832,9 +880,18 @@
       return { seedlingDays, vegDay, flowerDay, badgeText };
     }
 
+    function canStartPlantVeg(plant) {
+      return Boolean(plant && plant.stage === 'Seedling');
+    }
+
     function canFlipPlantToFlower(plant) {
       if (!plant) return false;
       return plant.stage === 'Seedling' || plant.stage === 'Vegetative';
+    }
+
+    function canHarvestPlant(plant) {
+      if (!plant) return false;
+      return plant.stage !== 'Harvested';
     }
 
     function isPlantHarvested(plant) {
@@ -851,10 +908,64 @@
       return '';
     }
 
-    function normalizeLogHeight(val) {
+    function normalizeNumberOrNull(val) {
       if (val === null || val === undefined || val === '') return null;
       const num = Number(val);
       return Number.isNaN(num) ? null : num;
+    }
+
+    function calculateLeafVpdKpa(tempF, rhPct, leafOffsetF = 3) {
+      const t = normalizeNumberOrNull(tempF);
+      const rh = normalizeNumberOrNull(rhPct);
+      if (t === null || rh === null || rh <= 0 || rh > 100) return null;
+      const leafC = ((t - leafOffsetF) - 32) * (5 / 9);
+      const airC = (t - 32) * (5 / 9);
+      const svpLeaf = 0.61078 * Math.exp((17.27 * leafC) / (leafC + 237.3));
+      const svpAir = 0.61078 * Math.exp((17.27 * airC) / (airC + 237.3));
+      const avpAir = svpAir * (rh / 100);
+      return Math.max(0, Number((svpLeaf - avpAir).toFixed(2)));
+    }
+
+    function updateLogVpdPreview() {
+      const preview = document.getElementById('log-vpd-preview');
+      if (!preview) return;
+      const tempVal = document.getElementById('log-temp')?.value;
+      const rhVal = document.getElementById('log-rh')?.value;
+      const vpd = calculateLeafVpdKpa(tempVal, rhVal);
+      preview.textContent = vpd !== null ? `VPD: ${vpd} kPa` : 'VPD: — kPa';
+    }
+
+    function formatEnvSummary(log) {
+      const parts = [];
+      const tempF = normalizeNumberOrNull(log.tempF);
+      const rh = normalizeNumberOrNull(log.rh);
+      const vpd = log.vpd !== undefined && log.vpd !== null ? normalizeNumberOrNull(log.vpd) : calculateLeafVpdKpa(tempF, rh);
+      const ph = normalizeNumberOrNull(log.ph);
+      const ec = normalizeNumberOrNull(log.ec);
+
+      if (tempF !== null) parts.push(`${tempF}°F`);
+      if (rh !== null) parts.push(`${rh}% RH`);
+      if (vpd !== null) parts.push(`${vpd} kPa VPD`);
+      if (ph !== null) parts.push(`pH ${ph}`);
+      if (ec !== null) parts.push(`EC ${ec}`);
+      return parts.join(' • ');
+    }
+
+    function normalizeLogRecord(l) {
+      const tempF = normalizeNumberOrNull(l.tempF);
+      const rh = normalizeNumberOrNull(l.rh);
+      const computedVpd = l.vpd !== undefined && l.vpd !== null
+        ? normalizeNumberOrNull(l.vpd)
+        : calculateLeafVpdKpa(tempF, rh);
+      return {
+        ...l,
+        height: normalizeNumberOrNull(l.height),
+        tempF,
+        rh,
+        vpd: computedVpd,
+        ph: normalizeNumberOrNull(l.ph),
+        ec: normalizeNumberOrNull(l.ec)
+      };
     }
 
     let profiles = [];
@@ -937,17 +1048,11 @@
       const map = new Map();
       for (const item of cloudArr) {
         if (!item || !item.id) continue;
-        map.set(item.id, {
-          ...item,
-          height: Object.prototype.hasOwnProperty.call(item, 'height') ? normalizeLogHeight(item.height) : undefined
-        });
+        map.set(item.id, normalizeLogRecord(item));
       }
       for (const item of localArr) {
         if (!item || !item.id) continue;
-        const normalizedItem = {
-          ...item,
-          height: Object.prototype.hasOwnProperty.call(item, 'height') ? normalizeLogHeight(item.height) : undefined
-        };
+        const normalizedItem = normalizeLogRecord(item);
         const existing = map.get(item.id);
         if (!existing) {
           map.set(item.id, normalizedItem);
@@ -970,10 +1075,7 @@
     window.mergeGrowData = function (localData, cloudData) {
       const localTs = Date.parse(localData?.updatedAt || '') || 0;
       const cloudTs = Date.parse(cloudData?.updatedAt || '') || 0;
-      const mergedLogs = mergeById(localData?.logs, cloudData?.logs, localTs, cloudTs).map(l => ({
-        ...l,
-        height: normalizeLogHeight(l.height)
-      }));
+      const mergedLogs = mergeById(localData?.logs, cloudData?.logs, localTs, cloudTs).map(normalizeLogRecord);
 
       return {
         tents: mergeById(localData?.tents, cloudData?.tents, localTs, cloudTs),
@@ -1196,7 +1298,7 @@
       if (raw) {
         try {
           growData = { ...getDefaultDemoData(), ...JSON.parse(raw) };
-          growData.logs = (growData.logs || []).map(l => ({ ...l, height: normalizeLogHeight(l.height) }));
+          growData.logs = (growData.logs || []).map(normalizeLogRecord);
         } catch (_) {
           growData = getDefaultDemoData();
         }
@@ -1536,6 +1638,53 @@
       openPlantModalById(selectedPlantId);
     }
 
+    async function startPlantVeg(plantId) {
+      const plant = growData.plants.find(p => p.id === plantId);
+      if (!plant || !canStartPlantVeg(plant)) return;
+
+      const today = new Date().toISOString().slice(0, 10);
+      const vegTent = growData.tents.find(t => /veg/i.test(t.name));
+
+      growData.plants = growData.plants.map(p => {
+        if (p.id !== plantId) return p;
+        return {
+          ...p,
+          stage: 'Vegetative',
+          vegStartDate: p.vegStartDate || today,
+          tentId: vegTent ? vegTent.id : p.tentId,
+          updatedAt: new Date().toISOString()
+        };
+      });
+
+      growData.logs.push({
+        id: `log_${Date.now()}`,
+        date: today,
+        plantId,
+        type: 'Stage Change',
+        height: null,
+        tempF: null,
+        rh: null,
+        vpd: null,
+        ph: null,
+        ec: null,
+        notes: 'Moved from Seedling to Vegetative.',
+        updatedAt: new Date().toISOString()
+      });
+
+      if (selectedStage !== 'ALL') {
+        selectedStage = 'Vegetative';
+      }
+
+      saveLocalGrowData();
+      renderAll();
+      await pushLocalDataToCloud();
+    }
+
+    async function startSelectedPlantVeg() {
+      if (selectedPlantId === 'ALL') return;
+      await startPlantVeg(selectedPlantId);
+    }
+
     async function flipPlantToFlower(plantId) {
       const plant = growData.plants.find(p => p.id === plantId);
       if (!plant || !canFlipPlantToFlower(plant)) return;
@@ -1549,6 +1698,7 @@
         return {
           ...p,
           stage: 'Flowering',
+          vegStartDate: p.vegStartDate || (plant.stage === 'Vegetative' ? plant.startDate : ''),
           flowerStartDate: today,
           tentId: flowerTent ? flowerTent.id : p.tentId,
           updatedAt: new Date().toISOString()
@@ -1561,9 +1711,14 @@
         plantId,
         type: 'Stage Change',
         height: null,
+        tempF: null,
+        rh: null,
+        vpd: null,
+        ph: null,
+        ec: null,
         notes: vegDay
-          ? `Flipped to 12/12 Flower after ${vegDay} days in Vegetative.`
-          : 'Flipped to 12/12 Flower.',
+          ? `Flipped to Flower after ${vegDay} days in Vegetative.`
+          : 'Flipped to Flower.',
         updatedAt: new Date().toISOString()
       });
 
@@ -1582,6 +1737,54 @@
     async function flipSelectedPlantToFlower() {
       if (selectedPlantId === 'ALL') return;
       await flipPlantToFlower(selectedPlantId);
+    }
+
+    async function harvestPlant(plantId) {
+      const plant = growData.plants.find(p => p.id === plantId);
+      if (!plant || !canHarvestPlant(plant)) return;
+
+      const today = new Date().toISOString().slice(0, 10);
+      const { flowerDay } = getPhaseDaySummary(plant);
+
+      growData.plants = growData.plants.map(p => {
+        if (p.id !== plantId) return p;
+        return {
+          ...p,
+          stage: 'Harvested',
+          harvestDate: p.harvestDate || today,
+          updatedAt: new Date().toISOString()
+        };
+      });
+
+      growData.logs.push({
+        id: `log_${Date.now()}`,
+        date: today,
+        plantId,
+        type: 'Stage Change',
+        height: null,
+        tempF: null,
+        rh: null,
+        vpd: null,
+        ph: null,
+        ec: null,
+        notes: flowerDay
+          ? `Harvested on Flower Day ${flowerDay}.`
+          : 'Harvested plant.',
+        updatedAt: new Date().toISOString()
+      });
+
+      plantTabMode = 'HARVESTED';
+      selectedStage = 'ALL';
+      selectedPlantId = plantId;
+
+      saveLocalGrowData();
+      renderAll();
+      await pushLocalDataToCloud();
+    }
+
+    async function harvestSelectedPlant() {
+      if (selectedPlantId === 'ALL') return;
+      await harvestPlant(selectedPlantId);
     }
 
     async function reactivateSelectedPlant() {
@@ -1777,11 +1980,13 @@
         <p class="text-[11px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">Logged on ${escapeHtml(dateStr)}</p>
         ${entries.map(l => {
           const pl = growData.plants.find(x => x.id === l.plantId);
-          const hVal = normalizeLogHeight(l.height);
+          const hVal = normalizeNumberOrNull(l.height);
+          const envSummary = formatEnvSummary(l);
           return `
             <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs">
               <div class="min-w-0">
                 <p class="font-semibold truncate">${escapeHtml(pl?.name || 'Plant')} — ${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}</p>
+                ${envSummary ? `<p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium mt-0.5">${escapeHtml(envSummary)}</p>` : ''}
                 ${l.notes ? `<p class="text-stone-600 dark:text-stone-300 mt-0.5">${escapeHtml(l.notes)}</p>` : ''}
               </div>
               <button type="button" onclick="deleteDayLog('${l.id}', '${dateStr}')" class="text-rose-600 hover:underline font-semibold shrink-0">Delete</button>
@@ -1811,7 +2016,12 @@
         plantSel.value = selectedPlantId;
       }
       document.getElementById('log-height').value = '';
+      document.getElementById('log-temp').value = '';
+      document.getElementById('log-rh').value = '';
+      document.getElementById('log-ph').value = '';
+      document.getElementById('log-ec').value = '';
       document.getElementById('log-notes').value = '';
+      updateLogVpdPreview();
       renderDayExistingLogs(dateStr);
       openModal('day-log-modal');
     }
@@ -1822,7 +2032,12 @@
       const plantId = document.getElementById('log-plant-id').value;
       if (!plantId) return;
       const type = document.getElementById('log-type').value;
-      const heightVal = normalizeLogHeight(document.getElementById('log-height').value);
+      const heightVal = normalizeNumberOrNull(document.getElementById('log-height').value);
+      const tempF = normalizeNumberOrNull(document.getElementById('log-temp').value);
+      const rh = normalizeNumberOrNull(document.getElementById('log-rh').value);
+      const vpd = calculateLeafVpdKpa(tempF, rh);
+      const ph = normalizeNumberOrNull(document.getElementById('log-ph').value);
+      const ec = normalizeNumberOrNull(document.getElementById('log-ec').value);
       const notes = document.getElementById('log-notes').value.trim();
 
       growData.logs.push({
@@ -1831,6 +2046,11 @@
         plantId,
         type,
         height: heightVal,
+        tempF,
+        rh,
+        vpd,
+        ph,
+        ec,
         notes,
         updatedAt: new Date().toISOString()
       });
@@ -2032,7 +2252,9 @@
       const ageDays = getPlantAgeDays(plant.startDate, harvested ? plant.harvestDate : null);
       const { vegDay, flowerDay, badgeText } = getPhaseDaySummary(plant);
       const weightChip = formatHarvestSummaryShort(plant);
+      const showStartVeg = canStartPlantVeg(plant);
       const showFlip = canFlipPlantToFlower(plant);
+      const showHarvest = canHarvestPlant(plant);
       const recentLogs = growData.logs
         .filter(l => l.plantId === plant.id)
         .sort((a, b) => String(b.date).localeCompare(String(a.date)))
@@ -2059,13 +2281,15 @@
                 </div>
                 <p class="text-[11px] text-stone-500 dark:text-stone-400 truncate mt-0.5">${escapeHtml(plant.strain)}</p>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${showFlip ? `<button type="button" onclick="flipPlantToFlower('${plant.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-900 dark:text-[#d4af64] border border-[#d4af64]/50">Flip 12/12</button>` : ''}
-                <button type="button" onclick="openPlantModalById('${plant.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/40">Edit</button>
-                <button type="button" onclick="setSelectedPlant('ALL')" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-stone-500 hover:text-stone-200">All</button>
-              </div>
+              <button type="button" onclick="setSelectedPlant('ALL')" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-stone-500 hover:text-stone-200 shrink-0">All</button>
             </div>
-            <p class="text-[11px] text-stone-600 dark:text-stone-300 mt-1">
+            <div class="flex items-center gap-1.5 flex-wrap mt-2">
+              ${showStartVeg ? `<button type="button" onclick="startPlantVeg('${plant.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-700/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/45">Start Veg</button>` : ''}
+              ${showFlip ? `<button type="button" onclick="flipPlantToFlower('${plant.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-900 dark:text-[#d4af64] border border-[#d4af64]/50">Flip to Flower</button>` : ''}
+              ${showHarvest ? `<button type="button" onclick="harvestPlant('${plant.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-600/20 text-purple-800 dark:text-purple-300 border border-purple-500/45">Harvest</button>` : ''}
+              <button type="button" onclick="openPlantModalById('${plant.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/40">Edit</button>
+            </div>
+            <p class="text-[11px] text-stone-600 dark:text-stone-300 mt-1.5">
               ${harvested
                 ? `Harvested${plant.harvestDate ? ` ${escapeHtml(plant.harvestDate)}` : ''} • Started ${escapeHtml(plant.startDate)}${tent ? ` • Last Tent: ${escapeHtml(tent.name)}` : ''}`
                 : `Tent: <span class="font-semibold">${escapeHtml(tent?.name || 'None')}</span> • Started ${escapeHtml(plant.startDate)}`
@@ -2080,10 +2304,11 @@
         ${recentLogs.length ? `
           <div class="space-y-1.5 pt-2 border-t border-[#a68246]/20">
             ${recentLogs.map(l => {
-              const hVal = normalizeLogHeight(l.height);
+              const hVal = normalizeNumberOrNull(l.height);
+              const envSummary = formatEnvSummary(l);
               return `
                 <div class="text-[11px] flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#faf7f2] dark:bg-[#23201d]">
-                  <span class="font-semibold truncate">${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}${l.notes ? ` — ${escapeHtml(l.notes)}` : ''}</span>
+                  <span class="font-semibold truncate">${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}${envSummary ? ` • ${escapeHtml(envSummary)}` : ''}${l.notes ? ` — ${escapeHtml(l.notes)}` : ''}</span>
                   <span class="text-stone-500 shrink-0">${escapeHtml(l.date)}</span>
                 </div>
               `;
@@ -2194,7 +2419,6 @@
       const vegStart = singlePlant.vegStartDate || (singlePlant.stage === 'Vegetative' ? singlePlant.startDate : '');
       const flowerStart = singlePlant.flowerStartDate || (singlePlant.stage === 'Flowering' ? singlePlant.startDate : '');
 
-      // Calculate non-overlapping phase segment weights for the progress bar
       const seedWeight = vegStart && vegStart > singlePlant.startDate
         ? Math.max(1, (seedlingDays || 1) - 1)
         : (flowerStart && flowerStart > singlePlant.startDate && !vegStart ? Math.max(1, (seedlingDays || 1) - 1) : (singlePlant.stage === 'Seedling' ? totalDays : 0));
@@ -2279,7 +2503,7 @@
       if (!chartEl || !latestEl) return;
 
       const points = logsForScope
-        .map(l => ({ ...l, height: normalizeLogHeight(l.height) }))
+        .map(l => ({ ...l, height: normalizeNumberOrNull(l.height) }))
         .filter(l => typeof l.height === 'number' && !Number.isNaN(l.height))
         .sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
@@ -2388,8 +2612,11 @@
             </div>
             <div class="space-y-1 mt-1">
               ${dayLogs.slice(0, 2).map(l => {
-                const hVal = normalizeLogHeight(l.height);
-                const chipLabel = hVal !== null ? `${l.type} (${hVal}")` : l.type;
+                const hVal = normalizeNumberOrNull(l.height);
+                const vpdVal = l.vpd !== undefined && l.vpd !== null ? normalizeNumberOrNull(l.vpd) : calculateLeafVpdKpa(l.tempF, l.rh);
+                const chipLabel = hVal !== null
+                  ? `${l.type} (${hVal}")`
+                  : (vpdVal !== null ? `${l.type} (${vpdVal} kPa)` : l.type);
                 return `<div class="text-[10px] truncate px-1.5 py-0.5 rounded bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64] font-medium">${escapeHtml(chipLabel)}</div>`;
               }).join('')}
             </div>
@@ -2450,7 +2677,9 @@
 
     function renderDetailPanel() {
       const editBtn = document.getElementById('edit-selected-plant-btn');
+      const startVegBtn = document.getElementById('start-veg-selected-btn');
       const flipBtn = document.getElementById('flip-flower-selected-btn');
+      const harvestBtn = document.getElementById('harvest-selected-btn');
       const reactivateBtn = document.getElementById('reactivate-selected-plant-btn');
       const titleEl = document.getElementById('detail-plant-title');
       const metaEl = document.getElementById('detail-plant-meta');
@@ -2473,7 +2702,9 @@
         titleEl.textContent = `${singlePlant.name} • Day ${ageDays}`;
         metaEl.textContent = `${singlePlant.strain} • ${singlePlant.stage} • Started ${singlePlant.startDate}`;
         editBtn.classList.remove('hidden');
+        startVegBtn.classList.toggle('hidden', !canStartPlantVeg(singlePlant));
         flipBtn.classList.toggle('hidden', !canFlipPlantToFlower(singlePlant));
+        harvestBtn.classList.toggle('hidden', !canHarvestPlant(singlePlant));
         reactivateBtn.classList.toggle('hidden', !harvested);
         extraEl.classList.remove('hidden');
         const tentText = harvested
@@ -2493,7 +2724,9 @@
         titleEl.textContent = 'Harvested Plants Archive';
         metaEl.textContent = 'Full records, harvest weights, dry/cure notes, growth charts, and logs.';
         editBtn.classList.add('hidden');
+        startVegBtn.classList.add('hidden');
         flipBtn.classList.add('hidden');
+        harvestBtn.classList.add('hidden');
         reactivateBtn.classList.add('hidden');
         extraEl.classList.add('hidden');
         extraEl.innerHTML = '';
@@ -2501,7 +2734,9 @@
         titleEl.textContent = 'All Plants Overview';
         metaEl.textContent = 'Select a plant to inspect its profile photo, phase timeline, growth chart, and logs.';
         editBtn.classList.add('hidden');
+        startVegBtn.classList.add('hidden');
         flipBtn.classList.add('hidden');
+        harvestBtn.classList.add('hidden');
         reactivateBtn.classList.add('hidden');
         extraEl.classList.add('hidden');
         extraEl.innerHTML = '';
@@ -2519,13 +2754,15 @@
       logsEl.innerHTML = logs.length
         ? logs.map(l => {
             const pl = growData.plants.find(x => x.id === l.plantId);
-            const hVal = normalizeLogHeight(l.height);
+            const hVal = normalizeNumberOrNull(l.height);
+            const envSummary = formatEnvSummary(l);
             return `
               <div class="p-3 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs">
                 <div class="flex items-center justify-between font-semibold gap-2">
                   <span class="truncate">${escapeHtml(pl?.name || 'Plant')} — ${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}</span>
                   <span class="text-stone-500 shrink-0">${escapeHtml(l.date)}</span>
                 </div>
+                ${envSummary ? `<p class="mt-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">${escapeHtml(envSummary)}</p>` : ''}
                 ${l.notes ? `<p class="mt-1 text-stone-600 dark:text-stone-300">${escapeHtml(l.notes)}</p>` : ''}
               </div>
             `;
@@ -2567,8 +2804,12 @@
       openPlantModal,
       openPlantModalById,
       editSelectedPlant,
+      startPlantVeg,
+      startSelectedPlantVeg,
       flipPlantToFlower,
       flipSelectedPlantToFlower,
+      harvestPlant,
+      harvestSelectedPlant,
       reactivateSelectedPlant,
       savePlant,
       deleteCurrentEditingPlant,
@@ -2581,6 +2822,7 @@
       setSelectedPlant,
       openTodayQuickLog,
       openDayLogModal,
+      updateLogVpdPreview,
       saveDayLog,
       deleteDayLog,
       openCloudModal,
