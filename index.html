@@ -1,3 +1,17 @@
+const DEFAULT_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBUjvIz11h4hdbxWVa7GSBb0kSzqQC04aE",
+  authDomain: "cannalog-ec090.firebaseapp.com",
+  projectId: "cannalog-ec090",
+  storageBucket: "cannalog-ec090.firebasestorage.app",
+  messagingSenderId: "873347770334",
+  appId: "1:873347770334:web:68a796cdde4990a56f1f4f",
+  measurementId: "G-5H6Q4C9WCX"
+};
+```
+
+### Complete `index.html` With Your Config Pre-Filled
+
+```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -516,9 +530,9 @@
         </div>
 
         <div>
-          <label for="cloud-firebase-config" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Firebase Config JSON (Required if default web keys aren't set)</label>
+          <label for="cloud-firebase-config" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Firebase Config JSON (Optional override)</label>
           <textarea id="cloud-firebase-config" rows="4" placeholder='{"apiKey":"...","authDomain":"cannalog-ec090.firebaseapp.com","projectId":"cannalog-ec090","appId":"..."}' class="w-full px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-xs font-mono"></textarea>
-          <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Paste your full Firebase Web App config JSON from Firebase Console → Project Settings → Your apps.</p>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Pre-configured for <code>cannalog-ec090</code>. Leave blank to use the built-in config.</p>
         </div>
 
         <p id="cloud-test-result" class="text-xs font-medium text-[#7c5c26] dark:text-[#d4af64] min-h-[1rem]"></p>
@@ -552,7 +566,13 @@
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
     const DEFAULT_FIREBASE_CONFIG = {
-      projectId: 'cannalog-ec090'
+      apiKey: "AIzaSyBUjvIz11h4hdbxWVa7GSBb0kSzqQC04aE",
+      authDomain: "cannalog-ec090.firebaseapp.com",
+      projectId: "cannalog-ec090",
+      storageBucket: "cannalog-ec090.firebasestorage.app",
+      messagingSenderId: "873347770334",
+      appId: "1:873347770334:web:68a796cdde4990a56f1f4f",
+      measurementId: "G-5H6Q4C9WCX"
     };
 
     let activeVaultUnsubscribe = null;
@@ -585,8 +605,8 @@
 
     async function ensureFirebaseReady(configOverride = '') {
       const cfg = resolveFirebaseConfig(configOverride);
-      if (!cfg || !cfg.projectId) {
-        throw new Error('Missing Firebase projectId in config.');
+      if (!cfg || !cfg.projectId || !cfg.apiKey) {
+        throw new Error('Missing Firebase apiKey or projectId in config.');
       }
       const appName = `cultidate_${cfg.projectId}_${btoa(JSON.stringify(cfg)).slice(0, 14)}`;
       const existing = getApps().find(a => a.name === appName);
@@ -2345,3 +2365,6 @@
   </script>
 </body>
 </html>
+```
+
+<FollowUp label="Want me to double-check your Firestore rules or test the connection flow with your config?" query="Confirm my Firestore security rules and walk through verifying sync between two devices."/>
