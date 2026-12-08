@@ -206,6 +206,22 @@
 
       <section id="mobile-plant-spotlight" class="hidden lg:hidden rounded-2xl bg-white dark:bg-[#1a1816] border border-[#d4af64]/55 p-3.5 shadow-md space-y-3 botanical-banner"></section>
 
+      <!-- TENT OVERVIEW SECTION -->
+      <section id="tent-overview-panel" class="rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold">Tent Overview</h2>
+            <p id="tent-overview-subtitle" class="text-xs text-stone-500 dark:text-stone-400">Active plant counts, growth stages, climate targets, and latest readings per tent.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openTentModal()" class="px-3 py-1.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/40 hover:border-[#d4af64] text-xs font-semibold transition-colors">
+              + Tent / Manage
+            </button>
+          </div>
+        </div>
+        <div id="tent-overview-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+      </section>
+
       <section class="flex items-center justify-between gap-2 overflow-x-auto pb-0.5">
         <div id="stage-filter-pills" class="flex items-center gap-1.5 shrink-0"></div>
         <button type="button" onclick="openTodayQuickLog()" class="shrink-0 px-3 py-1.5 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/40 hover:border-[#d4af64] text-xs font-semibold text-[#7c5c26] dark:text-[#d4af64] transition-colors">
@@ -2567,10 +2583,13 @@
       document.getElementById('new-tent-name').focus();
     }
 
-    function openTentModal() {
+    function openTentModal(tentIdToEdit = '') {
       resetTentForm();
       renderTentModalList();
       openModal('tent-modal');
+      if (tentIdToEdit) {
+        editTent(tentIdToEdit);
+      }
     }
 
     function renderTentModalList() {
@@ -2827,6 +2846,9 @@
 
     function setSelectedTent(tentId) {
       selectedTentId = tentId;
+      if (plantTabMode === 'HARVESTED' && tentId !== 'ALL') {
+        plantTabMode = 'ACTIVE';
+      }
       if (selectedPlantId !== 'ALL') {
         const stillVisible = getFilteredPlants().some(p => p.id === selectedPlantId);
         if (!stillVisible) selectedPlantId = 'ALL';
@@ -3076,6 +3098,111 @@
         if (selectedStage !== 'ALL' && p.stage !== selectedStage) return false;
         return true;
       });
+    }
+
+    function renderTentOverviewPanel() {
+      const panel = document.getElementById('tent-overview-panel');
+      const grid = document.getElementById('tent-overview-grid');
+      const subtitle = document.getElementById('tent-overview-subtitle');
+      if (!panel || !grid) return;
+
+      const tents = growData.tents || [];
+      if (subtitle) {
+        const activeCount = growData.plants.filter(p => !isPlantHarvested(p)).length;
+        subtitle.textContent = `${tents.length} tent${tents.length === 1 ? '' : 's'} • ${activeCount} active plant${activeCount === 1 ? '' : 's'}`;
+      }
+
+      if (!tents.length) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 p-4 flex items-center justify-between gap-3 text-xs">
+            <span class="text-stone-600 dark:text-stone-300">No grow tents configured yet.</span>
+            <button type="button" onclick="openTentModal()" class="px-3 py-1.5 rounded-xl guild-btn-primary text-white font-semibold shrink-0">+ Add Tent</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = tents.map(tent => {
+        const tentPlants = growData.plants.filter(p => !isPlantHarvested(p) && p.tentId === tent.id);
+        const plantIds = new Set(tentPlants.map(p => p.id));
+        const isTentSelected = plantTabMode === 'ACTIVE' && selectedTentId === tent.id;
+
+        const stageCounts = {};
+        for (const p of tentPlants) {
+          stageCounts[p.stage] = (stageCounts[p.stage] || 0) + 1;
+        }
+        const stageBadgesHtml = Object.entries(stageCounts)
+          .map(([st, cnt]) => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${getStageBadgeClass(st)}">${escapeHtml(st)} (${cnt})</span>`)
+          .join('');
+
+        const tempRange = (tent.tempMin !== null && tent.tempMin !== undefined) || (tent.tempMax !== null && tent.tempMax !== undefined)
+          ? `${tent.tempMin ?? '?'}–${tent.tempMax ?? '?'}°F`
+          : '—';
+        const vpdRange = (tent.vpdMin !== null && tent.vpdMin !== undefined) || (tent.vpdMax !== null && tent.vpdMax !== undefined)
+          ? `${tent.vpdMin ?? '?'}–${tent.vpdMax ?? '?'} kPa`
+          : '—';
+
+        const latestEnvLog = growData.logs
+          .filter(l => plantIds.has(l.plantId))
+          .map(l => ({
+            ...l,
+            vpdVal: l.vpd !== undefined && l.vpd !== null ? normalizeNumberOrNull(l.vpd) : calculateLeafVpdKpa(l.tempF, l.rh),
+            tempVal: normalizeNumberOrNull(l.tempF),
+            rhVal: normalizeNumberOrNull(l.rh)
+          }))
+          .filter(l => l.vpdVal !== null || l.tempVal !== null || l.rhVal !== null)
+          .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+
+        const latestReadingText = latestEnvLog
+          ? `${[latestEnvLog.tempVal !== null ? `${latestEnvLog.tempVal}°F` : '', latestEnvLog.rhVal !== null ? `${latestEnvLog.rhVal}% RH` : '', latestEnvLog.vpdVal !== null ? `${latestEnvLog.vpdVal} kPa` : ''].filter(Boolean).join(' • ')} (${latestEnvLog.date.slice(5)})`
+          : 'No climate log yet';
+
+        const alertMsg = latestEnvLog ? getTentTargetAlert(latestEnvLog.plantId, latestEnvLog) : '';
+
+        return `
+          <div class="rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border ${isTentSelected ? 'border-emerald-500/70 ring-1 ring-emerald-500/35' : 'border-[#a68246]/25'} p-3.5 flex flex-col justify-between gap-3 transition-colors">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <button type="button" onclick="setSelectedTent('${isTentSelected ? 'ALL' : tent.id}')" class="flex items-center gap-2 text-left min-w-0 group">
+                  <span class="w-3 h-3 rounded-full shrink-0" style="background:${tent.color || '#16a34a'}"></span>
+                  <span class="text-sm font-extrabold truncate group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">${escapeHtml(tent.name)}</span>
+                </button>
+                <div class="flex items-center gap-2 shrink-0 text-[11px] font-semibold">
+                  <button type="button" onclick="setSelectedTent('${isTentSelected ? 'ALL' : tent.id}')" class="${isTentSelected ? 'text-emerald-700 dark:text-emerald-400 font-bold' : 'text-stone-500 hover:text-stone-200'}">
+                    ${isTentSelected ? 'Filtered' : 'Filter'}
+                  </button>
+                  <button type="button" onclick="openTentModal('${tent.id}')" class="text-[#7c5c26] dark:text-[#d4af64] hover:underline">Edit</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-bold text-stone-700 dark:text-stone-200">${tentPlants.length} Active Plant${tentPlants.length === 1 ? '' : 's'}</span>
+                <span class="text-[11px] text-stone-500 dark:text-stone-400">Targets: <strong class="text-stone-700 dark:text-stone-200">${escapeHtml(tempRange)}</strong> • <strong class="text-stone-700 dark:text-stone-200">${escapeHtml(vpdRange)}</strong></span>
+              </div>
+
+              ${stageBadgesHtml ? `<div class="flex flex-wrap gap-1">${stageBadgesHtml}</div>` : `<p class="text-[11px] text-stone-500 dark:text-stone-400">No active plants assigned.</p>`}
+
+              ${tentPlants.length ? `
+                <div class="flex flex-wrap gap-1 pt-0.5">
+                  ${tentPlants.map(p => {
+                    const { badgeText } = getPhaseDaySummary(p);
+                    const tag = badgeText || `Day ${getPlantAgeDays(p.startDate)}`;
+                    return `<button type="button" onclick="setSelectedPlant('${p.id}')" class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white dark:bg-[#1a1816] border border-[#a68246]/25 hover:border-[#d4af64] truncate max-w-[160px]">${escapeHtml(p.name)} (${escapeHtml(tag)})</button>`;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="pt-2 border-t border-[#a68246]/20 text-[11px] space-y-1">
+              <div class="flex items-center justify-between gap-2 text-stone-500 dark:text-stone-400">
+                <span>Latest Reading</span>
+                <span class="font-semibold text-emerald-700 dark:text-emerald-400 truncate">${escapeHtml(latestReadingText)}</span>
+              </div>
+              ${alertMsg ? `<p class="text-[10px] font-bold text-amber-700 dark:text-amber-300 truncate">Alert: ${escapeHtml(alertMsg)}</p>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderDueRoutinesBanner() {
@@ -3953,94 +4080,37 @@
 
       if (headerEl) headerEl.classList.remove('hidden');
       if (gridEl) gridEl.className = 'grid grid-cols-7 divide-x divide-y divide-[#a68246]/15';
+
       if (titleEl) {
-        titleEl.textContent = viewDate.toLocaleDateString(undefined, {
-          month: 'long',
-          year: 'numeric'
-        });
+        titleEl.textContent = viewDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
       }
       if (gridEl) {
         gridEl.innerHTML = buildMonthGridHtml(year, month, todayStr, selectedPlant, milestoneMap, visiblePlantIds, false);
       }
     }
 
-    function renderHarvestCard(singlePlant) {
-      const card = document.getElementById('detail-harvest-card');
-      const metricsEl = document.getElementById('detail-harvest-metrics');
-      const notesEl = document.getElementById('detail-harvest-cure-notes');
-      if (!card || !metricsEl || !notesEl) return;
-
-      if (!singlePlant) {
-        card.classList.add('hidden');
-        return;
-      }
-
-      const unit = singlePlant.weightUnit || 'g';
-      const hasWet = singlePlant.wetWeight !== null && singlePlant.wetWeight !== undefined && singlePlant.wetWeight !== '';
-      const hasDry = singlePlant.dryWeight !== null && singlePlant.dryWeight !== undefined && singlePlant.dryWeight !== '';
-      const hasHarvestDate = Boolean(singlePlant.harvestDate);
-      const hasCureNotes = Boolean(singlePlant.dryCureNotes);
-
-      if (!isPlantHarvested(singlePlant) && !hasWet && !hasDry && !hasCureNotes) {
-        card.classList.add('hidden');
-        return;
-      }
-
-      card.classList.remove('hidden');
-
-      const chips = [];
-      if (hasWet) {
-        chips.push(`<span class="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-[#1a1816] border border-[#a68246]/30 font-semibold">Wet: <strong class="text-emerald-700 dark:text-emerald-400">${escapeHtml(singlePlant.wetWeight)} ${escapeHtml(unit)}</strong></span>`);
-      }
-      if (hasDry) {
-        chips.push(`<span class="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-[#1a1816] border border-[#a68246]/30 font-semibold">Dry: <strong class="text-[#7c5c26] dark:text-[#d4af64]">${escapeHtml(singlePlant.dryWeight)} ${escapeHtml(unit)}</strong></span>`);
-      }
-      if (hasWet && hasDry && Number(singlePlant.wetWeight) > 0) {
-        const pct = Math.round((Number(singlePlant.dryWeight) / Number(singlePlant.wetWeight)) * 100);
-        chips.push(`<span class="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-[#1a1816] border border-[#a68246]/30 font-semibold">Retention: <strong>${pct}%</strong></span>`);
-      }
-      if (hasHarvestDate) {
-        chips.push(`<span class="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-[#1a1816] border border-[#a68246]/30 font-semibold">Harvested: <strong>${escapeHtml(singlePlant.harvestDate)}</strong></span>`);
-      }
-
-      metricsEl.innerHTML = chips.length
-        ? chips.join('')
-        : `<span class="text-stone-500 dark:text-stone-400">No harvest weight recorded yet — click Edit Harvest to log wet/dry yield.</span>`;
-
-      notesEl.textContent = hasCureNotes
-        ? `Dry & Cure Notes: ${singlePlant.dryCureNotes}`
-        : 'No dry/cure notes added yet.';
-    }
-
     function renderHarvestComparisonPanel() {
       const panel = document.getElementById('harvest-comparison-panel');
-      const bodyEl = document.getElementById('harvest-comparison-body');
       const summaryEl = document.getElementById('harvest-comparison-summary');
-      if (!panel || !bodyEl || !summaryEl) return;
+      const bodyEl = document.getElementById('harvest-comparison-body');
+      if (!panel || !summaryEl || !bodyEl) return;
 
-      const harvestedPool = growData.plants.filter(isPlantHarvested);
-
-      if (plantTabMode !== 'HARVESTED' || harvestedPool.length < 2) {
+      const harvestedPlants = growData.plants.filter(isPlantHarvested);
+      if (!harvestedPlants.length) {
         panel.classList.add('hidden');
         bodyEl.innerHTML = '';
         return;
       }
 
       panel.classList.remove('hidden');
-      const dryTotals = harvestedPool
-        .map(p => normalizeNumberOrNull(p.dryWeight))
-        .filter(n => n !== null);
-      const sumDry = dryTotals.reduce((a, b) => a + b, 0);
-      summaryEl.textContent = dryTotals.length
-        ? `${harvestedPool.length} Runs • Total Dry: ${sumDry.toFixed(1)}${harvestedPool[0]?.weightUnit || 'g'}`
-        : `${harvestedPool.length} Runs`;
+      summaryEl.textContent = `${harvestedPlants.length} Harvested Run${harvestedPlants.length === 1 ? '' : 's'}`;
 
       bodyEl.innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
           <thead>
-            <tr class="border-b border-[#a68246]/25 text-[10px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">
+            <tr class="border-b border-[#a68246]/30 text-[10px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">
               <th class="py-2 pr-3">Plant</th>
-              <th class="py-2 px-3">Genetics</th>
+              <th class="py-2 px-3">Breeder</th>
               <th class="py-2 px-3">Flower Days</th>
               <th class="py-2 px-3">Wet</th>
               <th class="py-2 px-3">Dry</th>
@@ -4049,21 +4119,25 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-[#a68246]/15">
-            ${harvestedPool.map(p => {
+            ${harvestedPlants.map(p => {
               const unit = p.weightUnit || 'g';
               const wet = normalizeNumberOrNull(p.wetWeight);
               const dry = normalizeNumberOrNull(p.dryWeight);
-              const ret = (wet && dry && wet > 0) ? `${Math.round((dry / wet) * 100)}%` : '—';
-              const fDays = (p.flowerStartDate && p.harvestDate) ? getDaysBetween(p.flowerStartDate, p.harvestDate) : null;
+              const retention = (wet && dry && wet > 0) ? `${Math.round((dry / wet) * 100)}%` : '—';
+              const flowerDays = (p.flowerStartDate && p.harvestDate)
+                ? `${getDaysBetween(p.flowerStartDate, p.harvestDate)}d`
+                : (getPhaseDaySummary(p).flowerDay ? `${getPhaseDaySummary(p).flowerDay}d` : '—');
               return `
                 <tr class="hover:bg-[#faf7f2] dark:hover:bg-[#23201d]/60">
-                  <td class="py-2 pr-3 font-bold"><button type="button" onclick="setSelectedPlant('${p.id}')" class="hover:underline text-emerald-700 dark:text-emerald-400">${escapeHtml(p.name)}</button></td>
-                  <td class="py-2 px-3">${escapeHtml(p.strain || '—')}</td>
-                  <td class="py-2 px-3">${fDays ? `${fDays}d` : '—'}</td>
-                  <td class="py-2 px-3">${wet !== null ? `${wet}${escapeHtml(unit)}` : '—'}</td>
-                  <td class="py-2 px-3 font-bold text-[#7c5c26] dark:text-[#d4af64]">${dry !== null ? `${dry}${escapeHtml(unit)}` : '—'}</td>
-                  <td class="py-2 px-3">${ret}</td>
-                  <td class="py-2 pl-3 max-w-[220px] truncate text-stone-500 dark:text-stone-400">${escapeHtml(p.dryCureNotes || '—')}</td>
+                  <td class="py-2 pr-3 font-bold">
+                    <button type="button" onclick="plantTabMode='HARVESTED'; setSelectedPlant('${p.id}');" class="text-emerald-700 dark:text-emerald-400 hover:underline text-left">${escapeHtml(p.name)}</button>
+                  </td>
+                  <td class="py-2 px-3 text-stone-600 dark:text-stone-300">${escapeHtml(p.strain || '—')}</td>
+                  <td class="py-2 px-3 font-semibold">${escapeHtml(flowerDays)}</td>
+                  <td class="py-2 px-3">${wet !== null ? `${wet}${unit}` : '—'}</td>
+                  <td class="py-2 px-3 font-bold text-[#7c5c26] dark:text-[#d4af64]">${dry !== null ? `${dry}${unit}` : '—'}</td>
+                  <td class="py-2 px-3">${escapeHtml(retention)}</td>
+                  <td class="py-2 pl-3 text-stone-600 dark:text-stone-300 max-w-[220px] truncate" title="${escapeHtml(p.dryCureNotes || '')}">${escapeHtml(p.dryCureNotes || '—')}</td>
                 </tr>
               `;
             }).join('')}
@@ -4073,91 +4147,118 @@
     }
 
     function renderDetailPanel() {
-      const editBtn = document.getElementById('edit-selected-plant-btn');
+      const titleEl = document.getElementById('detail-plant-title');
+      const metaEl = document.getElementById('detail-plant-meta');
+      const extraEl = document.getElementById('detail-plant-extra');
+      const harvestCard = document.getElementById('detail-harvest-card');
+      const harvestMetricsEl = document.getElementById('detail-harvest-metrics');
+      const harvestCureEl = document.getElementById('detail-harvest-cure-notes');
       const startVegBtn = document.getElementById('start-veg-selected-btn');
       const flipBtn = document.getElementById('flip-flower-selected-btn');
       const harvestBtn = document.getElementById('harvest-selected-btn');
       const reactivateBtn = document.getElementById('reactivate-selected-plant-btn');
-      const titleEl = document.getElementById('detail-plant-title');
-      const metaEl = document.getElementById('detail-plant-meta');
-      const extraEl = document.getElementById('detail-plant-extra');
+      const editBtn = document.getElementById('edit-selected-plant-btn');
       const logsEl = document.getElementById('detail-logs-list');
       const galleryEl = document.getElementById('plant-photo-gallery');
 
-      const plantsToShow = selectedPlantId === 'ALL'
-        ? getFilteredPlants()
-        : growData.plants.filter(p => p.id === selectedPlantId);
+      const filteredPlants = getFilteredPlants();
+      const visibleIds = new Set(filteredPlants.map(p => p.id));
 
-      const singlePlant = selectedPlantId !== 'ALL' && plantsToShow[0] ? plantsToShow[0] : null;
+      const singlePlant = selectedPlantId !== 'ALL'
+        ? growData.plants.find(p => p.id === selectedPlantId) || null
+        : null;
+
+      renderPhaseMilestoneCard(singlePlant);
 
       if (singlePlant) {
         const tent = growData.tents.find(t => t.id === singlePlant.tentId);
         const harvested = isPlantHarvested(singlePlant);
         const ageDays = getPlantAgeDays(singlePlant.startDate, harvested ? singlePlant.harvestDate : null);
-        const { vegDay, flowerDay, badgeText } = getPhaseDaySummary(singlePlant);
-        const headerBadge = badgeText || `Day ${ageDays}`;
+        const { vegDay, flowerDay } = getPhaseDaySummary(singlePlant);
 
-        titleEl.innerHTML = `${escapeHtml(singlePlant.name)} <span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-extrabold ${getStageIndicatorBadgeClass(singlePlant.stage)}">${escapeHtml(`${singlePlant.stage} • ${headerBadge}`)}</span>`;
-        metaEl.textContent = `${singlePlant.strain} • ${singlePlant.stage} • Started ${singlePlant.startDate}`;
-        editBtn.classList.remove('hidden');
-        startVegBtn.classList.toggle('hidden', !canStartPlantVeg(singlePlant));
-        flipBtn.classList.toggle('hidden', !canFlipPlantToFlower(singlePlant));
-        harvestBtn.classList.toggle('hidden', !canHarvestPlant(singlePlant));
-        reactivateBtn.classList.toggle('hidden', !harvested);
+        titleEl.textContent = `${singlePlant.name} — Total Day ${ageDays}`;
+        metaEl.textContent = `${singlePlant.strain} • ${singlePlant.stage}${tent ? ` • ${tent.name}` : ''}`;
 
-        const parts = [];
-        if (harvested) {
-          parts.push(`Harvested${singlePlant.harvestDate ? ` ${singlePlant.harvestDate}` : ''} • Total Age: Day ${ageDays}`);
-          if (tent) parts.push(`Last Tent: ${tent.name}`);
+        startVegBtn?.classList.toggle('hidden', !canStartPlantVeg(singlePlant));
+        flipBtn?.classList.toggle('hidden', !canFlipPlantToFlower(singlePlant));
+        harvestBtn?.classList.toggle('hidden', !canHarvestPlant(singlePlant));
+        reactivateBtn?.classList.toggle('hidden', !harvested);
+        editBtn?.classList.remove('hidden');
+
+        const details = [];
+        if (singlePlant.startDate) details.push(`Started: ${singlePlant.startDate}`);
+        if (singlePlant.vegStartDate) details.push(`Veg Start: ${singlePlant.vegStartDate}${vegDay ? ` (Veg Day ${vegDay})` : ''}`);
+        if (singlePlant.flowerStartDate) details.push(`Flower Flip: ${singlePlant.flowerStartDate}${flowerDay ? ` (Flower Day ${flowerDay})` : ''}`);
+        if (harvested && singlePlant.harvestDate) details.push(`Harvested: ${singlePlant.harvestDate}`);
+        if (singlePlant.medium) details.push(`Medium: ${singlePlant.medium}`);
+        if (singlePlant.notes) details.push(`Notes: ${singlePlant.notes}`);
+
+        if (details.length) {
+          extraEl.classList.remove('hidden');
+          extraEl.innerHTML = details.map(d => `<p>${escapeHtml(d)}</p>`).join('');
         } else {
-          parts.push(`Day ${ageDays}`);
-          if (vegDay) parts.push(`Veg Day ${vegDay}`);
-          if (flowerDay) parts.push(`Flower Day ${flowerDay}`);
-          if (tent) parts.push(`Tent: ${tent.name}`);
+          extraEl.classList.add('hidden');
+          extraEl.innerHTML = '';
         }
-        if (singlePlant.medium) parts.push(`Medium: ${singlePlant.medium}`);
-        if (singlePlant.notes) parts.push(singlePlant.notes);
 
-        extraEl.innerHTML = `<p class="font-medium">${escapeHtml(parts.join(' • '))}</p>`;
-        extraEl.classList.remove('hidden');
+        const wet = normalizeNumberOrNull(singlePlant.wetWeight);
+        const dry = normalizeNumberOrNull(singlePlant.dryWeight);
+        const unit = singlePlant.weightUnit || 'g';
+        const hasHarvestInfo = harvested || wet !== null || dry !== null || Boolean(singlePlant.dryCureNotes);
+        if (harvestCard && harvestMetricsEl && harvestCureEl) {
+          if (hasHarvestInfo) {
+            harvestCard.classList.remove('hidden');
+            const chips = [];
+            if (singlePlant.harvestDate) chips.push(`Harvest Date: ${singlePlant.harvestDate}`);
+            if (wet !== null) chips.push(`Wet: ${wet} ${unit}`);
+            if (dry !== null) chips.push(`Dry: ${dry} ${unit}`);
+            if (wet && dry && wet > 0) chips.push(`Retention: ${Math.round((dry / wet) * 100)}%`);
+            harvestMetricsEl.innerHTML = chips.length
+              ? chips.map(c => `<span class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/30 font-semibold">${escapeHtml(c)}</span>`).join('')
+              : `<span class="text-stone-500 dark:text-stone-400">No weight recorded yet.</span>`;
+            harvestCureEl.textContent = singlePlant.dryCureNotes ? `Dry / Cure Notes: ${singlePlant.dryCureNotes}` : '';
+            harvestCureEl.classList.toggle('hidden', !singlePlant.dryCureNotes);
+          } else {
+            harvestCard.classList.add('hidden');
+          }
+        }
       } else {
-        titleEl.textContent = plantTabMode === 'HARVESTED' ? 'Harvested Plants Overview' : 'Active Plants Overview';
-        metaEl.textContent = 'Select a plant to inspect its profile photo, phase timeline, growth & climate charts, and logs.';
-        editBtn.classList.add('hidden');
-        startVegBtn.classList.add('hidden');
-        flipBtn.classList.add('hidden');
-        harvestBtn.classList.add('hidden');
-        reactivateBtn.classList.add('hidden');
+        titleEl.textContent = plantTabMode === 'HARVESTED' ? 'Harvested Plants Overview' : 'All Plants Overview';
+        metaEl.textContent = `${filteredPlants.length} plant${filteredPlants.length === 1 ? '' : 's'} in current view`;
+        startVegBtn?.classList.add('hidden');
+        flipBtn?.classList.add('hidden');
+        harvestBtn?.classList.add('hidden');
+        reactivateBtn?.classList.add('hidden');
+        editBtn?.classList.add('hidden');
         extraEl.classList.add('hidden');
         extraEl.innerHTML = '';
+        harvestCard?.classList.add('hidden');
       }
 
-      renderPhaseMilestoneCard(singlePlant);
-      renderHarvestCard(singlePlant);
-      renderHarvestComparisonPanel();
-
-      const scopeIds = new Set(plantsToShow.map(p => p.id));
-      const logsForScope = growData.logs
-        .filter(l => scopeIds.has(l.plantId))
+      const scopedLogs = growData.logs
+        .filter(l => {
+          if (singlePlant) return l.plantId === singlePlant.id;
+          return visibleIds.has(l.plantId);
+        })
         .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
-      renderGrowthChart(singlePlant, logsForScope);
+      renderGrowthChart(singlePlant, scopedLogs);
 
-      if (!logsForScope.length) {
-        logsEl.innerHTML = `<p class="text-xs text-stone-500 dark:text-stone-400 py-2">No logs yet for this selection. Tap any date on the calendar to add one.</p>`;
+      if (!scopedLogs.length) {
+        logsEl.innerHTML = `<p class="text-xs text-stone-500 dark:text-stone-400">No cultivation logs recorded yet.</p>`;
       } else {
-        logsEl.innerHTML = logsForScope.slice(0, 12).map(l => {
+        logsEl.innerHTML = scopedLogs.slice(0, 12).map(l => {
           const pl = growData.plants.find(x => x.id === l.plantId);
           const hVal = normalizeNumberOrNull(l.height);
           const envSummary = formatEnvSummary(l);
           const alertMsg = getTentTargetAlert(l.plantId, l);
           const isTrain = isTrainingOrDefoliationLog(l);
           return `
-            <div class="p-3 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/20 text-xs flex items-start justify-between gap-3">
+            <div class="p-3 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/20 text-xs flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <p class="font-bold">${isTrain ? '✂ ' : ''}${escapeHtml(pl?.name || 'Plant')} — ${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}</p>
-                ${envSummary ? `<p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold mt-0.5">${escapeHtml(envSummary)}</p>` : ''}
-                ${alertMsg ? `<p class="text-[11px] text-amber-700 dark:text-amber-300 font-semibold mt-0.5">Target alert: ${escapeHtml(alertMsg)}</p>` : ''}
+                <p class="font-semibold">${isTrain ? '✂ ' : ''}${escapeHtml(pl?.name || 'Plant')} • ${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}</p>
+                ${envSummary ? `<p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">${escapeHtml(envSummary)}</p>` : ''}
+                ${alertMsg ? `<p class="text-[11px] font-bold text-amber-700 dark:text-amber-300 mt-0.5">Target alert: ${escapeHtml(alertMsg)}</p>` : ''}
                 ${l.notes ? `<p class="text-stone-600 dark:text-stone-300 mt-0.5">${escapeHtml(l.notes)}</p>` : ''}
               </div>
               <span class="text-[11px] text-stone-500 dark:text-stone-400 shrink-0">${escapeHtml(l.date)}</span>
@@ -4166,19 +4267,24 @@
         }).join('');
       }
 
-      const photos = plantsToShow.filter(p => p.photo);
-      if (!photos.length) {
-        galleryEl.innerHTML = `<p class="col-span-2 text-xs text-stone-500 dark:text-stone-400 py-4">No canopy pictures attached yet.</p>`;
+      const photoPlants = singlePlant
+        ? (singlePlant.photo ? [singlePlant] : [])
+        : filteredPlants.filter(p => Boolean(p.photo));
+
+      if (!photoPlants.length) {
+        galleryEl.innerHTML = `<p class="col-span-2 text-xs text-stone-500 dark:text-stone-400">No plant canopy photos yet.</p>`;
       } else {
-        galleryEl.innerHTML = photos.map(p => {
-          const harvested = isPlantHarvested(p);
-          const { badgeText } = getPhaseDaySummary(p);
-          const dayLabel = badgeText || `Day ${getPlantAgeDays(p.startDate, harvested ? p.harvestDate : null)}`;
+        galleryEl.innerHTML = photoPlants.map(p => {
+          const safePhoto = escapeHtml(p.photo);
+          const safeCaption = escapeHtml(`${p.name} — ${p.stage} (${p.strain})`);
           return `
-            <figure onclick="openPhotoLightbox('${escapeHtml(p.photo)}', '${escapeHtml(`${p.name} • ${dayLabel} (${p.stage})`)}')" class="rounded-xl overflow-hidden border border-[#a68246]/30 bg-[#faf7f2] dark:bg-[#23201d] cursor-pointer hover:border-[#d4af64] transition-colors">
-              <img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" class="w-full h-28 object-cover" />
-              <figcaption class="px-2.5 py-1.5 text-[11px] font-semibold truncate">${escapeHtml(p.name)} • ${escapeHtml(dayLabel)}</figcaption>
-            </figure>
+            <div onclick="openPhotoLightbox('${safePhoto}', '${safeCaption}')" class="group relative rounded-xl overflow-hidden bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 hover:border-[#d4af64] aspect-square cursor-pointer">
+              <img src="${safePhoto}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              <div class="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent text-white">
+                <p class="text-[11px] font-bold truncate">${escapeHtml(p.name)}</p>
+                <p class="text-[10px] text-stone-300 truncate">${escapeHtml(p.stage)}</p>
+              </div>
+            </div>
           `;
         }).join('');
       }
@@ -4187,15 +4293,17 @@
     function renderAll() {
       renderDueRoutinesBanner();
       renderSidebar();
+      renderTentOverviewPanel();
       renderStagePills();
       renderMobileSpotlight();
       renderCalendar();
+      renderHarvestComparisonPanel();
       renderDetailPanel();
     }
 
-    async function initApp() {
-      initTheme();
+    async function bootstrapApp() {
       migrateLegacyStorage();
+      initTheme();
       loadCalendarViewPreference();
       loadCloudConfig();
       applyUrlSyncParam();
@@ -4203,7 +4311,6 @@
       try {
         const rawProfiles = readStorage(STORAGE_KEYS.PROFILES);
         profiles = rawProfiles ? JSON.parse(rawProfiles) : [];
-        if (!Array.isArray(profiles)) profiles = [];
       } catch (_) {
         profiles = [];
       }
@@ -4212,25 +4319,24 @@
         try {
           await syncProfilesWithCloud();
         } catch (err) {
-          console.warn('Initial cloud profile sync warning:', err);
+          console.warn('Initial cloud profile sync failed:', err);
         }
       }
 
-      const savedUserId = readStorage(STORAGE_KEYS.ACTIVE_USER);
-      if (savedUserId) {
-        const matched = profiles.find(p => p.id === savedUserId);
-        if (matched) {
-          currentUser = matched;
+      const activeId = readStorage(STORAGE_KEYS.ACTIVE_USER);
+      if (activeId) {
+        const found = profiles.find(p => p.id === activeId);
+        if (found) {
+          currentUser = found;
           await loadUserWorkspace();
           return;
         }
       }
 
       document.getElementById('auth-gate').classList.remove('hidden');
-      renderAll();
     }
 
-    initApp();
+    bootstrapApp();
   </script>
 </body>
 </html>
