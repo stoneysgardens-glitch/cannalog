@@ -181,20 +181,11 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
-            <div id="tent-filter-wrap">
-              <label for="tent-filter" class="block text-[10px] font-bold uppercase tracking-widest text-[#7c5c26] dark:text-[#d4af64] mb-1">Environment / Tent</label>
-              <select id="tent-filter" onchange="setSelectedTent(this.value)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/35 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
-                <option value="ALL">All Tents</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="strain-filter" class="block text-[10px] font-bold uppercase tracking-widest text-[#7c5c26] dark:text-[#d4af64] mb-1">Cultivar / Genetics</label>
-              <select id="strain-filter" onchange="setSelectedStrain(this.value)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/35 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
-                <option value="ALL">All Cultivars</option>
-              </select>
-            </div>
+          <div id="tent-filter-wrap">
+            <label for="tent-filter" class="block text-[10px] font-bold uppercase tracking-widest text-[#7c5c26] dark:text-[#d4af64] mb-1">Environment / Tent</label>
+            <select id="tent-filter" onchange="setSelectedTent(this.value)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/35 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
+              <option value="ALL">All Tents</option>
+            </select>
           </div>
 
           <div class="flex items-center justify-between pt-0.5">
@@ -262,7 +253,7 @@
       <section id="harvest-comparison-panel" class="hidden rounded-2xl bg-white dark:bg-[#1a1816] border border-[#d4af64]/45 p-4 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm sm:text-base font-extrabold">Harvested Run & Cultivar Comparison</h2>
+            <h2 class="text-sm sm:text-base font-extrabold">Harvested Run Comparison</h2>
             <p class="text-xs text-stone-500 dark:text-stone-400">Compare yields, dry retention, flower duration, and dry/cure notes across harvested plants.</p>
           </div>
           <span id="harvest-comparison-summary" class="text-xs font-bold text-[#7c5c26] dark:text-[#d4af64]"></span>
@@ -520,28 +511,33 @@
         <button type="button" onclick="closeModal('tent-modal')" class="text-xs font-semibold text-stone-500 px-2 py-1">Close</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto flex-1">
-        <form onsubmit="addTent(event)" class="space-y-2.5">
+        <form id="tent-form" onsubmit="saveTentForm(event)" class="space-y-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 p-3.5">
+          <input type="hidden" id="tent-edit-id" />
+          <div class="flex items-center justify-between gap-2">
+            <span id="tent-form-heading" class="text-[11px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">Add Grow Tent</span>
+            <button type="button" id="tent-cancel-edit-btn" onclick="resetTentForm()" class="hidden text-[11px] font-semibold text-stone-500 hover:underline">Cancel Edit</button>
+          </div>
           <div class="flex gap-2">
-            <input type="text" id="new-tent-name" required placeholder="e.g., Flower Tent B" class="flex-1 px-3.5 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-sm" />
+            <input type="text" id="new-tent-name" required placeholder="e.g., Flower Tent B" class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 text-sm" />
             <input type="color" id="new-tent-color" value="#16a34a" class="w-11 h-10 rounded-xl bg-transparent border border-[#a68246]/35 cursor-pointer" />
-            <button type="submit" class="px-4 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold">Add</button>
+            <button type="submit" id="tent-submit-btn" class="px-4 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold shrink-0">Add</button>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             <div>
               <label class="block text-[10px] font-bold uppercase text-stone-500 mb-0.5">Temp Min (°F)</label>
-              <input type="number" step="0.5" id="new-tent-temp-min" placeholder="72" class="w-full px-2.5 py-1.5 rounded-lg bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/30" />
+              <input type="number" step="0.5" id="new-tent-temp-min" placeholder="72" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/30" />
             </div>
             <div>
               <label class="block text-[10px] font-bold uppercase text-stone-500 mb-0.5">Temp Max (°F)</label>
-              <input type="number" step="0.5" id="new-tent-temp-max" placeholder="82" class="w-full px-2.5 py-1.5 rounded-lg bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/30" />
+              <input type="number" step="0.5" id="new-tent-temp-max" placeholder="82" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/30" />
             </div>
             <div>
               <label class="block text-[10px] font-bold uppercase text-stone-500 mb-0.5">VPD Min (kPa)</label>
-              <input type="number" step="0.05" id="new-tent-vpd-min" placeholder="0.8" class="w-full px-2.5 py-1.5 rounded-lg bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/30" />
+              <input type="number" step="0.05" id="new-tent-vpd-min" placeholder="0.8" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/30" />
             </div>
             <div>
               <label class="block text-[10px] font-bold uppercase text-stone-500 mb-0.5">VPD Max (kPa)</label>
-              <input type="number" step="0.05" id="new-tent-vpd-max" placeholder="1.5" class="w-full px-2.5 py-1.5 rounded-lg bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/30" />
+              <input type="number" step="0.05" id="new-tent-vpd-max" placeholder="1.5" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1a1816] border border-[#a68246]/30" />
             </div>
           </div>
         </form>
@@ -1499,7 +1495,6 @@
     let calendarViewMode = 'MONTH';
     let plantTabMode = 'ACTIVE';
     let selectedTentId = 'ALL';
-    let selectedStrain = 'ALL';
     let selectedStage = 'ALL';
     let selectedPlantId = 'ALL';
     let analyticsChartMode = 'HEIGHT';
@@ -2535,18 +2530,62 @@
       await pushLocalDataToCloud();
     }
 
+    function resetTentForm() {
+      const editIdEl = document.getElementById('tent-edit-id');
+      const headingEl = document.getElementById('tent-form-heading');
+      const cancelBtn = document.getElementById('tent-cancel-edit-btn');
+      const submitBtn = document.getElementById('tent-submit-btn');
+
+      if (editIdEl) editIdEl.value = '';
+      if (headingEl) headingEl.textContent = 'Add Grow Tent';
+      if (cancelBtn) cancelBtn.classList.add('hidden');
+      if (submitBtn) submitBtn.textContent = 'Add';
+
+      document.getElementById('new-tent-name').value = '';
+      document.getElementById('new-tent-color').value = '#16a34a';
+      document.getElementById('new-tent-temp-min').value = '';
+      document.getElementById('new-tent-temp-max').value = '';
+      document.getElementById('new-tent-vpd-min').value = '';
+      document.getElementById('new-tent-vpd-max').value = '';
+    }
+
+    function editTent(tentId) {
+      const tent = growData.tents.find(t => t.id === tentId);
+      if (!tent) return;
+
+      document.getElementById('tent-edit-id').value = tent.id;
+      document.getElementById('tent-form-heading').textContent = `Editing: ${tent.name}`;
+      document.getElementById('tent-cancel-edit-btn')?.classList.remove('hidden');
+      document.getElementById('tent-submit-btn').textContent = 'Save';
+
+      document.getElementById('new-tent-name').value = tent.name || '';
+      document.getElementById('new-tent-color').value = tent.color || '#16a34a';
+      document.getElementById('new-tent-temp-min').value = tent.tempMin ?? '';
+      document.getElementById('new-tent-temp-max').value = tent.tempMax ?? '';
+      document.getElementById('new-tent-vpd-min').value = tent.vpdMin ?? '';
+      document.getElementById('new-tent-vpd-max').value = tent.vpdMax ?? '';
+      document.getElementById('new-tent-name').focus();
+    }
+
     function openTentModal() {
+      resetTentForm();
       renderTentModalList();
       openModal('tent-modal');
     }
 
     function renderTentModalList() {
       const container = document.getElementById('tent-list-container');
+      const editingId = document.getElementById('tent-edit-id')?.value || '';
       container.innerHTML = growData.tents.map(t => {
-        const tempTarget = (t.tempMin || t.tempMax) ? `${t.tempMin ?? '?'}–${t.tempMax ?? '?'}°F` : 'No temp target';
-        const vpdTarget = (t.vpdMin || t.vpdMax) ? `${t.vpdMin ?? '?'}–${t.vpdMax ?? '?'} kPa` : 'No VPD target';
+        const tempTarget = (t.tempMin !== null && t.tempMin !== undefined) || (t.tempMax !== null && t.tempMax !== undefined)
+          ? `${t.tempMin ?? '?'}–${t.tempMax ?? '?'}°F`
+          : 'No temp target';
+        const vpdTarget = (t.vpdMin !== null && t.vpdMin !== undefined) || (t.vpdMax !== null && t.vpdMax !== undefined)
+          ? `${t.vpdMin ?? '?'}–${t.vpdMax ?? '?'} kPa`
+          : 'No VPD target';
+        const isEditing = editingId === t.id;
         return `
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs">
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border ${isEditing ? 'border-emerald-500/60 ring-1 ring-emerald-500/30' : 'border-[#a68246]/25'} text-xs">
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <span class="w-3 h-3 rounded-full shrink-0" style="background:${t.color || '#16a34a'}"></span>
@@ -2554,20 +2593,24 @@
               </div>
               <p class="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5">${escapeHtml(tempTarget)} • ${escapeHtml(vpdTarget)}</p>
             </div>
-            <button type="button" onclick="removeTent('${t.id}')" class="text-rose-600 hover:underline font-semibold shrink-0">Remove</button>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <button type="button" onclick="editTent('${t.id}')" class="text-[#7c5c26] dark:text-[#d4af64] hover:underline font-semibold">Edit</button>
+              <button type="button" onclick="removeTent('${t.id}')" class="text-rose-600 hover:underline font-semibold">Remove</button>
+            </div>
           </div>
         `;
       }).join('');
     }
 
-    async function addTent(event) {
+    async function saveTentForm(event) {
       event.preventDefault();
       const nameInput = document.getElementById('new-tent-name');
       const colorInput = document.getElementById('new-tent-color');
+      const editId = document.getElementById('tent-edit-id')?.value || '';
       const name = nameInput.value.trim();
       if (!name) return;
-      growData.tents.push({
-        id: `tent_${Date.now()}`,
+
+      const tentPayload = {
         name,
         color: colorInput.value || '#16a34a',
         tempMin: normalizeNumberOrNull(document.getElementById('new-tent-temp-min')?.value),
@@ -2575,12 +2618,18 @@
         vpdMin: normalizeNumberOrNull(document.getElementById('new-tent-vpd-min')?.value),
         vpdMax: normalizeNumberOrNull(document.getElementById('new-tent-vpd-max')?.value),
         updatedAt: new Date().toISOString()
-      });
-      nameInput.value = '';
-      document.getElementById('new-tent-temp-min').value = '';
-      document.getElementById('new-tent-temp-max').value = '';
-      document.getElementById('new-tent-vpd-min').value = '';
-      document.getElementById('new-tent-vpd-max').value = '';
+      };
+
+      if (editId) {
+        growData.tents = growData.tents.map(t => (t.id === editId ? { ...t, ...tentPayload } : t));
+      } else {
+        growData.tents.push({
+          id: `tent_${Date.now()}`,
+          ...tentPayload
+        });
+      }
+
+      resetTentForm();
       saveLocalGrowData();
       renderTentModalList();
       renderAll();
@@ -2588,6 +2637,9 @@
     }
 
     async function removeTent(tentId) {
+      if (document.getElementById('tent-edit-id')?.value === tentId) {
+        resetTentForm();
+      }
       growData.tents = growData.tents.filter(t => t.id !== tentId);
       growData.plants = growData.plants.map(p => (p.tentId === tentId ? { ...p, tentId: '', updatedAt: new Date().toISOString() } : p));
       if (selectedTentId === tentId) selectedTentId = 'ALL';
@@ -2782,15 +2834,6 @@
       renderAll();
     }
 
-    function setSelectedStrain(strain) {
-      selectedStrain = strain || 'ALL';
-      if (selectedPlantId !== 'ALL') {
-        const stillVisible = getFilteredPlants().some(p => p.id === selectedPlantId);
-        if (!stillVisible) selectedPlantId = 'ALL';
-      }
-      renderAll();
-    }
-
     function setSelectedStage(stage) {
       if (stage === 'Harvested') {
         plantTabMode = 'HARVESTED';
@@ -2965,7 +3008,6 @@
       growData = getDefaultDemoData();
       plantTabMode = 'ACTIVE';
       selectedTentId = 'ALL';
-      selectedStrain = 'ALL';
       selectedStage = 'ALL';
       selectedPlantId = 'ALL';
       saveLocalGrowData();
@@ -3027,13 +3069,11 @@
       return growData.plants.filter(p => {
         const harvested = isPlantHarvested(p);
         if (plantTabMode === 'HARVESTED') {
-          if (!harvested) return false;
-        } else {
-          if (harvested) return false;
-          if (selectedTentId !== 'ALL' && p.tentId !== selectedTentId) return false;
-          if (selectedStage !== 'ALL' && p.stage !== selectedStage) return false;
+          return harvested;
         }
-        if (selectedStrain !== 'ALL' && (p.strain || '') !== selectedStrain) return false;
+        if (harvested) return false;
+        if (selectedTentId !== 'ALL' && p.tentId !== selectedTentId) return false;
+        if (selectedStage !== 'ALL' && p.stage !== selectedStage) return false;
         return true;
       });
     }
@@ -3234,16 +3274,6 @@
       tentFilter.innerHTML = '<option value="ALL">All Tents</option>' +
         growData.tents.map(t => `<option value="${t.id}" ${t.id === selectedTentId ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('');
 
-      const strainFilter = document.getElementById('strain-filter');
-      if (strainFilter) {
-        const strains = Array.from(new Set(growData.plants.map(p => (p.strain || '').trim()).filter(Boolean))).sort();
-        if (selectedStrain !== 'ALL' && !strains.includes(selectedStrain)) {
-          selectedStrain = 'ALL';
-        }
-        strainFilter.innerHTML = '<option value="ALL">All Cultivars</option>' +
-          strains.map(s => `<option value="${escapeHtml(s)}" ${s === selectedStrain ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
-      }
-
       const filteredPlants = getFilteredPlants();
       document.getElementById('active-plant-count').textContent = String(filteredPlants.length);
 
@@ -3253,13 +3283,13 @@
 
       if (selectedPlantId === 'ALL') {
         if (plantTabMode === 'HARVESTED') {
-          badge.textContent = selectedStrain !== 'ALL' ? selectedStrain : 'Harvested records';
-          if (filterPill) filterPill.textContent = selectedStrain !== 'ALL' ? `Harvested • ${selectedStrain}` : 'Harvested Plants';
+          badge.textContent = 'Harvested records';
+          if (filterPill) filterPill.textContent = 'Harvested Plants';
         } else {
           badge.textContent = selectedStage === 'ALL' ? 'Showing all' : selectedStage;
           if (filterPill) {
             const tentName = selectedTentId === 'ALL' ? '' : (growData.tents.find(t => t.id === selectedTentId)?.name || '');
-            const parts = [tentName, selectedStrain !== 'ALL' ? selectedStrain : '', selectedStage !== 'ALL' ? selectedStage : ''].filter(Boolean);
+            const parts = [tentName, selectedStage !== 'ALL' ? selectedStage : ''].filter(Boolean);
             filterPill.textContent = parts.length ? parts.join(' • ') : 'All Plants';
           }
         }
@@ -3273,7 +3303,7 @@
 
       if (!filteredPlants.length) {
         listEl.innerHTML = plantTabMode === 'HARVESTED'
-          ? `<p class="text-xs text-stone-500 dark:text-stone-400 py-3">No harvested plants match this filter.</p>`
+          ? `<p class="text-xs text-stone-500 dark:text-stone-400 py-3">No harvested plants yet.</p>`
           : `<p class="text-xs text-stone-500 dark:text-stone-400 py-3">No active plants match this filter.</p>`;
         return;
       }
@@ -3988,9 +4018,7 @@
       const summaryEl = document.getElementById('harvest-comparison-summary');
       if (!panel || !bodyEl || !summaryEl) return;
 
-      const harvestedPool = growData.plants.filter(p =>
-        isPlantHarvested(p) && (selectedStrain === 'ALL' || (p.strain || '') === selectedStrain)
-      );
+      const harvestedPool = growData.plants.filter(isPlantHarvested);
 
       if (plantTabMode !== 'HARVESTED' || harvestedPool.length < 2) {
         panel.classList.add('hidden');
@@ -4012,7 +4040,7 @@
           <thead>
             <tr class="border-b border-[#a68246]/25 text-[10px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">
               <th class="py-2 pr-3">Plant</th>
-              <th class="py-2 px-3">Cultivar</th>
+              <th class="py-2 px-3">Genetics</th>
               <th class="py-2 px-3">Flower Days</th>
               <th class="py-2 px-3">Wet</th>
               <th class="py-2 px-3">Dry</th>
@@ -4076,24 +4104,25 @@
         flipBtn.classList.toggle('hidden', !canFlipPlantToFlower(singlePlant));
         harvestBtn.classList.toggle('hidden', !canHarvestPlant(singlePlant));
         reactivateBtn.classList.toggle('hidden', !harvested);
-        extraEl.classList.remove('hidden');
-        const tentText = harvested
-          ? (tent?.name ? `Harvested (Last Tent: ${tent.name})` : 'Harvested (Off-Tent)')
-          : `Tent: ${tent?.name || 'None'}`;
-        const phaseChips = [
-          `<span class="px-2 py-0.5 rounded-md ${getStageIndicatorBadgeClass(singlePlant.stage)} font-bold">${escapeHtml(singlePlant.stage)} • Total Day ${ageDays}</span>`,
-          vegDay ? `<span class="px-2 py-0.5 rounded-md bg-lime-500/15 text-lime-700 dark:text-lime-300 font-bold">Veg Day ${vegDay}</span>` : '',
-          flowerDay ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-[#7c5c26] dark:text-[#d4af64] font-bold">Flower Day ${flowerDay}</span>` : ''
-        ].filter(Boolean).join('');
 
-        extraEl.innerHTML = `
-          <div class="flex flex-wrap items-center gap-1.5">${phaseChips}</div>
-          <p><strong class="font-semibold">${escapeHtml(tentText)}</strong>${singlePlant.medium ? ` • Medium: ${escapeHtml(singlePlant.medium)}` : ''}</p>
-          ${singlePlant.notes ? `<p class="text-stone-500 dark:text-stone-400">Notes: ${escapeHtml(singlePlant.notes)}</p>` : ''}
-        `;
+        const parts = [];
+        if (harvested) {
+          parts.push(`Harvested${singlePlant.harvestDate ? ` ${singlePlant.harvestDate}` : ''} • Total Age: Day ${ageDays}`);
+          if (tent) parts.push(`Last Tent: ${tent.name}`);
+        } else {
+          parts.push(`Day ${ageDays}`);
+          if (vegDay) parts.push(`Veg Day ${vegDay}`);
+          if (flowerDay) parts.push(`Flower Day ${flowerDay}`);
+          if (tent) parts.push(`Tent: ${tent.name}`);
+        }
+        if (singlePlant.medium) parts.push(`Medium: ${singlePlant.medium}`);
+        if (singlePlant.notes) parts.push(singlePlant.notes);
+
+        extraEl.innerHTML = `<p class="font-medium">${escapeHtml(parts.join(' • '))}</p>`;
+        extraEl.classList.remove('hidden');
       } else {
-        titleEl.textContent = plantTabMode === 'HARVESTED' ? 'Harvested Plants Overview' : 'All Plants Overview';
-        metaEl.textContent = `${plantsToShow.length} plant(s) in current filter`;
+        titleEl.textContent = plantTabMode === 'HARVESTED' ? 'Harvested Plants Overview' : 'Active Plants Overview';
+        metaEl.textContent = 'Select a plant to inspect its profile photo, phase timeline, growth & climate charts, and logs.';
         editBtn.classList.add('hidden');
         startVegBtn.classList.add('hidden');
         flipBtn.classList.add('hidden');
@@ -4107,55 +4136,49 @@
       renderHarvestCard(singlePlant);
       renderHarvestComparisonPanel();
 
-      const allowedIds = new Set(plantsToShow.map(p => p.id));
-      const relevantLogs = growData.logs
-        .filter(l => allowedIds.has(l.plantId))
+      const scopeIds = new Set(plantsToShow.map(p => p.id));
+      const logsForScope = growData.logs
+        .filter(l => scopeIds.has(l.plantId))
         .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
-      renderGrowthChart(singlePlant, relevantLogs);
+      renderGrowthChart(singlePlant, logsForScope);
 
-      if (!relevantLogs.length) {
-        logsEl.innerHTML = `<p class="text-xs text-stone-500 dark:text-stone-400">No cultivation logs recorded yet. Click any calendar day to add one.</p>`;
+      if (!logsForScope.length) {
+        logsEl.innerHTML = `<p class="text-xs text-stone-500 dark:text-stone-400 py-2">No logs yet for this selection. Tap any date on the calendar to add one.</p>`;
       } else {
-        logsEl.innerHTML = relevantLogs.slice(0, 12).map(l => {
+        logsEl.innerHTML = logsForScope.slice(0, 12).map(l => {
           const pl = growData.plants.find(x => x.id === l.plantId);
           const hVal = normalizeNumberOrNull(l.height);
           const envSummary = formatEnvSummary(l);
           const alertMsg = getTentTargetAlert(l.plantId, l);
           const isTrain = isTrainingOrDefoliationLog(l);
           return `
-            <div class="p-3 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border ${isTrain ? 'border-teal-500/40' : 'border-[#a68246]/20'} text-xs flex items-start justify-between gap-2">
+            <div class="p-3 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/20 text-xs flex items-start justify-between gap-3">
               <div class="min-w-0">
-                <p class="font-semibold">${isTrain ? '<span class="text-teal-700 dark:text-teal-300 font-extrabold">✂ </span>' : ''}${escapeHtml(pl?.name || 'Plant')} — <span class="text-[#7c5c26] dark:text-[#d4af64]">${escapeHtml(l.type)}</span>${hVal !== null ? ` • <span class="text-emerald-700 dark:text-emerald-400 font-bold">${escapeHtml(hVal)}"</span>` : ''}</p>
-                ${envSummary ? `<p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">${escapeHtml(envSummary)}</p>` : ''}
-                ${alertMsg ? `<p class="text-[11px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Target alert: ${escapeHtml(alertMsg)}</p>` : ''}
+                <p class="font-bold">${isTrain ? '✂ ' : ''}${escapeHtml(pl?.name || 'Plant')} — ${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}</p>
+                ${envSummary ? `<p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold mt-0.5">${escapeHtml(envSummary)}</p>` : ''}
+                ${alertMsg ? `<p class="text-[11px] text-amber-700 dark:text-amber-300 font-semibold mt-0.5">Target alert: ${escapeHtml(alertMsg)}</p>` : ''}
                 ${l.notes ? `<p class="text-stone-600 dark:text-stone-300 mt-0.5">${escapeHtml(l.notes)}</p>` : ''}
               </div>
-              <span class="text-[11px] text-stone-500 shrink-0">${escapeHtml(l.date)}</span>
+              <span class="text-[11px] text-stone-500 dark:text-stone-400 shrink-0">${escapeHtml(l.date)}</span>
             </div>
           `;
         }).join('');
       }
 
-      const photoPlants = plantsToShow.filter(p => p.photo);
-      if (!photoPlants.length) {
-        galleryEl.innerHTML = `
-          <div class="col-span-2 py-8 text-center rounded-xl border border-dashed border-[#a68246]/30 text-xs text-stone-500 dark:text-stone-400">
-            No plant profile pictures yet. Click <strong class="text-[#7c5c26] dark:text-[#d4af64]">+ Add Plant</strong> or <strong class="text-[#7c5c26] dark:text-[#d4af64]">Edit Plant</strong> to attach a photo.
-          </div>
-        `;
+      const photos = plantsToShow.filter(p => p.photo);
+      if (!photos.length) {
+        galleryEl.innerHTML = `<p class="col-span-2 text-xs text-stone-500 dark:text-stone-400 py-4">No canopy pictures attached yet.</p>`;
       } else {
-        galleryEl.innerHTML = photoPlants.map(p => {
+        galleryEl.innerHTML = photos.map(p => {
+          const harvested = isPlantHarvested(p);
           const { badgeText } = getPhaseDaySummary(p);
-          const dLabel = badgeText || `Day ${getPlantAgeDays(p.startDate, isPlantHarvested(p) ? p.harvestDate : null)}`;
+          const dayLabel = badgeText || `Day ${getPlantAgeDays(p.startDate, harvested ? p.harvestDate : null)}`;
           return `
-            <div onclick="setSelectedPlant('${p.id}')" class="group relative rounded-xl overflow-hidden bg-[#121110] border ${p.id === selectedPlantId ? 'border-emerald-500 ring-2 ring-emerald-500/30' : 'border-[#a68246]/30'} aspect-square cursor-pointer">
-              <img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-              <div class="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/85 via-black/45 to-transparent">
-                <p class="text-[11px] font-bold text-white truncate">${escapeHtml(p.name)}</p>
-                <p class="text-[10px] text-[#d4af64] truncate">${escapeHtml(p.stage)} • ${escapeHtml(dLabel)}</p>
-              </div>
-            </div>
+            <figure onclick="openPhotoLightbox('${escapeHtml(p.photo)}', '${escapeHtml(`${p.name} • ${dayLabel} (${p.stage})`)}')" class="rounded-xl overflow-hidden border border-[#a68246]/30 bg-[#faf7f2] dark:bg-[#23201d] cursor-pointer hover:border-[#d4af64] transition-colors">
+              <img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" class="w-full h-28 object-cover" />
+              <figcaption class="px-2.5 py-1.5 text-[11px] font-semibold truncate">${escapeHtml(p.name)} • ${escapeHtml(dayLabel)}</figcaption>
+            </figure>
           `;
         }).join('');
       }
@@ -4163,17 +4186,16 @@
 
     function renderAll() {
       renderDueRoutinesBanner();
-      renderStagePills();
       renderSidebar();
+      renderStagePills();
       renderMobileSpotlight();
       renderCalendar();
       renderDetailPanel();
-      updateCloudStatusUI();
     }
 
     async function initApp() {
-      migrateLegacyStorage();
       initTheme();
+      migrateLegacyStorage();
       loadCalendarViewPreference();
       loadCloudConfig();
       applyUrlSyncParam();
@@ -4181,6 +4203,7 @@
       try {
         const rawProfiles = readStorage(STORAGE_KEYS.PROFILES);
         profiles = rawProfiles ? JSON.parse(rawProfiles) : [];
+        if (!Array.isArray(profiles)) profiles = [];
       } catch (_) {
         profiles = [];
       }
@@ -4189,26 +4212,25 @@
         try {
           await syncProfilesWithCloud();
         } catch (err) {
-          console.warn('Initial cloud profile sync failed:', err);
+          console.warn('Initial cloud profile sync warning:', err);
         }
       }
 
-      const activeUserId = readStorage(STORAGE_KEYS.ACTIVE_USER);
-      if (activeUserId) {
-        const found = profiles.find(p => p.id === activeUserId);
-        if (found) {
-          currentUser = found;
+      const savedUserId = readStorage(STORAGE_KEYS.ACTIVE_USER);
+      if (savedUserId) {
+        const matched = profiles.find(p => p.id === savedUserId);
+        if (matched) {
+          currentUser = matched;
           await loadUserWorkspace();
           return;
         }
       }
 
       document.getElementById('auth-gate').classList.remove('hidden');
+      renderAll();
     }
 
     initApp();
   </script>
-
-  <FollowUp label="Want me to add a drying/curing timer and jar humidity tracker next?" query="Yes, add a drying and curing tracker with hang-dry day counter, jar humidity logs, and cure quality notes." />
 </body>
 </html>
