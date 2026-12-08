@@ -164,7 +164,19 @@
         </div>
 
         <div class="p-3.5 sm:p-4 space-y-2.5">
-          <div>
+          <!-- Active vs Harvested Tab Switcher -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/70 dark:bg-[#23201d] border border-[#a68246]/30">
+            <button type="button" id="tab-active-plants" onclick="setPlantTabMode('ACTIVE')" class="py-1.5 px-2.5 rounded-lg text-xs font-bold bg-emerald-700 text-white transition-colors flex items-center justify-center gap-1.5">
+              <span>Active</span>
+              <span id="tab-active-count" class="text-[10px] px-1.5 py-0.2 rounded-full bg-black/20">0</span>
+            </button>
+            <button type="button" id="tab-harvested-plants" onclick="setPlantTabMode('HARVESTED')" class="py-1.5 px-2.5 rounded-lg text-xs font-bold text-stone-700 dark:text-stone-300 hover:bg-[#a68246]/15 transition-colors flex items-center justify-center gap-1.5">
+              <span>Harvested</span>
+              <span id="tab-harvested-count" class="text-[10px] px-1.5 py-0.2 rounded-full bg-[#a68246]/20 text-[#7c5c26] dark:text-[#d4af64]">0</span>
+            </button>
+          </div>
+
+          <div id="tent-filter-wrap">
             <label for="tent-filter" class="block text-[10px] font-bold uppercase tracking-widest text-[#7c5c26] dark:text-[#d4af64] mb-1">Environment / Tent</label>
             <select id="tent-filter" onchange="setSelectedTent(this.value)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#23201d] border border-[#a68246]/35 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
               <option value="ALL">All Tents</option>
@@ -173,12 +185,12 @@
 
           <div class="flex items-center justify-between pt-0.5">
             <button type="button" onclick="setSelectedPlant('ALL')" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline">
-              All Active Plants (<span id="active-plant-count">0</span>)
+              <span id="plant-list-header-label">All Active Plants</span> (<span id="active-plant-count">0</span>)
             </button>
             <span id="selected-plant-badge" class="text-[11px] text-stone-500 dark:text-stone-400 truncate max-w-[140px]">Showing all</span>
           </div>
 
-          <div id="plant-list" class="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-x-visible sm:max-h-[40vh] sm:overflow-y-auto pb-1 sm:pb-0 pr-0.5"></div>
+          <div id="plant-list" class="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-x-visible sm:max-h-[38vh] sm:overflow-y-auto pb-1 sm:pb-0 pr-0.5"></div>
         </div>
       </div>
 
@@ -248,7 +260,7 @@
         <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-[#a68246]/15"></div>
       </section>
 
-      <!-- Selected Plant Overview, Growth Chart & Photo Gallery -->
+      <!-- Selected Plant Overview, Harvest Summary, Growth Chart & Photo Gallery -->
       <section id="plant-detail-panel" class="grid grid-cols-1 xl:grid-cols-3 gap-4">
         <div class="xl:col-span-2 rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 p-4 sm:p-5 space-y-4">
           <div class="flex items-start justify-between gap-2">
@@ -256,11 +268,26 @@
               <h2 id="detail-plant-title" class="text-base sm:text-lg font-bold">All Plants Overview</h2>
               <p id="detail-plant-meta" class="text-xs text-stone-500 dark:text-stone-400">Select a plant to inspect its profile photo, growth chart, and logs.</p>
             </div>
-            <button type="button" id="edit-selected-plant-btn" onclick="editSelectedPlant()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/40 hover:border-[#d4af64] shrink-0">
-              Edit Plant
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="reactivate-selected-plant-btn" onclick="reactivateSelectedPlant()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-700/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 hover:bg-emerald-700/25">
+                Re-activate
+              </button>
+              <button type="button" id="edit-selected-plant-btn" onclick="editSelectedPlant()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/40 hover:border-[#d4af64]">
+                Edit Plant
+              </button>
+            </div>
           </div>
           <div id="detail-plant-extra" class="hidden text-xs rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 px-3 py-2 text-stone-600 dark:text-stone-300"></div>
+
+          <!-- Harvest Yield & Dry/Cure Card -->
+          <div id="detail-harvest-card" class="hidden rounded-xl bg-amber-500/10 dark:bg-[#23201d] border border-[#d4af64]/45 p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">Harvest Weight & Dry/Cure Summary</h3>
+              <button type="button" onclick="editSelectedPlant()" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">Edit Harvest</button>
+            </div>
+            <div id="detail-harvest-metrics" class="flex flex-wrap gap-2 text-xs"></div>
+            <p id="detail-harvest-cure-notes" class="text-xs text-stone-700 dark:text-stone-300"></p>
+          </div>
 
           <!-- Height & Size Progression Chart -->
           <div class="rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 p-3.5 space-y-2.5">
@@ -335,12 +362,12 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
             <div>
-              <label for="plant-tent" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grow Tent *</label>
+              <label for="plant-tent" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Grow Tent</label>
               <select id="plant-tent" class="w-full px-3 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40"></select>
             </div>
             <div>
               <label for="plant-stage" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Growth Stage</label>
-              <select id="plant-stage" class="w-full px-3 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
+              <select id="plant-stage" onchange="toggleHarvestFieldsInModal()" class="w-full px-3 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
                 <option value="Seedling">Seedling</option>
                 <option value="Vegetative">Vegetative</option>
                 <option value="Flowering">Flowering</option>
@@ -351,6 +378,41 @@
             <div>
               <label for="plant-start-date" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Start Date *</label>
               <input type="date" id="plant-start-date" required class="w-full px-3 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+            </div>
+          </div>
+
+          <!-- Harvest Weight & Dry/Cure Notes Section (Shown when Harvested or Drying/Curing) -->
+          <div id="plant-harvest-section" class="hidden rounded-xl bg-amber-500/10 dark:bg-[#23201d] border border-[#d4af64]/45 p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">Harvest Weight & Dry/Cure Details</span>
+              <span class="text-[11px] text-stone-500 dark:text-stone-400">Saved to Harvested tab</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label for="plant-wet-weight" class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Wet Weight</label>
+                <input type="number" step="0.01" min="0" id="plant-wet-weight" placeholder="e.g., 420" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+              </div>
+              <div>
+                <label for="plant-dry-weight" class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Dry Weight</label>
+                <input type="number" step="0.01" min="0" id="plant-dry-weight" placeholder="e.g., 105" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+              </div>
+              <div>
+                <label for="plant-weight-unit" class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Unit</label>
+                <select id="plant-weight-unit" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
+                  <option value="g">Grams (g)</option>
+                  <option value="oz">Ounces (oz)</option>
+                </select>
+              </div>
+              <div>
+                <label for="plant-harvest-date" class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Harvest Date</label>
+                <input type="date" id="plant-harvest-date" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+              </div>
+            </div>
+
+            <div>
+              <label for="plant-dry-cure-notes" class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Dry & Cure Notes</label>
+              <textarea id="plant-dry-cure-notes" rows="2" placeholder="e.g., 10 days hang dry at 60°F / 60% RH, jarred with 62% pack, loud citrus gas aroma..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/40"></textarea>
             </div>
           </div>
 
@@ -568,7 +630,7 @@
       CLOUD_CFG: 'cultidate_cloud_config_v1'
     };
 
-    const STAGES = ['ALL', 'Seedling', 'Vegetative', 'Flowering', 'Drying/Curing', 'Harvested'];
+    const ACTIVE_STAGES = ['ALL', 'Seedling', 'Vegetative', 'Flowering', 'Drying/Curing'];
 
     const memoryStorage = new Map();
     function readStorage(key) {
@@ -605,20 +667,45 @@
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    function getPlantAgeDays(startDateStr) {
+    function getPlantAgeDays(startDateStr, endDateStr = null) {
       if (!startDateStr) return 1;
       const parts = String(startDateStr).split('-').map(Number);
       if (parts.length !== 3 || parts.some(Number.isNaN)) return 1;
       const startUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
-      const now = new Date();
-      const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-      const diffDays = Math.floor((todayUtc - startUtc) / (1000 * 60 * 60 * 24)) + 1;
+
+      let endUtc;
+      if (endDateStr) {
+        const endParts = String(endDateStr).split('-').map(Number);
+        if (endParts.length === 3 && !endParts.some(Number.isNaN)) {
+          endUtc = Date.UTC(endParts[0], endParts[1] - 1, endParts[2]);
+        }
+      }
+      if (!endUtc) {
+        const now = new Date();
+        endUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      }
+      const diffDays = Math.floor((endUtc - startUtc) / (1000 * 60 * 60 * 24)) + 1;
       return Math.max(1, diffDays);
+    }
+
+    function isPlantHarvested(plant) {
+      return plant?.stage === 'Harvested';
+    }
+
+    function formatHarvestSummaryShort(plant) {
+      if (!plant) return '';
+      const unit = plant.weightUnit || 'g';
+      const hasDry = plant.dryWeight !== null && plant.dryWeight !== undefined && plant.dryWeight !== '';
+      const hasWet = plant.wetWeight !== null && plant.wetWeight !== undefined && plant.wetWeight !== '';
+      if (hasDry) return `${plant.dryWeight}${unit} dry`;
+      if (hasWet) return `${plant.wetWeight}${unit} wet`;
+      return '';
     }
 
     let profiles = [];
     let currentUser = null;
     let viewDate = new Date();
+    let plantTabMode = 'ACTIVE'; // 'ACTIVE' | 'HARVESTED'
     let selectedTentId = 'ALL';
     let selectedStage = 'ALL';
     let selectedPlantId = 'ALL';
@@ -775,6 +862,11 @@
             startDate: today,
             medium: 'Coco / Perlite',
             notes: 'Photoperiod • Mainlined',
+            wetWeight: null,
+            dryWeight: null,
+            weightUnit: 'g',
+            harvestDate: '',
+            dryCureNotes: '',
             photo: '',
             updatedAt: new Date().toISOString()
           }
@@ -1042,26 +1134,44 @@
       applyPreviewImage('');
     }
 
+    function toggleHarvestFieldsInModal() {
+      const stage = document.getElementById('plant-stage')?.value;
+      const section = document.getElementById('plant-harvest-section');
+      const harvestDateInput = document.getElementById('plant-harvest-date');
+      if (!section) return;
+      const show = stage === 'Harvested' || stage === 'Drying/Curing';
+      section.classList.toggle('hidden', !show);
+      if (stage === 'Harvested' && harvestDateInput && !harvestDateInput.value) {
+        harvestDateInput.value = new Date().toISOString().slice(0, 10);
+      }
+    }
+
     function openPlantModal(plant = null) {
       const tentSelect = document.getElementById('plant-tent');
-      tentSelect.innerHTML = growData.tents.length
-        ? growData.tents.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('')
-        : '<option value="">No Tent</option>';
+      tentSelect.innerHTML =
+        '<option value="">No Tent (Harvested / Off-Tent)</option>' +
+        growData.tents.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
 
       document.getElementById('plant-modal-title').textContent = plant ? 'Edit Plant' : 'Add New Plant';
       document.getElementById('plant-id').value = plant ? plant.id : '';
       document.getElementById('plant-name').value = plant ? plant.name : '';
       document.getElementById('plant-strain').value = plant ? plant.strain : '';
-      document.getElementById('plant-tent').value = plant?.tentId || (growData.tents[0]?.id || '');
-      document.getElementById('plant-stage').value = plant?.stage || 'Vegetative';
+      document.getElementById('plant-tent').value = plant ? (plant.tentId || '') : (growData.tents[0]?.id || '');
+      document.getElementById('plant-stage').value = plant?.stage || (plantTabMode === 'HARVESTED' ? 'Harvested' : 'Vegetative');
       document.getElementById('plant-start-date').value = plant?.startDate || new Date().toISOString().slice(0, 10);
       document.getElementById('plant-medium').value = plant?.medium || '';
       document.getElementById('plant-notes').value = plant?.notes || '';
+      document.getElementById('plant-wet-weight').value = (plant?.wetWeight !== null && plant?.wetWeight !== undefined) ? plant.wetWeight : '';
+      document.getElementById('plant-dry-weight').value = (plant?.dryWeight !== null && plant?.dryWeight !== undefined) ? plant.dryWeight : '';
+      document.getElementById('plant-weight-unit').value = plant?.weightUnit || 'g';
+      document.getElementById('plant-harvest-date').value = plant?.harvestDate || '';
+      document.getElementById('plant-dry-cure-notes').value = plant?.dryCureNotes || '';
       document.getElementById('plant-photo-url').value = (plant?.photo && plant.photo.startsWith('http')) ? plant.photo : '';
       document.getElementById('delete-plant-btn').classList.toggle('hidden', !plant);
 
       pendingPlantPhotoData = null;
       applyPreviewImage(plant?.photo || '');
+      toggleHarvestFieldsInModal();
       openModal('plant-modal');
     }
 
@@ -1073,6 +1183,27 @@
     function editSelectedPlant() {
       if (selectedPlantId === 'ALL') return;
       openPlantModalById(selectedPlantId);
+    }
+
+    async function reactivateSelectedPlant() {
+      if (selectedPlantId === 'ALL') return;
+      const plant = growData.plants.find(p => p.id === selectedPlantId);
+      if (!plant) return;
+      growData.plants = growData.plants.map(p =>
+        p.id === plant.id
+          ? {
+              ...p,
+              stage: 'Drying/Curing',
+              tentId: p.tentId || growData.tents[0]?.id || '',
+              updatedAt: new Date().toISOString()
+            }
+          : p
+      );
+      plantTabMode = 'ACTIVE';
+      selectedStage = 'ALL';
+      saveLocalGrowData();
+      renderAll();
+      await pushLocalDataToCloud();
     }
 
     async function savePlant(event) {
@@ -1091,15 +1222,25 @@
         photoValue = existingPlant.photo;
       }
 
+      const stageVal = document.getElementById('plant-stage').value;
+      const wetRaw = document.getElementById('plant-wet-weight').value;
+      const dryRaw = document.getElementById('plant-dry-weight').value;
+      const harvestDateRaw = document.getElementById('plant-harvest-date').value;
+
       const record = {
         id: plantId,
         name: document.getElementById('plant-name').value.trim(),
         strain: document.getElementById('plant-strain').value.trim(),
         tentId: document.getElementById('plant-tent').value,
-        stage: document.getElementById('plant-stage').value,
+        stage: stageVal,
         startDate: document.getElementById('plant-start-date').value,
         medium: document.getElementById('plant-medium').value.trim(),
         notes: document.getElementById('plant-notes').value.trim(),
+        wetWeight: wetRaw !== '' ? Number(wetRaw) : null,
+        dryWeight: dryRaw !== '' ? Number(dryRaw) : null,
+        weightUnit: document.getElementById('plant-weight-unit').value || 'g',
+        harvestDate: harvestDateRaw || (stageVal === 'Harvested' ? new Date().toISOString().slice(0, 10) : ''),
+        dryCureNotes: document.getElementById('plant-dry-cure-notes').value.trim(),
         photo: photoValue,
         updatedAt: new Date().toISOString()
       };
@@ -1110,6 +1251,8 @@
         growData.plants.push(record);
       }
 
+      plantTabMode = record.stage === 'Harvested' ? 'HARVESTED' : 'ACTIVE';
+      selectedStage = 'ALL';
       selectedPlantId = plantId;
       pendingPlantPhotoData = null;
       saveLocalGrowData();
@@ -1169,13 +1312,19 @@
 
     async function removeTent(tentId) {
       growData.tents = growData.tents.filter(t => t.id !== tentId);
-      const fallbackTentId = growData.tents[0]?.id || '';
-      growData.plants = growData.plants.map(p => (p.tentId === tentId ? { ...p, tentId: fallbackTentId } : p));
+      growData.plants = growData.plants.map(p => (p.tentId === tentId ? { ...p, tentId: '' } : p));
       if (selectedTentId === tentId) selectedTentId = 'ALL';
       saveLocalGrowData();
       renderTentModalList();
       renderAll();
       await pushLocalDataToCloud();
+    }
+
+    function setPlantTabMode(mode) {
+      plantTabMode = mode;
+      selectedStage = 'ALL';
+      selectedPlantId = 'ALL';
+      renderAll();
     }
 
     function setSelectedTent(tentId) {
@@ -1188,7 +1337,13 @@
     }
 
     function setSelectedStage(stage) {
-      selectedStage = stage;
+      if (stage === 'Harvested') {
+        plantTabMode = 'HARVESTED';
+        selectedStage = 'ALL';
+      } else {
+        if (plantTabMode === 'HARVESTED') plantTabMode = 'ACTIVE';
+        selectedStage = stage;
+      }
       if (selectedPlantId !== 'ALL') {
         const stillVisible = getFilteredPlants().some(p => p.id === selectedPlantId);
         if (!stillVisible) selectedPlantId = 'ALL';
@@ -1245,7 +1400,7 @@
       const plantSel = document.getElementById('log-plant-id');
       const pool = getFilteredPlants().length ? getFilteredPlants() : growData.plants;
       plantSel.innerHTML = pool
-        .map(p => `<option value="${p.id}">${escapeHtml(p.name)} (Day ${getPlantAgeDays(p.startDate)})</option>`)
+        .map(p => `<option value="${p.id}">${escapeHtml(p.name)} (Day ${getPlantAgeDays(p.startDate, isPlantHarvested(p) ? p.harvestDate : null)})</option>`)
         .join('');
       if (selectedPlantId !== 'ALL' && pool.some(p => p.id === selectedPlantId)) {
         plantSel.value = selectedPlantId;
@@ -1309,6 +1464,7 @@
 
     async function resetToDemoData() {
       growData = getDefaultDemoData();
+      plantTabMode = 'ACTIVE';
       selectedTentId = 'ALL';
       selectedStage = 'ALL';
       selectedPlantId = 'ALL';
@@ -1358,24 +1514,58 @@
 
     function getFilteredPlants() {
       return growData.plants.filter(p => {
+        const harvested = isPlantHarvested(p);
+        if (plantTabMode === 'HARVESTED') {
+          return harvested;
+        }
+        if (harvested) return false;
         if (selectedTentId !== 'ALL' && p.tentId !== selectedTentId) return false;
         if (selectedStage !== 'ALL' && p.stage !== selectedStage) return false;
         return true;
       });
     }
 
+    function renderTabButtons() {
+      const activeBtn = document.getElementById('tab-active-plants');
+      const harvestedBtn = document.getElementById('tab-harvested-plants');
+      const activeCountEl = document.getElementById('tab-active-count');
+      const harvestedCountEl = document.getElementById('tab-harvested-count');
+      const tentWrap = document.getElementById('tent-filter-wrap');
+      const headerLabel = document.getElementById('plant-list-header-label');
+
+      const activeTotal = growData.plants.filter(p => !isPlantHarvested(p)).length;
+      const harvestedTotal = growData.plants.filter(p => isPlantHarvested(p)).length;
+
+      if (activeCountEl) activeCountEl.textContent = String(activeTotal);
+      if (harvestedCountEl) harvestedCountEl.textContent = String(harvestedTotal);
+
+      if (plantTabMode === 'HARVESTED') {
+        harvestedBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold bg-[#9a7432] text-white transition-colors flex items-center justify-center gap-1.5 shadow-xs';
+        activeBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold text-stone-700 dark:text-stone-300 hover:bg-[#a68246]/15 transition-colors flex items-center justify-center gap-1.5';
+        if (tentWrap) tentWrap.classList.add('opacity-55');
+        if (headerLabel) headerLabel.textContent = 'Harvested Plants';
+      } else {
+        activeBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold bg-emerald-700 text-white transition-colors flex items-center justify-center gap-1.5 shadow-xs';
+        harvestedBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold text-stone-700 dark:text-stone-300 hover:bg-[#a68246]/15 transition-colors flex items-center justify-center gap-1.5';
+        if (tentWrap) tentWrap.classList.remove('opacity-55');
+        if (headerLabel) headerLabel.textContent = 'All Active Plants';
+      }
+    }
+
     function renderStagePills() {
       const container = document.getElementById('stage-filter-pills');
       if (!container) return;
       const tentScoped = selectedTentId === 'ALL'
-        ? growData.plants
-        : growData.plants.filter(p => p.tentId === selectedTentId);
+        ? growData.plants.filter(p => !isPlantHarvested(p))
+        : growData.plants.filter(p => !isPlantHarvested(p) && p.tentId === selectedTentId);
 
-      container.innerHTML = STAGES.map(stage => {
+      const harvestedTotal = growData.plants.filter(p => isPlantHarvested(p)).length;
+
+      const pillsHtml = ACTIVE_STAGES.map(stage => {
         const count = stage === 'ALL'
           ? tentScoped.length
           : tentScoped.filter(p => p.stage === stage).length;
-        const active = selectedStage === stage;
+        const active = plantTabMode === 'ACTIVE' && selectedStage === stage;
         const shortLabel = stage === 'Drying/Curing' ? 'Dry/Cure' : stage === 'Vegetative' ? 'Veg' : stage === 'Flowering' ? 'Flower' : stage;
         return `
           <button type="button" onclick="setSelectedStage('${stage}')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition-colors flex items-center gap-1 ${
@@ -1387,7 +1577,21 @@
             <span class="opacity-80">(${count})</span>
           </button>
         `;
-      }).join('');
+      });
+
+      const harvestedActive = plantTabMode === 'HARVESTED';
+      pillsHtml.push(`
+        <button type="button" onclick="setSelectedStage('Harvested')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition-colors flex items-center gap-1 ${
+          harvestedActive
+            ? 'bg-[#9a7432] text-white border-[#d4af64]'
+            : 'bg-white dark:bg-[#1a1816] text-stone-700 dark:text-stone-300 border-[#a68246]/30 hover:border-[#d4af64]'
+        }">
+          <span>Harvested</span>
+          <span class="opacity-80">(${harvestedTotal})</span>
+        </button>
+      `);
+
+      container.innerHTML = pillsHtml.join('');
     }
 
     function renderMobileSpotlight() {
@@ -1408,7 +1612,9 @@
       }
 
       const tent = growData.tents.find(t => t.id === plant.tentId);
-      const ageDays = getPlantAgeDays(plant.startDate);
+      const harvested = isPlantHarvested(plant);
+      const ageDays = getPlantAgeDays(plant.startDate, harvested ? plant.harvestDate : null);
+      const weightChip = formatHarvestSummaryShort(plant);
       const recentLogs = growData.logs
         .filter(l => l.plantId === plant.id)
         .sort((a, b) => String(b.date).localeCompare(String(a.date)))
@@ -1430,6 +1636,7 @@
                   <h2 class="text-sm font-extrabold truncate">${escapeHtml(plant.name)}</h2>
                   <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-700/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Day ${ageDays}</span>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${getStageBadgeClass(plant.stage)}">${escapeHtml(plant.stage)}</span>
+                  ${weightChip ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#a68246]/20 text-[#7c5c26] dark:text-[#d4af64]">${escapeHtml(weightChip)}</span>` : ''}
                 </div>
                 <p class="text-[11px] text-stone-500 dark:text-stone-400 truncate mt-0.5">${escapeHtml(plant.strain)}</p>
               </div>
@@ -1439,10 +1646,14 @@
               </div>
             </div>
             <p class="text-[11px] text-stone-600 dark:text-stone-300 mt-1">
-              Tent: <span class="font-semibold">${escapeHtml(tent?.name || 'None')}</span> • Started ${escapeHtml(plant.startDate)}
+              ${harvested
+                ? `Harvested${plant.harvestDate ? ` ${escapeHtml(plant.harvestDate)}` : ''} • Started ${escapeHtml(plant.startDate)}${tent ? ` • Last Tent: ${escapeHtml(tent.name)}` : ''}`
+                : `Tent: <span class="font-semibold">${escapeHtml(tent?.name || 'None')}</span> • Started ${escapeHtml(plant.startDate)}`
+              }
               ${plant.medium ? ` • ${escapeHtml(plant.medium)}` : ''}
             </p>
-            ${plant.notes ? `<p class="text-[11px] text-[#7c5c26] dark:text-[#d4af64] mt-0.5 truncate">${escapeHtml(plant.notes)}</p>` : ''}
+            ${plant.dryCureNotes ? `<p class="text-[11px] text-[#7c5c26] dark:text-[#d4af64] mt-0.5">Cure: ${escapeHtml(plant.dryCureNotes)}</p>` : ''}
+            ${plant.notes ? `<p class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5 truncate">${escapeHtml(plant.notes)}</p>` : ''}
           </div>
         </div>
         ${recentLogs.length ? `
@@ -1459,6 +1670,8 @@
     }
 
     function renderSidebar() {
+      renderTabButtons();
+
       const tentFilter = document.getElementById('tent-filter');
       tentFilter.innerHTML = '<option value="ALL">All Tents</option>' +
         growData.tents.map(t => `<option value="${t.id}" ${t.id === selectedTentId ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('');
@@ -1471,22 +1684,40 @@
       const listEl = document.getElementById('plant-list');
 
       if (selectedPlantId === 'ALL') {
-        badge.textContent = selectedStage === 'ALL' ? 'Showing all' : selectedStage;
-        if (filterPill) {
-          const tentName = selectedTentId === 'ALL' ? '' : (growData.tents.find(t => t.id === selectedTentId)?.name || '');
-          const parts = [tentName, selectedStage !== 'ALL' ? selectedStage : ''].filter(Boolean);
-          filterPill.textContent = parts.length ? parts.join(' • ') : 'All Plants';
+        if (plantTabMode === 'HARVESTED') {
+          badge.textContent = 'Harvested records';
+          if (filterPill) filterPill.textContent = 'Harvested Plants';
+        } else {
+          badge.textContent = selectedStage === 'ALL' ? 'Showing all' : selectedStage;
+          if (filterPill) {
+            const tentName = selectedTentId === 'ALL' ? '' : (growData.tents.find(t => t.id === selectedTentId)?.name || '');
+            const parts = [tentName, selectedStage !== 'ALL' ? selectedStage : ''].filter(Boolean);
+            filterPill.textContent = parts.length ? parts.join(' • ') : 'All Plants';
+          }
         }
       } else {
         const chosen = growData.plants.find(p => p.id === selectedPlantId);
-        badge.textContent = chosen ? `${chosen.name} • Day ${getPlantAgeDays(chosen.startDate)}` : 'Showing all';
-        if (filterPill) filterPill.textContent = chosen ? `${chosen.name} (Day ${getPlantAgeDays(chosen.startDate)})` : 'All Plants';
+        const ageVal = chosen ? getPlantAgeDays(chosen.startDate, isPlantHarvested(chosen) ? chosen.harvestDate : null) : 1;
+        badge.textContent = chosen ? `${chosen.name} • Day ${ageVal}` : 'Showing all';
+        if (filterPill) filterPill.textContent = chosen ? `${chosen.name} (Day ${ageVal})` : 'All Plants';
+      }
+
+      if (!filteredPlants.length) {
+        listEl.innerHTML = plantTabMode === 'HARVESTED'
+          ? `<p class="text-xs text-stone-500 dark:text-stone-400 py-3">No harvested plants yet. Change a plant's stage to Harvested to archive its records here.</p>`
+          : `<p class="text-xs text-stone-500 dark:text-stone-400 py-3">No active plants match this filter.</p>`;
+        return;
       }
 
       listEl.innerHTML = filteredPlants.map(plant => {
         const tent = growData.tents.find(t => t.id === plant.tentId);
-        const ageDays = getPlantAgeDays(plant.startDate);
+        const harvested = isPlantHarvested(plant);
+        const ageDays = getPlantAgeDays(plant.startDate, harvested ? plant.harvestDate : null);
         const isSelected = selectedPlantId === plant.id;
+        const yieldTag = formatHarvestSummaryShort(plant);
+        const secondaryText = harvested
+          ? (yieldTag || (tent?.name ? `Last: ${tent.name}` : 'Harvested'))
+          : (tent?.name || '');
         return `
           <button type="button" onclick="setSelectedPlant('${plant.id}')" class="shrink-0 sm:shrink w-52 sm:w-full text-left p-2 sm:p-2.5 rounded-xl border transition-all flex items-center gap-2.5 sm:gap-3 ${
             isSelected
@@ -1506,7 +1737,7 @@
               </div>
               <div class="flex items-center gap-1.5 mt-0.5">
                 <span class="text-[10px] font-bold px-1.5 py-0.2 rounded border ${getStageBadgeClass(plant.stage)}">${escapeHtml(plant.stage)}</span>
-                <span class="text-[10px] text-stone-500 dark:text-stone-400 truncate">${escapeHtml(tent?.name || '')}</span>
+                <span class="text-[10px] text-stone-500 dark:text-stone-400 truncate">${escapeHtml(secondaryText)}</span>
               </div>
             </div>
           </button>
@@ -1638,8 +1869,57 @@
       document.getElementById('calendar-grid').innerHTML = cellsHtml;
     }
 
+    function renderHarvestCard(singlePlant) {
+      const card = document.getElementById('detail-harvest-card');
+      const metricsEl = document.getElementById('detail-harvest-metrics');
+      const notesEl = document.getElementById('detail-harvest-cure-notes');
+      if (!card || !metricsEl || !notesEl) return;
+
+      if (!singlePlant) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      const unit = singlePlant.weightUnit || 'g';
+      const hasWet = singlePlant.wetWeight !== null && singlePlant.wetWeight !== undefined && singlePlant.wetWeight !== '';
+      const hasDry = singlePlant.dryWeight !== null && singlePlant.dryWeight !== undefined && singlePlant.dryWeight !== '';
+      const hasHarvestDate = Boolean(singlePlant.harvestDate);
+      const hasCureNotes = Boolean(singlePlant.dryCureNotes);
+
+      if (!isPlantHarvested(singlePlant) && !hasWet && !hasDry && !hasCureNotes) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      card.classList.remove('hidden');
+
+      const chips = [];
+      if (hasWet) {
+        chips.push(`<span class="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-[#1a1816] border border-[#a68246]/30 font-semibold">Wet: <strong class="text-emerald-700 dark:text-emerald-400">${escapeHtml(singlePlant.wetWeight)} ${escapeHtml(unit)}</strong></span>`);
+      }
+      if (hasDry) {
+        chips.push(`<span class="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-[#1a1816] border border-[#a68246]/30 font-semibold">Dry: <strong class="text-[#7c5c26] dark:text-[#d4af64]">${escapeHtml(singlePlant.dryWeight)} ${escapeHtml(unit)}</strong></span>`);
+      }
+      if (hasWet && hasDry && Number(singlePlant.wetWeight) > 0) {
+        const pct = Math.round((Number(singlePlant.dryWeight) / Number(singlePlant.wetWeight)) * 100);
+        chips.push(`<span class="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-[#1a1816] border border-[#a68246]/30 font-semibold">Retention: <strong>${pct}%</strong></span>`);
+      }
+      if (hasHarvestDate) {
+        chips.push(`<span class="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-[#1a1816] border border-[#a68246]/30 font-semibold">Harvested: <strong>${escapeHtml(singlePlant.harvestDate)}</strong></span>`);
+      }
+
+      metricsEl.innerHTML = chips.length
+        ? chips.join('')
+        : `<span class="text-stone-500 dark:text-stone-400">No harvest weight recorded yet — click Edit Harvest to log wet/dry yield.</span>`;
+
+      notesEl.textContent = hasCureNotes
+        ? `Dry & Cure Notes: ${singlePlant.dryCureNotes}`
+        : 'No dry/cure notes added yet.';
+    }
+
     function renderDetailPanel() {
       const editBtn = document.getElementById('edit-selected-plant-btn');
+      const reactivateBtn = document.getElementById('reactivate-selected-plant-btn');
       const titleEl = document.getElementById('detail-plant-title');
       const metaEl = document.getElementById('detail-plant-meta');
       const extraEl = document.getElementById('detail-plant-extra');
@@ -1654,19 +1934,34 @@
 
       if (singlePlant) {
         const tent = growData.tents.find(t => t.id === singlePlant.tentId);
-        const ageDays = getPlantAgeDays(singlePlant.startDate);
+        const harvested = isPlantHarvested(singlePlant);
+        const ageDays = getPlantAgeDays(singlePlant.startDate, harvested ? singlePlant.harvestDate : null);
         titleEl.textContent = `${singlePlant.name} • Day ${ageDays}`;
         metaEl.textContent = `${singlePlant.strain} • ${singlePlant.stage} • Started ${singlePlant.startDate}`;
         editBtn.classList.remove('hidden');
+        reactivateBtn.classList.toggle('hidden', !harvested);
         extraEl.classList.remove('hidden');
-        extraEl.textContent = `Tent: ${tent?.name || 'None'} • Medium: ${singlePlant.medium || 'Not set'}${singlePlant.notes ? ` • Notes: ${singlePlant.notes}` : ''}`;
+        const tentText = harvested
+          ? (tent?.name ? `Harvested (Last Tent: ${tent.name})` : 'Harvested (Off-Tent)')
+          : `Tent: ${tent?.name || 'None'}`;
+        extraEl.textContent = `${tentText} • Medium: ${singlePlant.medium || 'Not set'}${singlePlant.notes ? ` • Notes: ${singlePlant.notes}` : ''}`;
+      } else if (plantTabMode === 'HARVESTED') {
+        titleEl.textContent = 'Harvested Plants Archive';
+        metaEl.textContent = 'Full records, harvest weights, dry/cure notes, growth charts, and logs.';
+        editBtn.classList.add('hidden');
+        reactivateBtn.classList.add('hidden');
+        extraEl.classList.add('hidden');
+        extraEl.textContent = '';
       } else {
         titleEl.textContent = 'All Plants Overview';
         metaEl.textContent = 'Select a plant to inspect its profile photo, growth chart, and logs.';
         editBtn.classList.add('hidden');
+        reactivateBtn.classList.add('hidden');
         extraEl.classList.add('hidden');
         extraEl.textContent = '';
       }
+
+      renderHarvestCard(singlePlant);
 
       const relevantIds = new Set(plantsToShow.map(p => p.id));
       const scopedLogs = growData.logs.filter(l => relevantIds.has(l.plantId));
@@ -1694,7 +1989,7 @@
         ? photos.map(p => `
             <div class="rounded-xl overflow-hidden border border-[#a68246]/35 bg-[#121110]">
               <img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" class="w-full h-28 object-cover" />
-              <p class="px-2 py-1.5 text-[11px] font-semibold truncate text-stone-100">${escapeHtml(p.name)} • Day ${getPlantAgeDays(p.startDate)}</p>
+              <p class="px-2 py-1.5 text-[11px] font-semibold truncate text-stone-100">${escapeHtml(p.name)} • Day ${getPlantAgeDays(p.startDate, isPlantHarvested(p) ? p.harvestDate : null)}</p>
             </div>
           `).join('')
         : `<p class="col-span-2 text-xs text-stone-500 dark:text-stone-400">No plant photos on this device yet.</p>`;
@@ -1719,14 +2014,17 @@
       handleImageUpload,
       handlePhotoUrlInput,
       clearPlantPhoto,
+      toggleHarvestFieldsInModal,
       openPlantModal,
       openPlantModalById,
       editSelectedPlant,
+      reactivateSelectedPlant,
       savePlant,
       deleteCurrentEditingPlant,
       openTentModal,
       addTent,
       removeTent,
+      setPlantTabMode,
       setSelectedTent,
       setSelectedStage,
       setSelectedPlant,
