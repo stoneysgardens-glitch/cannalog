@@ -201,23 +201,31 @@
       </section>
 
       <header class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#a68246]/25">
-        <div>
+        <div class="space-y-1.5 min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 id="calendar-month-title" class="text-lg sm:text-2xl font-extrabold tracking-tight">Month Year</h1>
             <span id="calendar-filter-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-700/15 text-emerald-700 dark:text-emerald-300 border border-emerald-600/25">All Plants</span>
           </div>
-          <p class="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 mt-0.5">Tap any date to record feedings, training, height checks, VPD/environment, or stage updates.</p>
-          <div id="calendar-milestone-legend" class="hidden flex-wrap items-center gap-2 mt-2 text-[10px] font-bold"></div>
+          <div class="flex items-center gap-1 flex-wrap bg-[#f3ece0] dark:bg-[#23201d] p-1 rounded-xl border border-[#a68246]/30 w-fit" role="group" aria-label="Calendar timeframe">
+            <button type="button" data-cal-view="DAY" onclick="setCalendarViewMode('DAY')" class="cal-view-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">Day</button>
+            <button type="button" data-cal-view="WEEK" onclick="setCalendarViewMode('WEEK')" class="cal-view-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">Week</button>
+            <button type="button" data-cal-view="MONTH" onclick="setCalendarViewMode('MONTH')" class="cal-view-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">Month</button>
+            <button type="button" data-cal-view="3M" onclick="setCalendarViewMode('3M')" class="cal-view-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">3M</button>
+            <button type="button" data-cal-view="6M" onclick="setCalendarViewMode('6M')" class="cal-view-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">6M</button>
+            <button type="button" data-cal-view="12M" onclick="setCalendarViewMode('12M')" class="cal-view-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">12M</button>
+          </div>
+          <p class="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400">Tap any date to record feedings, training, height checks, VPD/environment, or stage updates.</p>
+          <div id="calendar-milestone-legend" class="hidden flex-wrap items-center gap-2 pt-0.5 text-[10px] font-bold"></div>
         </div>
-        <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button type="button" onclick="changeMonth(-1)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 hover:border-[#d4af64] text-xs font-semibold">Prev</button>
           <button type="button" onclick="goToCurrentMonth()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 hover:border-[#d4af64] text-xs font-semibold">Today</button>
           <button type="button" onclick="changeMonth(1)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 hover:border-[#d4af64] text-xs font-semibold">Next</button>
         </div>
       </header>
 
-      <section class="rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 overflow-hidden shadow-sm">
-        <div class="grid grid-cols-7 bg-[#f3ece0] dark:bg-[#23201d] border-b border-[#a68246]/25 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">
+      <section id="calendar-container" class="rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 overflow-hidden shadow-sm">
+        <div id="calendar-weekday-header" class="grid grid-cols-7 bg-[#f3ece0] dark:bg-[#23201d] border-b border-[#a68246]/25 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">
           <div class="py-2 sm:py-2.5 text-center">Sun</div>
           <div class="py-2 sm:py-2.5 text-center">Mon</div>
           <div class="py-2 sm:py-2.5 text-center">Tue</div>
@@ -777,10 +785,12 @@
       PROFILES: 'cultidate_user_profiles_v1',
       ACTIVE_USER: 'cultidate_active_user_id_v1',
       THEME: 'cultidate_theme_v1',
-      CLOUD_CFG: 'cultidate_cloud_config_v1'
+      CLOUD_CFG: 'cultidate_cloud_config_v1',
+      CAL_VIEW: 'cultidate_calendar_view_v1'
     };
 
     const ACTIVE_STAGES = ['ALL', 'Seedling', 'Vegetative', 'Flowering', 'Drying/Curing'];
+    const CALENDAR_VIEWS = ['DAY', 'WEEK', 'MONTH', '3M', '6M', '12M'];
 
     const memoryStorage = new Map();
     function readStorage(key) {
@@ -820,6 +830,24 @@
       const enc = new TextEncoder().encode(`${salt}:${password}`);
       const buf = await crypto.subtle.digest('SHA-256', enc);
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function formatLocalDateIso(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseIsoDateLocal(dateStr) {
+      if (!dateStr) return new Date();
+      const parts = String(dateStr).slice(0, 10).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return new Date();
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function addDaysToDateLocal(dateObj, daysToAdd) {
+      return new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + daysToAdd);
     }
 
     function addDaysToIso(dateStr, daysToAdd) {
@@ -933,26 +961,28 @@
       return map;
     }
 
+    function getEffectiveHighlightCutoff(plant, todayStr) {
+      const harvested = isPlantHarvested(plant);
+      const harvestDate = harvested && plant?.harvestDate ? String(plant.harvestDate).slice(0, 10) : '';
+      if (harvestDate) {
+        return harvestDate < todayStr ? harvestDate : todayStr;
+      }
+      return todayStr;
+    }
+
     function getPlantPhaseForDate(plant, dateStr, todayStr = null) {
       if (!plant || !plant.startDate || !dateStr) return null;
       const start = String(plant.startDate).slice(0, 10);
       if (dateStr < start) return null;
 
-      const referenceToday = todayStr || new Date().toISOString().slice(0, 10);
-      if (dateStr > referenceToday) return null;
+      const referenceToday = todayStr || formatLocalDateIso(new Date());
+      const cutoff = getEffectiveHighlightCutoff(plant, referenceToday);
+      if (dateStr > cutoff) return null;
 
       const vegStart = plant.vegStartDate || (plant.stage === 'Vegetative' ? start : '');
       const flowerStart = plant.flowerStartDate || (plant.stage === 'Flowering' ? start : '');
-      const harvestDate = plant.harvestDate || '';
-      const isHarvested = isPlantHarvested(plant);
       const isDryCure = plant.stage === 'Drying/Curing';
 
-      if (harvestDate && dateStr >= harvestDate) {
-        return 'Harvested';
-      }
-      if (isHarvested && !harvestDate) {
-        return 'Harvested';
-      }
       if (isDryCure && (!flowerStart || dateStr >= flowerStart)) {
         return 'Drying/Curing';
       }
@@ -1112,6 +1142,7 @@
     let profiles = [];
     let currentUser = null;
     let viewDate = new Date();
+    let calendarViewMode = 'MONTH';
     let plantTabMode = 'ACTIVE';
     let selectedTentId = 'ALL';
     let selectedStage = 'ALL';
@@ -1138,6 +1169,20 @@
       const cleanUser = normalizeKeyPart(uname, 'grower');
       const cleanSync = normalizeKeyPart(syncId, 'cultidate-ec090-main');
       return `cultidate_vault_${cleanUser}_${cleanSync}`;
+    }
+
+    function loadCalendarViewPreference() {
+      const saved = readStorage(STORAGE_KEYS.CAL_VIEW);
+      if (saved && CALENDAR_VIEWS.includes(saved)) {
+        calendarViewMode = saved;
+      }
+    }
+
+    function setCalendarViewMode(mode) {
+      if (!CALENDAR_VIEWS.includes(mode)) return;
+      calendarViewMode = mode;
+      writeStorage(STORAGE_KEYS.CAL_VIEW, mode);
+      renderCalendar();
     }
 
     function loadCloudConfig() {
@@ -1409,7 +1454,7 @@
     });
 
     function getDefaultDemoData() {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = formatLocalDateIso(new Date());
       return {
         tents: [
           { id: 'tent_1', name: 'Veg Tent A', color: '#16a34a' },
@@ -1724,7 +1769,7 @@
 
     function handleStageSelectChange() {
       const stage = document.getElementById('plant-stage')?.value;
-      const today = new Date().toISOString().slice(0, 10);
+      const today = formatLocalDateIso(new Date());
       const vegInput = document.getElementById('plant-veg-start-date');
       const flowerInput = document.getElementById('plant-flower-start-date');
 
@@ -1745,7 +1790,7 @@
       const show = stage === 'Harvested' || stage === 'Drying/Curing';
       section.classList.toggle('hidden', !show);
       if (stage === 'Harvested' && harvestDateInput && !harvestDateInput.value) {
-        harvestDateInput.value = new Date().toISOString().slice(0, 10);
+        harvestDateInput.value = formatLocalDateIso(new Date());
       }
     }
 
@@ -1755,7 +1800,7 @@
         '<option value="">No Tent (Harvested / Off-Tent)</option>' +
         growData.tents.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
 
-      const defaultStart = new Date().toISOString().slice(0, 10);
+      const defaultStart = formatLocalDateIso(new Date());
       const defaultStage = plant?.stage || (plantTabMode === 'HARVESTED' ? 'Harvested' : 'Vegetative');
 
       document.getElementById('plant-modal-title').textContent = plant ? 'Edit Plant' : 'Add New Plant';
@@ -1797,7 +1842,7 @@
       const plant = growData.plants.find(p => p.id === plantId);
       if (!plant || !canStartPlantVeg(plant)) return;
 
-      const today = new Date().toISOString().slice(0, 10);
+      const today = formatLocalDateIso(new Date());
       const vegTent = growData.tents.find(t => /veg/i.test(t.name));
 
       growData.plants = growData.plants.map(p => {
@@ -1844,7 +1889,7 @@
       const plant = growData.plants.find(p => p.id === plantId);
       if (!plant || !canFlipPlantToFlower(plant)) return;
 
-      const today = new Date().toISOString().slice(0, 10);
+      const today = formatLocalDateIso(new Date());
       const { vegDay } = getPhaseDaySummary(plant);
       const flowerTent = growData.tents.find(t => /flower/i.test(t.name));
 
@@ -1898,7 +1943,7 @@
       const plant = growData.plants.find(p => p.id === plantId);
       if (!plant || !canHarvestPlant(plant)) return;
 
-      const today = new Date().toISOString().slice(0, 10);
+      const today = formatLocalDateIso(new Date());
       const { flowerDay } = getPhaseDaySummary(plant);
 
       growData.plants = growData.plants.map(p => {
@@ -2001,7 +2046,7 @@
         wetWeight: wetRaw !== '' ? Number(wetRaw) : null,
         dryWeight: dryRaw !== '' ? Number(dryRaw) : null,
         weightUnit: document.getElementById('plant-weight-unit').value || 'g',
-        harvestDate: harvestDateRaw || (stageVal === 'Harvested' ? new Date().toISOString().slice(0, 10) : ''),
+        harvestDate: harvestDateRaw || (stageVal === 'Harvested' ? formatLocalDateIso(new Date()) : ''),
         dryCureNotes: document.getElementById('plant-dry-cure-notes').value.trim(),
         photo: photoValue,
         updatedAt: new Date().toISOString()
@@ -2119,7 +2164,7 @@
     }
 
     function openTodayQuickLog() {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = formatLocalDateIso(new Date());
       openDayLogModal(today);
     }
 
@@ -2269,7 +2314,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `cultidate-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `cultidate-${formatLocalDateIso(new Date())}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -2286,7 +2331,19 @@
     }
 
     function changeMonth(delta) {
-      viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + delta, 1);
+      if (calendarViewMode === 'DAY') {
+        viewDate = addDaysToDateLocal(viewDate, delta);
+      } else if (calendarViewMode === 'WEEK') {
+        viewDate = addDaysToDateLocal(viewDate, delta * 7);
+      } else if (calendarViewMode === '3M') {
+        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + delta * 3, 1);
+      } else if (calendarViewMode === '6M') {
+        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + delta * 6, 1);
+      } else if (calendarViewMode === '12M') {
+        viewDate = new Date(viewDate.getFullYear() + delta, viewDate.getMonth(), 1);
+      } else {
+        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + delta, 1);
+      }
       renderCalendar();
     }
 
@@ -2756,15 +2813,191 @@
         .join('');
     }
 
+    function updateCalendarViewButtons() {
+      document.querySelectorAll('.cal-view-btn').forEach(btn => {
+        const mode = btn.getAttribute('data-cal-view');
+        const isActive = mode === calendarViewMode;
+        btn.className = 'cal-view-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ' + (
+          isActive
+            ? 'bg-emerald-700 text-white shadow-xs'
+            : 'text-stone-700 dark:text-stone-300 hover:bg-[#a68246]/15'
+        );
+      });
+    }
+
+    function getDayCellData(dateObj, todayStr, selectedPlant, milestoneMap, visiblePlantIds, compact = false) {
+      const dateStr = formatLocalDateIso(dateObj);
+      const isToday = dateStr === todayStr;
+      const dayNumber = dateObj.getDate();
+
+      const dayLogs = growData.logs.filter(l => {
+        if (l.date !== dateStr) return false;
+        if (!visiblePlantIds.has(l.plantId)) return false;
+        if (selectedPlantId !== 'ALL' && l.plantId !== selectedPlantId) return false;
+        return true;
+      });
+
+      const dayPhase = selectedPlant ? getPlantPhaseForDate(selectedPlant, dateStr, todayStr) : null;
+      const phaseDayBadge = selectedPlant && dayPhase ? getPhaseDayBadgeForDate(selectedPlant, dateStr, dayPhase) : null;
+      const dayMilestones = milestoneMap.get(dateStr) || [];
+      const hasMarkedDay = dayMilestones.length > 0 || dayLogs.length > 0;
+      const totalMarkers = dayMilestones.length + dayLogs.length;
+
+      const phaseSpanClass = dayPhase ? getPhaseSpanCellClass(dayPhase) : 'hover:bg-[#faf7f2] dark:hover:bg-[#23201d]/80';
+      const ringClass = isToday
+        ? 'ring-1 ring-inset ring-emerald-500/55'
+        : (dayMilestones.length ? 'ring-1 ring-inset ring-[#d4af64]/45' : '');
+
+      const logCountPillHtml = dayLogs.length
+        ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30" title="${escapeHtml(`${dayLogs.length} log(s) on ${dateStr}`)}">${dayLogs.length}</span>`
+        : '';
+
+      let rightBadgeHtml = '';
+      if (phaseDayBadge) {
+        rightBadgeHtml = `
+          <div class="flex items-center gap-1 shrink-0">
+            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${phaseDayBadge.cls}" title="${escapeHtml(`${selectedPlant.name} • ${dayPhase} ${phaseDayBadge.text}`)}">${escapeHtml(phaseDayBadge.text)}</span>
+            ${logCountPillHtml}
+          </div>
+        `;
+      } else if (totalMarkers) {
+        rightBadgeHtml = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300 shrink-0">${totalMarkers}</span>`;
+      }
+
+      if (compact) {
+        return `
+          <div onclick="openDayLogModal('${dateStr}')" title="${escapeHtml(selectedPlant && dayPhase ? `${selectedPlant.name} — ${dayPhase}${phaseDayBadge ? ` (${phaseDayBadge.text})` : ''} (${dateStr})` : dateStr)}" class="min-h-[46px] sm:min-h-[54px] p-1 cursor-pointer transition-colors flex flex-col justify-between ${phaseSpanClass} ${ringClass}">
+            <div class="flex items-center justify-between gap-0.5">
+              <span class="text-[10px] font-bold leading-none ${isToday ? 'px-1 py-0.5 rounded bg-emerald-700 text-white' : (hasMarkedDay ? 'underline decoration-[#d4af64]/70 underline-offset-2' : '')}">${dayNumber}</span>
+              ${phaseDayBadge ? `<span class="text-[9px] font-extrabold px-1 rounded border leading-tight ${phaseDayBadge.cls}">${escapeHtml(phaseDayBadge.text)}</span>` : ''}
+            </div>
+            <div class="flex items-center justify-between gap-0.5 mt-0.5">
+              ${dayMilestones.length ? `<span class="w-1.5 h-1.5 rounded-full bg-[#d4af64]"></span>` : '<span></span>'}
+              ${dayLogs.length ? `<span class="text-[9px] font-extrabold px-1 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300 leading-tight">${dayLogs.length}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      const milestoneChipsHtml = dayMilestones.map(m =>
+        `<div class="text-[10px] truncate px-1.5 py-0.5 rounded font-bold ${m.badgeClass}" title="${escapeHtml(`${selectedPlant.name}: ${m.label} (${dateStr})`)}">${escapeHtml(m.label)}</div>`
+      ).join('');
+
+      const remainingSlots = Math.max(0, 3 - dayMilestones.length);
+      const logChipsHtml = dayLogs.slice(0, remainingSlots).map(l => {
+        const hVal = normalizeNumberOrNull(l.height);
+        const vpdVal = l.vpd !== undefined && l.vpd !== null ? normalizeNumberOrNull(l.vpd) : calculateLeafVpdKpa(l.tempF, l.rh);
+        const chipLabel = hVal !== null
+          ? `${l.type} (${hVal}")`
+          : (vpdVal !== null ? `${l.type} (${vpdVal} kPa)` : l.type);
+        return `<div class="text-[10px] truncate px-1.5 py-0.5 rounded bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64] font-medium">${escapeHtml(chipLabel)}</div>`;
+      }).join('');
+
+      return `
+        <div onclick="openDayLogModal('${dateStr}')" title="${escapeHtml(selectedPlant && dayPhase ? `${selectedPlant.name} — ${dayPhase}${phaseDayBadge ? ` (${phaseDayBadge.text})` : ''} (${dateStr})` : dateStr)}" class="min-h-[68px] sm:min-h-[96px] p-1.5 sm:p-2 cursor-pointer transition-colors flex flex-col justify-between ${phaseSpanClass} ${ringClass}">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] sm:text-xs font-bold ${isToday ? 'px-1.5 py-0.5 rounded-md bg-emerald-700 text-white' : (hasMarkedDay ? 'underline decoration-[#d4af64]/70 underline-offset-2' : '')}">${dayNumber}</span>
+            ${rightBadgeHtml}
+          </div>
+          <div class="space-y-1 mt-1">
+            ${milestoneChipsHtml}
+            ${logChipsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildMonthGridHtml(year, month, todayStr, selectedPlant, milestoneMap, visiblePlantIds, compact = false) {
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const emptyClass = compact ? 'min-h-[46px] sm:min-h-[54px] p-1' : 'min-h-[68px] sm:min-h-[96px] p-1.5 sm:p-2';
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) {
+        cells += `<div class="${emptyClass} bg-[#faf7f2]/50 dark:bg-[#121110]/45"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        cells += getDayCellData(new Date(year, month, d), todayStr, selectedPlant, milestoneMap, visiblePlantIds, compact);
+      }
+      return cells;
+    }
+
+    function renderDayView(dateStr, todayStr, selectedPlant, milestoneMap, visiblePlantIds) {
+      const headerEl = document.getElementById('calendar-weekday-header');
+      const gridEl = document.getElementById('calendar-grid');
+      if (headerEl) headerEl.classList.add('hidden');
+      if (!gridEl) return;
+
+      gridEl.className = 'p-4 sm:p-5 space-y-4';
+
+      const dayDate = parseIsoDateLocal(dateStr);
+      const isToday = dateStr === todayStr;
+      const dayPhase = selectedPlant ? getPlantPhaseForDate(selectedPlant, dateStr, todayStr) : null;
+      const phaseDayBadge = selectedPlant && dayPhase ? getPhaseDayBadgeForDate(selectedPlant, dateStr, dayPhase) : null;
+      const dayMilestones = milestoneMap.get(dateStr) || [];
+
+      const dayLogs = growData.logs
+        .filter(l => {
+          if (l.date !== dateStr) return false;
+          if (!visiblePlantIds.has(l.plantId)) return false;
+          if (selectedPlantId !== 'ALL' && l.plantId !== selectedPlantId) return false;
+          return true;
+        });
+
+      const phaseSpanClass = dayPhase ? getPhaseSpanCellClass(dayPhase) : 'bg-[#faf7f2]/60 dark:bg-[#23201d]/40';
+
+      gridEl.innerHTML = `
+        <div class="rounded-2xl border border-[#a68246]/30 p-4 ${phaseSpanClass} flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-base sm:text-lg font-extrabold">${escapeHtml(dayDate.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }))}</span>
+              ${isToday ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-700 text-white">Today</span>' : ''}
+              ${phaseDayBadge ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${phaseDayBadge.cls}">${escapeHtml(`${dayPhase} ${phaseDayBadge.text}`)}</span>` : ''}
+            </div>
+            <p class="text-xs text-stone-600 dark:text-stone-400">${dayLogs.length} log entry${dayLogs.length === 1 ? '' : 's'} • ${dayMilestones.length} milestone${dayMilestones.length === 1 ? '' : 's'}</p>
+          </div>
+          <button type="button" onclick="openDayLogModal('${dateStr}')" class="px-3.5 py-2 rounded-xl guild-btn-primary text-white text-xs font-semibold shadow-xs">
+            + Add Log on This Day
+          </button>
+        </div>
+
+        ${dayMilestones.length ? `
+          <div class="flex flex-wrap gap-2">
+            ${dayMilestones.map(m => `<span class="text-xs font-bold px-2.5 py-1 rounded-lg ${m.badgeClass}">${escapeHtml(m.label)}</span>`).join('')}
+          </div>
+        ` : ''}
+
+        ${dayLogs.length ? `
+          <div class="space-y-2.5">
+            ${dayLogs.map(l => {
+              const pl = growData.plants.find(x => x.id === l.plantId);
+              const hVal = normalizeNumberOrNull(l.height);
+              const envSummary = formatEnvSummary(l);
+              return `
+                <div class="p-3.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs space-y-1">
+                  <div class="flex items-center justify-between gap-2 font-bold">
+                    <span>${escapeHtml(pl?.name || 'Plant')} — ${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}</span>
+                    <button type="button" onclick="deleteDayLog('${l.id}', '${dateStr}')" class="text-rose-600 hover:underline font-semibold text-[11px]">Delete</button>
+                  </div>
+                  ${envSummary ? `<p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">${escapeHtml(envSummary)}</p>` : ''}
+                  ${l.notes ? `<p class="text-stone-600 dark:text-stone-300">${escapeHtml(l.notes)}</p>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `<p class="text-xs text-stone-500 dark:text-stone-400 py-4 text-center">No logs recorded on ${escapeHtml(dateStr)} for the current filter.</p>`}
+      `;
+    }
+
     function renderCalendar() {
+      updateCalendarViewButtons();
+
       const year = viewDate.getFullYear();
       const month = viewDate.getMonth();
-      const todayStr = new Date().toISOString().slice(0, 10);
-
-      document.getElementById('calendar-month-title').textContent = viewDate.toLocaleDateString(undefined, {
-        month: 'long',
-        year: 'numeric'
-      });
+      const todayStr = formatLocalDateIso(new Date());
+      const titleEl = document.getElementById('calendar-month-title');
+      const headerEl = document.getElementById('calendar-weekday-header');
+      const gridEl = document.getElementById('calendar-grid');
 
       const selectedPlant = selectedPlantId !== 'ALL'
         ? growData.plants.find(p => p.id === selectedPlantId) || null
@@ -2773,82 +3006,98 @@
       renderCalendarMilestoneLegend(selectedPlant);
 
       const milestoneMap = selectedPlant ? getPlantMilestonesByDate(selectedPlant) : new Map();
-
-      const firstDay = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
       const visiblePlantIds = new Set(getFilteredPlants().map(p => p.id));
 
-      let cellsHtml = '';
-      for (let i = 0; i < firstDay; i++) {
-        cellsHtml += `<div class="min-h-[68px] sm:min-h-[96px] p-1.5 sm:p-2 bg-[#faf7f2]/50 dark:bg-[#121110]/45"></div>`;
+      if (calendarViewMode === 'DAY') {
+        const iso = formatLocalDateIso(viewDate);
+        if (titleEl) {
+          titleEl.textContent = viewDate.toLocaleDateString(undefined, {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+          });
+        }
+        renderDayView(iso, todayStr, selectedPlant, milestoneMap, visiblePlantIds);
+        return;
       }
 
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const isToday = dateStr === todayStr;
-        const dayLogs = growData.logs.filter(l => {
-          if (l.date !== dateStr) return false;
-          if (!visiblePlantIds.has(l.plantId)) return false;
-          if (selectedPlantId !== 'ALL' && l.plantId !== selectedPlantId) return false;
-          return true;
-        });
+      if (calendarViewMode === 'WEEK') {
+        if (headerEl) headerEl.classList.remove('hidden');
+        if (gridEl) gridEl.className = 'grid grid-cols-7 divide-x divide-[#a68246]/15';
 
-        const dayPhase = selectedPlant ? getPlantPhaseForDate(selectedPlant, dateStr, todayStr) : null;
-        const phaseDayBadge = selectedPlant && dayPhase ? getPhaseDayBadgeForDate(selectedPlant, dateStr, dayPhase) : null;
-        const dayMilestones = milestoneMap.get(dateStr) || [];
-        const hasMarkedDay = dayMilestones.length > 0 || dayLogs.length > 0;
-        const totalMarkers = dayMilestones.length + dayLogs.length;
-
-        const milestoneChipsHtml = dayMilestones.map(m =>
-          `<div class="text-[10px] truncate px-1.5 py-0.5 rounded font-bold ${m.badgeClass}" title="${escapeHtml(`${selectedPlant.name}: ${m.label} (${dateStr})`)}">${escapeHtml(m.label)}</div>`
-        ).join('');
-
-        const remainingSlots = Math.max(0, 3 - dayMilestones.length);
-        const logChipsHtml = dayLogs.slice(0, remainingSlots).map(l => {
-          const hVal = normalizeNumberOrNull(l.height);
-          const vpdVal = l.vpd !== undefined && l.vpd !== null ? normalizeNumberOrNull(l.vpd) : calculateLeafVpdKpa(l.tempF, l.rh);
-          const chipLabel = hVal !== null
-            ? `${l.type} (${hVal}")`
-            : (vpdVal !== null ? `${l.type} (${vpdVal} kPa)` : l.type);
-          return `<div class="text-[10px] truncate px-1.5 py-0.5 rounded bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64] font-medium">${escapeHtml(chipLabel)}</div>`;
-        }).join('');
-
-        const phaseSpanClass = dayPhase ? getPhaseSpanCellClass(dayPhase) : 'hover:bg-[#faf7f2] dark:hover:bg-[#23201d]/80';
-        const ringClass = isToday
-          ? 'ring-1 ring-inset ring-emerald-500/55'
-          : (dayMilestones.length ? 'ring-1 ring-inset ring-[#d4af64]/45' : '');
-
-        const logCountPillHtml = dayLogs.length
-          ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30" title="${escapeHtml(`${dayLogs.length} log(s) on ${dateStr}`)}">${dayLogs.length}</span>`
-          : '';
-
-        let rightBadgeHtml = '';
-        if (phaseDayBadge) {
-          rightBadgeHtml = `
-            <div class="flex items-center gap-1 shrink-0">
-              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${phaseDayBadge.cls}" title="${escapeHtml(`${selectedPlant.name} • ${dayPhase} ${phaseDayBadge.text}`)}">${escapeHtml(phaseDayBadge.text)}</span>
-              ${logCountPillHtml}
-            </div>
-          `;
-        } else if (totalMarkers) {
-          rightBadgeHtml = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300 shrink-0">${totalMarkers}</span>`;
+        const weekStart = addDaysToDateLocal(viewDate, -viewDate.getDay());
+        const weekEnd = addDaysToDateLocal(weekStart, 6);
+        if (titleEl) {
+          const startLabel = weekStart.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+          const endLabel = weekEnd.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+          titleEl.textContent = `${startLabel} – ${endLabel}`;
         }
 
-        cellsHtml += `
-          <div onclick="openDayLogModal('${dateStr}')" title="${escapeHtml(selectedPlant && dayPhase ? `${selectedPlant.name} — ${dayPhase}${phaseDayBadge ? ` (${phaseDayBadge.text})` : ''} (${dateStr})` : dateStr)}" class="min-h-[68px] sm:min-h-[96px] p-1.5 sm:p-2 cursor-pointer transition-colors flex flex-col justify-between ${phaseSpanClass} ${ringClass}">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-[11px] sm:text-xs font-bold ${isToday ? 'px-1.5 py-0.5 rounded-md bg-emerald-700 text-white' : (hasMarkedDay ? 'underline decoration-[#d4af64]/70 underline-offset-2' : '')}">${d}</span>
-              ${rightBadgeHtml}
-            </div>
-            <div class="space-y-1 mt-1">
-              ${milestoneChipsHtml}
-              ${logChipsHtml}
-            </div>
-          </div>
-        `;
+        let weekCells = '';
+        for (let i = 0; i < 7; i++) {
+          weekCells += getDayCellData(addDaysToDateLocal(weekStart, i), todayStr, selectedPlant, milestoneMap, visiblePlantIds, false);
+        }
+        if (gridEl) gridEl.innerHTML = weekCells;
+        return;
       }
 
-      document.getElementById('calendar-grid').innerHTML = cellsHtml;
+      if (calendarViewMode === '3M' || calendarViewMode === '6M' || calendarViewMode === '12M') {
+        const spanMonths = calendarViewMode === '3M' ? 3 : (calendarViewMode === '6M' ? 6 : 12);
+        if (headerEl) headerEl.classList.add('hidden');
+
+        const multiCols = spanMonths === 3 ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3';
+        if (gridEl) gridEl.className = `grid ${multiCols} gap-3.5 p-3.5 sm:p-4 bg-[#faf7f2]/40 dark:bg-[#121110]/30`;
+
+        const firstMonthDate = new Date(year, month, 1);
+        const lastMonthDate = new Date(year, month + spanMonths - 1, 1);
+        if (titleEl) {
+          const startStr = firstMonthDate.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+          const endStr = lastMonthDate.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+          titleEl.textContent = spanMonths === 12
+            ? `${year} (12-Month View)`
+            : `${startStr} – ${endStr} (${spanMonths}M)`;
+        }
+
+        const miniDow = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+          .map(ch => `<div class="py-1 text-center text-[9px] font-bold text-[#7c5c26] dark:text-[#d4af64]">${ch}</div>`)
+          .join('');
+
+        let cardsHtml = '';
+        for (let mOffset = 0; mOffset < spanMonths; mOffset++) {
+          const curM = new Date(year, month + mOffset, 1);
+          const mYear = curM.getFullYear();
+          const mIdx = curM.getMonth();
+          const mLabel = curM.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+          const mCells = buildMonthGridHtml(mYear, mIdx, todayStr, selectedPlant, milestoneMap, visiblePlantIds, true);
+
+          cardsHtml += `
+            <div class="rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 overflow-hidden shadow-2xs">
+              <div class="px-2.5 py-1.5 bg-[#f3ece0] dark:bg-[#23201d] border-b border-[#a68246]/20 flex items-center justify-between">
+                <span class="text-xs font-extrabold">${escapeHtml(mLabel)}</span>
+              </div>
+              <div class="grid grid-cols-7 bg-[#faf7f2] dark:bg-[#23201d]/60 border-b border-[#a68246]/15">${miniDow}</div>
+              <div class="grid grid-cols-7 divide-x divide-y divide-[#a68246]/15">${mCells}</div>
+            </div>
+          `;
+        }
+
+        if (gridEl) gridEl.innerHTML = cardsHtml;
+        return;
+      }
+
+      // Default MONTH view
+      if (headerEl) headerEl.classList.remove('hidden');
+      if (gridEl) gridEl.className = 'grid grid-cols-7 divide-x divide-y divide-[#a68246]/15';
+      if (titleEl) {
+        titleEl.textContent = viewDate.toLocaleDateString(undefined, {
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+      if (gridEl) {
+        gridEl.innerHTML = buildMonthGridHtml(year, month, todayStr, selectedPlant, milestoneMap, visiblePlantIds, false);
+      }
     }
 
     function renderHarvestCard(singlePlant) {
@@ -3044,6 +3293,7 @@
       setSelectedTent,
       setSelectedStage,
       setSelectedPlant,
+      setCalendarViewMode,
       openTodayQuickLog,
       openDayLogModal,
       updateLogVpdPreview,
@@ -3062,6 +3312,7 @@
     });
 
     initTheme();
+    loadCalendarViewPreference();
     migrateLegacyStorage();
     loadCloudConfig();
     applyUrlSyncParam();
