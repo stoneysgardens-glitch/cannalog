@@ -230,12 +230,15 @@
 
       <section id="plant-detail-panel" class="grid grid-cols-1 xl:grid-cols-3 gap-4">
         <div class="xl:col-span-2 rounded-2xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 p-4 sm:p-5 space-y-4">
-          <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 id="detail-plant-title" class="text-base sm:text-lg font-bold">All Plants Overview</h2>
-              <p id="detail-plant-meta" class="text-xs text-stone-500 dark:text-stone-400">Select a plant to inspect its profile photo, growth chart, and logs.</p>
+              <p id="detail-plant-meta" class="text-xs text-stone-500 dark:text-stone-400">Select a plant to inspect its profile photo, phase timeline, growth chart, and logs.</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2 flex-wrap shrink-0">
+              <button type="button" id="flip-flower-selected-btn" onclick="flipSelectedPlantToFlower()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-900 dark:text-[#d4af64] border border-[#d4af64]/55 hover:bg-amber-500/30 transition-colors">
+                Flip to Flower (12/12)
+              </button>
               <button type="button" id="reactivate-selected-plant-btn" onclick="reactivateSelectedPlant()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-700/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 hover:bg-emerald-700/25">
                 Re-activate
               </button>
@@ -245,6 +248,16 @@
             </div>
           </div>
           <div id="detail-plant-extra" class="hidden text-xs rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 px-3 py-2 text-stone-600 dark:text-stone-300 space-y-1"></div>
+
+          <!-- PHASE MILESTONE BREAKDOWN CARD -->
+          <div id="detail-milestone-card" class="hidden rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/30 p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">Phase Milestone Breakdown</h3>
+              <span id="detail-milestone-forecast" class="text-[11px] font-semibold text-stone-500 dark:text-stone-400"></span>
+            </div>
+            <div id="detail-milestone-bar" class="w-full h-2.5 rounded-full overflow-hidden bg-stone-200 dark:bg-[#121110] flex"></div>
+            <div id="detail-milestone-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+          </div>
 
           <div id="detail-harvest-card" class="hidden rounded-xl bg-amber-500/10 dark:bg-[#23201d] border border-[#d4af64]/45 p-3.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -760,6 +773,14 @@
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
+    function addDaysToIso(dateStr, daysToAdd) {
+      if (!dateStr) return '';
+      const parts = String(dateStr).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return '';
+      const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + daysToAdd));
+      return d.toISOString().slice(0, 10);
+    }
+
     function getDaysBetween(startDateStr, endDateStr = null) {
       if (!startDateStr) return null;
       const parts = String(startDateStr).split('-').map(Number);
@@ -785,13 +806,15 @@
     }
 
     function getPhaseDaySummary(plant) {
-      if (!plant) return { vegDay: null, flowerDay: null, badgeText: '' };
+      if (!plant) return { seedlingDays: null, vegDay: null, flowerDay: null, badgeText: '' };
       const harvested = isPlantHarvested(plant);
       const endRef = harvested ? plant.harvestDate : null;
 
       const vegStart = plant.vegStartDate || (plant.stage === 'Vegetative' ? plant.startDate : '');
       const flowerStart = plant.flowerStartDate || (plant.stage === 'Flowering' ? plant.startDate : '');
 
+      const seedlingEnd = vegStart || flowerStart || endRef;
+      const seedlingDays = plant.startDate ? getDaysBetween(plant.startDate, seedlingEnd) : null;
       const vegDay = vegStart ? getDaysBetween(vegStart, flowerStart || endRef) : null;
       const flowerDay = flowerStart ? getDaysBetween(flowerStart, endRef) : null;
 
@@ -806,7 +829,12 @@
         badgeText = `Veg Day ${vegDay}`;
       }
 
-      return { vegDay, flowerDay, badgeText };
+      return { seedlingDays, vegDay, flowerDay, badgeText };
+    }
+
+    function canFlipPlantToFlower(plant) {
+      if (!plant) return false;
+      return plant.stage === 'Seedling' || plant.stage === 'Vegetative';
     }
 
     function isPlantHarvested(plant) {
@@ -1508,6 +1536,54 @@
       openPlantModalById(selectedPlantId);
     }
 
+    async function flipPlantToFlower(plantId) {
+      const plant = growData.plants.find(p => p.id === plantId);
+      if (!plant || !canFlipPlantToFlower(plant)) return;
+
+      const today = new Date().toISOString().slice(0, 10);
+      const { vegDay } = getPhaseDaySummary(plant);
+      const flowerTent = growData.tents.find(t => /flower/i.test(t.name));
+
+      growData.plants = growData.plants.map(p => {
+        if (p.id !== plantId) return p;
+        return {
+          ...p,
+          stage: 'Flowering',
+          flowerStartDate: today,
+          tentId: flowerTent ? flowerTent.id : p.tentId,
+          updatedAt: new Date().toISOString()
+        };
+      });
+
+      growData.logs.push({
+        id: `log_${Date.now()}`,
+        date: today,
+        plantId,
+        type: 'Stage Change',
+        height: null,
+        notes: vegDay
+          ? `Flipped to 12/12 Flower after ${vegDay} days in Vegetative.`
+          : 'Flipped to 12/12 Flower.',
+        updatedAt: new Date().toISOString()
+      });
+
+      if (selectedStage !== 'ALL') {
+        selectedStage = 'Flowering';
+      }
+      if (flowerTent && selectedTentId !== 'ALL') {
+        selectedTentId = flowerTent.id;
+      }
+
+      saveLocalGrowData();
+      renderAll();
+      await pushLocalDataToCloud();
+    }
+
+    async function flipSelectedPlantToFlower() {
+      if (selectedPlantId === 'ALL') return;
+      await flipPlantToFlower(selectedPlantId);
+    }
+
     async function reactivateSelectedPlant() {
       if (selectedPlantId === 'ALL') return;
       const plant = growData.plants.find(p => p.id === selectedPlantId);
@@ -1956,6 +2032,7 @@
       const ageDays = getPlantAgeDays(plant.startDate, harvested ? plant.harvestDate : null);
       const { vegDay, flowerDay, badgeText } = getPhaseDaySummary(plant);
       const weightChip = formatHarvestSummaryShort(plant);
+      const showFlip = canFlipPlantToFlower(plant);
       const recentLogs = growData.logs
         .filter(l => l.plantId === plant.id)
         .sort((a, b) => String(b.date).localeCompare(String(a.date)))
@@ -1983,6 +2060,7 @@
                 <p class="text-[11px] text-stone-500 dark:text-stone-400 truncate mt-0.5">${escapeHtml(plant.strain)}</p>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
+                ${showFlip ? `<button type="button" onclick="flipPlantToFlower('${plant.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-900 dark:text-[#d4af64] border border-[#d4af64]/50">Flip 12/12</button>` : ''}
                 <button type="button" onclick="openPlantModalById('${plant.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/40">Edit</button>
                 <button type="button" onclick="setSelectedPlant('ALL')" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-stone-500 hover:text-stone-200">All</button>
               </div>
@@ -2092,6 +2170,107 @@
           </button>
         `;
       }).join('');
+    }
+
+    function renderPhaseMilestoneCard(singlePlant) {
+      const card = document.getElementById('detail-milestone-card');
+      const forecastEl = document.getElementById('detail-milestone-forecast');
+      const barEl = document.getElementById('detail-milestone-bar');
+      const gridEl = document.getElementById('detail-milestone-grid');
+      if (!card || !forecastEl || !barEl || !gridEl) return;
+
+      if (!singlePlant) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      card.classList.remove('hidden');
+
+      const harvested = isPlantHarvested(singlePlant);
+      const endRef = harvested ? singlePlant.harvestDate : null;
+      const totalDays = getPlantAgeDays(singlePlant.startDate, endRef);
+      const { seedlingDays, vegDay, flowerDay } = getPhaseDaySummary(singlePlant);
+
+      const vegStart = singlePlant.vegStartDate || (singlePlant.stage === 'Vegetative' ? singlePlant.startDate : '');
+      const flowerStart = singlePlant.flowerStartDate || (singlePlant.stage === 'Flowering' ? singlePlant.startDate : '');
+
+      // Calculate non-overlapping phase segment weights for the progress bar
+      const seedWeight = vegStart && vegStart > singlePlant.startDate
+        ? Math.max(1, (seedlingDays || 1) - 1)
+        : (flowerStart && flowerStart > singlePlant.startDate && !vegStart ? Math.max(1, (seedlingDays || 1) - 1) : (singlePlant.stage === 'Seedling' ? totalDays : 0));
+
+      const vegWeight = vegStart
+        ? (flowerStart && flowerStart >= vegStart ? Math.max(1, (vegDay || 1) - 1) : (vegDay || 0))
+        : 0;
+
+      const flowerWeight = flowerStart ? (flowerDay || 0) : 0;
+      const sumWeights = Math.max(1, seedWeight + vegWeight + flowerWeight);
+
+      const seedPct = Math.round((seedWeight / sumWeights) * 100);
+      const vegPct = Math.round((vegWeight / sumWeights) * 100);
+      const flowerPct = Math.max(0, 100 - seedPct - vegPct);
+
+      barEl.innerHTML = [
+        seedWeight > 0 ? `<div style="width:${seedPct}%" class="bg-lime-500 h-full" title="Seedling"></div>` : '',
+        vegWeight > 0 ? `<div style="width:${vegPct}%" class="bg-emerald-600 h-full" title="Vegetative"></div>` : '',
+        flowerWeight > 0 ? `<div style="width:${flowerPct}%" class="bg-[#d4af64] h-full" title="Flowering"></div>` : ''
+      ].join('');
+
+      if (flowerStart && !harvested && singlePlant.stage === 'Flowering') {
+        const estEarly = addDaysToIso(flowerStart, 56);
+        const estLate = addDaysToIso(flowerStart, 70);
+        const weekNum = Math.ceil((flowerDay || 1) / 7);
+        forecastEl.textContent = `Week ${weekNum} of Flower • Est. Harvest Window: ${estEarly} – ${estLate}`;
+      } else if (harvested && singlePlant.harvestDate) {
+        forecastEl.textContent = `Completed Cycle • ${totalDays} Total Days`;
+      } else {
+        forecastEl.textContent = `Total Cycle Age: ${totalDays} Days`;
+      }
+
+      const seedSub = singlePlant.startDate ? `Started ${escapeHtml(singlePlant.startDate)}` : 'Not set';
+      const vegSub = vegStart ? `Since ${escapeHtml(vegStart)}` : 'Not started';
+      const flowerSub = flowerStart ? `Flipped ${escapeHtml(flowerStart)}` : 'Pre-flip';
+      const harvestSub = singlePlant.harvestDate
+        ? `Cut ${escapeHtml(singlePlant.harvestDate)}`
+        : (flowerStart ? `Target ~${escapeHtml(addDaysToIso(flowerStart, 63))}` : 'Pending flip');
+
+      gridEl.innerHTML = `
+        <div class="p-2.5 rounded-lg bg-white dark:bg-[#1a1816] border border-lime-500/30">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-lime-500"></span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Seedling</span>
+          </div>
+          <p class="text-sm font-extrabold mt-1">${seedlingDays ? `${seedlingDays}d` : '—'}</p>
+          <p class="text-[10px] text-stone-500 dark:text-stone-400 truncate mt-0.5">${seedSub}</p>
+        </div>
+
+        <div class="p-2.5 rounded-lg bg-white dark:bg-[#1a1816] border border-emerald-500/30">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Vegetative</span>
+          </div>
+          <p class="text-sm font-extrabold text-emerald-700 dark:text-emerald-400 mt-1">${vegDay ? `Day ${vegDay}` : '—'}</p>
+          <p class="text-[10px] text-stone-500 dark:text-stone-400 truncate mt-0.5">${vegSub}</p>
+        </div>
+
+        <div class="p-2.5 rounded-lg bg-white dark:bg-[#1a1816] border border-[#d4af64]/40">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#d4af64]"></span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Flowering</span>
+          </div>
+          <p class="text-sm font-extrabold text-[#7c5c26] dark:text-[#d4af64] mt-1">${flowerDay ? `Day ${flowerDay}` : '—'}</p>
+          <p class="text-[10px] text-stone-500 dark:text-stone-400 truncate mt-0.5">${flowerSub}</p>
+        </div>
+
+        <div class="p-2.5 rounded-lg bg-white dark:bg-[#1a1816] border border-purple-500/30">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">${harvested ? 'Harvested' : 'Target Harvest'}</span>
+          </div>
+          <p class="text-sm font-extrabold mt-1">${harvested ? `Day ${totalDays}` : (flowerStart ? 'Wks 8–10' : 'TBD')}</p>
+          <p class="text-[10px] text-stone-500 dark:text-stone-400 truncate mt-0.5">${harvestSub}</p>
+        </div>
+      `;
     }
 
     function renderGrowthChart(plant, logsForScope) {
@@ -2271,6 +2450,7 @@
 
     function renderDetailPanel() {
       const editBtn = document.getElementById('edit-selected-plant-btn');
+      const flipBtn = document.getElementById('flip-flower-selected-btn');
       const reactivateBtn = document.getElementById('reactivate-selected-plant-btn');
       const titleEl = document.getElementById('detail-plant-title');
       const metaEl = document.getElementById('detail-plant-meta');
@@ -2293,6 +2473,7 @@
         titleEl.textContent = `${singlePlant.name} • Day ${ageDays}`;
         metaEl.textContent = `${singlePlant.strain} • ${singlePlant.stage} • Started ${singlePlant.startDate}`;
         editBtn.classList.remove('hidden');
+        flipBtn.classList.toggle('hidden', !canFlipPlantToFlower(singlePlant));
         reactivateBtn.classList.toggle('hidden', !harvested);
         extraEl.classList.remove('hidden');
         const tentText = harvested
@@ -2312,18 +2493,21 @@
         titleEl.textContent = 'Harvested Plants Archive';
         metaEl.textContent = 'Full records, harvest weights, dry/cure notes, growth charts, and logs.';
         editBtn.classList.add('hidden');
+        flipBtn.classList.add('hidden');
         reactivateBtn.classList.add('hidden');
         extraEl.classList.add('hidden');
         extraEl.innerHTML = '';
       } else {
         titleEl.textContent = 'All Plants Overview';
-        metaEl.textContent = 'Select a plant to inspect its profile photo, growth chart, and logs.';
+        metaEl.textContent = 'Select a plant to inspect its profile photo, phase timeline, growth chart, and logs.';
         editBtn.classList.add('hidden');
+        flipBtn.classList.add('hidden');
         reactivateBtn.classList.add('hidden');
         extraEl.classList.add('hidden');
         extraEl.innerHTML = '';
       }
 
+      renderPhaseMilestoneCard(singlePlant);
       renderHarvestCard(singlePlant);
 
       const relevantIds = new Set(plantsToShow.map(p => p.id));
@@ -2383,6 +2567,8 @@
       openPlantModal,
       openPlantModalById,
       editSelectedPlant,
+      flipPlantToFlower,
+      flipSelectedPlantToFlower,
       reactivateSelectedPlant,
       savePlant,
       deleteCurrentEditingPlant,
