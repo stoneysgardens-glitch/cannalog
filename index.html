@@ -202,11 +202,12 @@
 
       <header class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#a68246]/25">
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <h1 id="calendar-month-title" class="text-lg sm:text-2xl font-extrabold tracking-tight">Month Year</h1>
             <span id="calendar-filter-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-700/15 text-emerald-700 dark:text-emerald-300 border border-emerald-600/25">All Plants</span>
           </div>
           <p class="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 mt-0.5">Tap any date to record feedings, training, height checks, VPD/environment, or stage updates.</p>
+          <div id="calendar-milestone-legend" class="hidden flex-wrap items-center gap-2 mt-2 text-[10px] font-bold"></div>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2">
           <button type="button" onclick="changeMonth(-1)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/35 hover:border-[#d4af64] text-xs font-semibold">Prev</button>
@@ -878,6 +879,58 @@
       }
 
       return { seedlingDays, vegDay, flowerDay, badgeText };
+    }
+
+    function getPlantMilestonesByDate(plant) {
+      const map = new Map();
+      if (!plant) return map;
+
+      const addMarker = (dateStr, key, label, badgeClass) => {
+        if (!dateStr) return;
+        const clean = String(dateStr).slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return;
+        const list = map.get(clean) || [];
+        if (!list.some(m => m.key === key)) {
+          list.push({ key, label, badgeClass });
+          map.set(clean, list);
+        }
+      };
+
+      addMarker(
+        plant.startDate,
+        'start',
+        `Start (${plant.stage === 'Seedling' ? 'Seed' : 'Day 1'})`,
+        'bg-lime-500/20 text-lime-800 dark:text-lime-300 border border-lime-500/40'
+      );
+
+      if (plant.vegStartDate && plant.vegStartDate !== plant.startDate) {
+        addMarker(
+          plant.vegStartDate,
+          'veg',
+          'Veg Start',
+          'bg-emerald-600/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/45'
+        );
+      }
+
+      if (plant.flowerStartDate) {
+        addMarker(
+          plant.flowerStartDate,
+          'flower',
+          'Flower Flip',
+          'bg-amber-500/25 text-amber-900 dark:text-[#d4af64] border border-[#d4af64]/55'
+        );
+      }
+
+      if (plant.harvestDate) {
+        addMarker(
+          plant.harvestDate,
+          'harvest',
+          'Harvested',
+          'bg-purple-600/20 text-purple-800 dark:text-purple-300 border border-purple-500/45'
+        );
+      }
+
+      return map;
     }
 
     function canStartPlantVeg(plant) {
@@ -2589,6 +2642,32 @@
       `;
     }
 
+    function renderCalendarMilestoneLegend(selectedPlant) {
+      const legend = document.getElementById('calendar-milestone-legend');
+      if (!legend) return;
+
+      if (!selectedPlant) {
+        legend.classList.add('hidden');
+        legend.classList.remove('flex');
+        legend.innerHTML = '';
+        return;
+      }
+
+      const items = [
+        { label: 'Start Date', cls: 'bg-lime-500/20 text-lime-800 dark:text-lime-300 border-lime-500/40' },
+        { label: 'Veg Start', cls: 'bg-emerald-600/20 text-emerald-800 dark:text-emerald-300 border-emerald-500/45' },
+        { label: 'Flower Flip', cls: 'bg-amber-500/25 text-amber-900 dark:text-[#d4af64] border-[#d4af64]/55' },
+        { label: 'Harvested', cls: 'bg-purple-600/20 text-purple-800 dark:text-purple-300 border-purple-500/45' },
+        { label: 'Logged / Stage Change', cls: 'bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64] border-[#a68246]/35' }
+      ];
+
+      legend.classList.remove('hidden');
+      legend.classList.add('flex');
+      legend.innerHTML = items
+        .map(it => `<span class="px-2 py-0.5 rounded-md border ${it.cls}">${escapeHtml(it.label)}</span>`)
+        .join('');
+    }
+
     function renderCalendar() {
       const year = viewDate.getFullYear();
       const month = viewDate.getMonth();
@@ -2599,13 +2678,21 @@
         year: 'numeric'
       });
 
+      const selectedPlant = selectedPlantId !== 'ALL'
+        ? growData.plants.find(p => p.id === selectedPlantId) || null
+        : null;
+
+      renderCalendarMilestoneLegend(selectedPlant);
+
+      const milestoneMap = selectedPlant ? getPlantMilestonesByDate(selectedPlant) : new Map();
+
       const firstDay = new Date(year, month, 1).getDay();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const visiblePlantIds = new Set(getFilteredPlants().map(p => p.id));
 
       let cellsHtml = '';
       for (let i = 0; i < firstDay; i++) {
-        cellsHtml += `<div class="min-h-[64px] sm:min-h-[88px] p-1.5 sm:p-2 bg-[#faf7f2]/50 dark:bg-[#121110]/45"></div>`;
+        cellsHtml += `<div class="min-h-[68px] sm:min-h-[96px] p-1.5 sm:p-2 bg-[#faf7f2]/50 dark:bg-[#121110]/45"></div>`;
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
@@ -2618,21 +2705,37 @@
           return true;
         });
 
+        const dayMilestones = milestoneMap.get(dateStr) || [];
+        const hasMarkedDay = dayMilestones.length > 0 || dayLogs.length > 0;
+        const totalMarkers = dayMilestones.length + dayLogs.length;
+
+        const milestoneChipsHtml = dayMilestones.map(m =>
+          `<div class="text-[10px] truncate px-1.5 py-0.5 rounded font-bold ${m.badgeClass}" title="${escapeHtml(`${selectedPlant.name}: ${m.label} (${dateStr})`)}">${escapeHtml(m.label)}</div>`
+        ).join('');
+
+        const remainingSlots = Math.max(0, 3 - dayMilestones.length);
+        const logChipsHtml = dayLogs.slice(0, remainingSlots).map(l => {
+          const hVal = normalizeNumberOrNull(l.height);
+          const vpdVal = l.vpd !== undefined && l.vpd !== null ? normalizeNumberOrNull(l.vpd) : calculateLeafVpdKpa(l.tempF, l.rh);
+          const chipLabel = hVal !== null
+            ? `${l.type} (${hVal}")`
+            : (vpdVal !== null ? `${l.type} (${vpdVal} kPa)` : l.type);
+          return `<div class="text-[10px] truncate px-1.5 py-0.5 rounded bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64] font-medium">${escapeHtml(chipLabel)}</div>`;
+        }).join('');
+
         cellsHtml += `
-          <div onclick="openDayLogModal('${dateStr}')" class="min-h-[64px] sm:min-h-[88px] p-1.5 sm:p-2 cursor-pointer hover:bg-[#faf7f2] dark:hover:bg-[#23201d]/80 transition-colors flex flex-col justify-between ${isToday ? 'bg-emerald-950/10 dark:bg-emerald-900/15 ring-1 ring-inset ring-emerald-500/45' : ''}">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] sm:text-xs font-bold ${isToday ? 'px-1.5 py-0.5 rounded-md bg-emerald-700 text-white' : ''}">${d}</span>
-              ${dayLogs.length ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300">${dayLogs.length}</span>` : ''}
+          <div onclick="openDayLogModal('${dateStr}')" class="min-h-[68px] sm:min-h-[96px] p-1.5 sm:p-2 cursor-pointer hover:bg-[#faf7f2] dark:hover:bg-[#23201d]/80 transition-colors flex flex-col justify-between ${
+            isToday
+              ? 'bg-emerald-950/10 dark:bg-emerald-900/15 ring-1 ring-inset ring-emerald-500/45'
+              : (selectedPlant && dayMilestones.length ? 'bg-amber-500/5 dark:bg-[#23201d]/55 ring-1 ring-inset ring-[#d4af64]/35' : '')
+          }">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] sm:text-xs font-bold ${isToday ? 'px-1.5 py-0.5 rounded-md bg-emerald-700 text-white' : (hasMarkedDay ? 'underline decoration-[#d4af64]/70 underline-offset-2' : '')}">${d}</span>
+              ${totalMarkers ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300">${totalMarkers}</span>` : ''}
             </div>
             <div class="space-y-1 mt-1">
-              ${dayLogs.slice(0, 2).map(l => {
-                const hVal = normalizeNumberOrNull(l.height);
-                const vpdVal = l.vpd !== undefined && l.vpd !== null ? normalizeNumberOrNull(l.vpd) : calculateLeafVpdKpa(l.tempF, l.rh);
-                const chipLabel = hVal !== null
-                  ? `${l.type} (${hVal}")`
-                  : (vpdVal !== null ? `${l.type} (${vpdVal} kPa)` : l.type);
-                return `<div class="text-[10px] truncate px-1.5 py-0.5 rounded bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64] font-medium">${escapeHtml(chipLabel)}</div>`;
-              }).join('')}
+              ${milestoneChipsHtml}
+              ${logChipsHtml}
             </div>
           </div>
         `;
