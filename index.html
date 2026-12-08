@@ -195,14 +195,15 @@
       </div>
 
       <div class="p-3.5 sm:p-4 border-t border-[#a68246]/25 bg-[#e7decb]/70 dark:bg-black/25 space-y-2">
-        <div class="flex items-center justify-between text-xs text-stone-600 dark:text-stone-400">
+        <div class="flex items-center justify-between text-xs text-stone-600 dark:text-stone-400 gap-1.5">
           <div class="flex items-center gap-1.5 min-w-0">
             <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-stone-400 shrink-0"></span>
             <span id="cloud-status-label" class="font-medium truncate">Local Storage</span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="openCloudModal()" class="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold">Sync</button>
-            <button type="button" onclick="resetToDemoData()" class="text-stone-600 dark:text-stone-400 hover:underline font-medium">Reset Demo</button>
+            <button type="button" onclick="manualSyncNow()" class="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold">Sync Now</button>
+            <button type="button" onclick="openCloudModal()" class="text-[#7c5c26] dark:text-[#d4af64] hover:underline font-semibold">Setup</button>
+            <button type="button" onclick="resetToDemoData()" class="text-stone-600 dark:text-stone-400 hover:underline font-medium">Reset</button>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
@@ -381,11 +382,11 @@
             </div>
           </div>
 
-          <!-- Harvest Weight & Dry/Cure Notes Section (Shown when Harvested or Drying/Curing) -->
+          <!-- Harvest Weight & Dry/Cure Notes Section -->
           <div id="plant-harvest-section" class="hidden rounded-xl bg-amber-500/10 dark:bg-[#23201d] border border-[#d4af64]/45 p-3.5 space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">Harvest Weight & Dry/Cure Details</span>
-              <span class="text-[11px] text-stone-500 dark:text-stone-400">Saved to Harvested tab</span>
+              <span class="text-[11px] text-stone-500 dark:text-stone-400">Syncs across devices</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -520,7 +521,7 @@
         <div>
           <label for="cloud-sync-id" class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Shared Sync ID *</label>
           <input type="text" id="cloud-sync-id" required placeholder="e.g., my-private-grow-room-123" class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/35 text-base sm:text-sm" />
-          <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Use the exact same Sync ID on your phone and computer. Text records sync via Firestore; local device photos stay on the device where they were taken.</p>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Use the exact same Sync ID and Grower Handle on every device. Plant height logs, weights, cure notes, plants, and tents sync automatically.</p>
         </div>
 
         <div>
@@ -608,12 +609,19 @@
           photo: typeof p.photo === 'string' && p.photo.startsWith('http') ? p.photo : ''
         }));
 
+        const sanitizedLogs = (data.logs || []).map(l => ({
+          ...l,
+          height: (l.height !== null && l.height !== undefined && l.height !== '' && !Number.isNaN(Number(l.height)))
+            ? Number(l.height)
+            : null
+        }));
+
         const payload = {
           username,
           tents: data.tents || [],
           plants: sanitizedPlants,
-          logs: data.logs || [],
-          updatedAt: new Date().toISOString()
+          logs: sanitizedLogs,
+          updatedAt: data.updatedAt || new Date().toISOString()
         };
         await setDoc(vaultDocRef, payload);
         return payload;
@@ -702,6 +710,12 @@
       return '';
     }
 
+    function normalizeLogHeight(val) {
+      if (val === null || val === undefined || val === '') return null;
+      const num = Number(val);
+      return Number.isNaN(num) ? null : num;
+    }
+
     let profiles = [];
     let currentUser = null;
     let viewDate = new Date();
@@ -710,6 +724,8 @@
     let selectedStage = 'ALL';
     let selectedPlantId = 'ALL';
     let pendingPlantPhotoData = null;
+    let syncTimerId = null;
+    let isSyncingNow = false;
 
     let growData = {
       tents: [],
@@ -736,6 +752,7 @@
         }
       } catch (_) {}
       updateCloudStatusUI();
+      ensureAutoSyncLoop();
     }
 
     function updateCloudStatusUI(state = null, label = null) {
@@ -764,25 +781,33 @@
       return Array.from(map.values());
     };
 
-    function mergeById(localArr = [], cloudArr = []) {
+    function mergeById(localArr = [], cloudArr = [], localFallbackTs = 0, cloudFallbackTs = 0) {
       const map = new Map();
       for (const item of cloudArr) {
-        if (item && item.id) map.set(item.id, { ...item });
+        if (!item || !item.id) continue;
+        map.set(item.id, {
+          ...item,
+          height: Object.prototype.hasOwnProperty.call(item, 'height') ? normalizeLogHeight(item.height) : undefined
+        });
       }
       for (const item of localArr) {
         if (!item || !item.id) continue;
+        const normalizedItem = {
+          ...item,
+          height: Object.prototype.hasOwnProperty.call(item, 'height') ? normalizeLogHeight(item.height) : undefined
+        };
         const existing = map.get(item.id);
         if (!existing) {
-          map.set(item.id, { ...item });
+          map.set(item.id, normalizedItem);
         } else {
           const bestPhoto =
-            (item.photo && item.photo.startsWith('data:')) ? item.photo :
+            (normalizedItem.photo && normalizedItem.photo.startsWith('data:')) ? normalizedItem.photo :
             (existing.photo && existing.photo.startsWith('http')) ? existing.photo :
-            (item.photo || existing.photo || '');
-          const localTime = Date.parse(item.updatedAt || 0) || 0;
-          const cloudTime = Date.parse(existing.updatedAt || 0) || 0;
+            (normalizedItem.photo || existing.photo || '');
+          const localTime = Date.parse(normalizedItem.updatedAt || '') || localFallbackTs || 0;
+          const cloudTime = Date.parse(existing.updatedAt || '') || cloudFallbackTs || 0;
           map.set(item.id, {
-            ...(cloudTime > localTime ? existing : item),
+            ...(cloudTime > localTime ? existing : normalizedItem),
             photo: bestPhoto
           });
         }
@@ -791,11 +816,18 @@
     }
 
     function mergeGrowData(localData, cloudData) {
+      const localTs = Date.parse(localData?.updatedAt || '') || 0;
+      const cloudTs = Date.parse(cloudData?.updatedAt || '') || 0;
+      const mergedLogs = mergeById(localData?.logs, cloudData?.logs, localTs, cloudTs).map(l => ({
+        ...l,
+        height: normalizeLogHeight(l.height)
+      }));
+
       return {
-        tents: mergeById(localData?.tents, cloudData?.tents),
-        plants: mergeById(localData?.plants, cloudData?.plants),
-        logs: mergeById(localData?.logs, cloudData?.logs),
-        updatedAt: new Date().toISOString()
+        tents: mergeById(localData?.tents, cloudData?.tents, localTs, cloudTs),
+        plants: mergeById(localData?.plants, cloudData?.plants, localTs, cloudTs),
+        logs: mergedLogs,
+        updatedAt: new Date(Math.max(localTs, cloudTs, Date.now())).toISOString()
       };
     }
 
@@ -816,7 +848,7 @@
           configOverride: cloudConfig.firebaseConfigJson
         });
         growData = mergeGrowData(growData, pushed);
-        saveLocalGrowData();
+        writeStorage(getVaultStorageKey(currentUser.id), JSON.stringify(growData));
         updateCloudStatusUI('synced', `Synced (${cloudConfig.syncId})`);
       } catch (err) {
         console.error('Cloud push failed:', err);
@@ -828,6 +860,7 @@
       if (!cloudConfig.enabled || !currentUser || !window.cultidateCloudBridge) return;
       try {
         updateCloudStatusUI('syncing', 'Pulling vault...');
+        const beforeSnapshot = JSON.stringify(growData);
         const remote = await window.cultidateCloudBridge.pullVault({
           username: currentUser.username,
           syncId: cloudConfig.syncId,
@@ -835,8 +868,10 @@
         });
         if (remote) {
           growData = mergeGrowData(growData, remote);
-          saveLocalGrowData();
-          renderAll();
+          writeStorage(getVaultStorageKey(currentUser.id), JSON.stringify(growData));
+          if (JSON.stringify(growData) !== beforeSnapshot) {
+            renderAll();
+          }
         }
         updateCloudStatusUI('synced', `Synced (${cloudConfig.syncId})`);
       } catch (err) {
@@ -844,6 +879,48 @@
         updateCloudStatusUI('error', 'Sync Offline/Error');
       }
     }
+
+    async function manualSyncNow() {
+      if (isSyncingNow) return;
+      if (!cloudConfig.enabled) {
+        openCloudModal();
+        return;
+      }
+      isSyncingNow = true;
+      try {
+        await pullAndMergeCloudData();
+        await pushLocalDataToCloud();
+        renderAll();
+      } finally {
+        isSyncingNow = false;
+      }
+    }
+
+    function ensureAutoSyncLoop() {
+      if (syncTimerId) {
+        clearInterval(syncTimerId);
+        syncTimerId = null;
+      }
+      if (cloudConfig.enabled && currentUser) {
+        syncTimerId = setInterval(() => {
+          if (!document.hidden && !isSyncingNow) {
+            pullAndMergeCloudData();
+          }
+        }, 20000);
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && cloudConfig.enabled && currentUser && !isSyncingNow) {
+        pullAndMergeCloudData();
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      if (cloudConfig.enabled && currentUser && !isSyncingNow) {
+        pullAndMergeCloudData();
+      }
+    });
 
     function getDefaultDemoData() {
       const today = new Date().toISOString().slice(0, 10);
@@ -885,6 +962,7 @@
       if (raw) {
         try {
           growData = { ...getDefaultDemoData(), ...JSON.parse(raw) };
+          growData.logs = (growData.logs || []).map(l => ({ ...l, height: normalizeLogHeight(l.height) }));
         } catch (_) {
           growData = getDefaultDemoData();
         }
@@ -893,6 +971,7 @@
         saveLocalGrowData();
       }
       renderAll();
+      ensureAutoSyncLoop();
       pullAndMergeCloudData();
     }
 
@@ -999,6 +1078,7 @@
     function logoutProfile() {
       currentUser = null;
       writeStorage(STORAGE_KEYS.ACTIVE_USER, '');
+      ensureAutoSyncLoop();
       document.getElementById('auth-gate').classList.remove('hidden');
     }
 
@@ -1312,7 +1392,7 @@
 
     async function removeTent(tentId) {
       growData.tents = growData.tents.filter(t => t.id !== tentId);
-      growData.plants = growData.plants.map(p => (p.tentId === tentId ? { ...p, tentId: '' } : p));
+      growData.plants = growData.plants.map(p => (p.tentId === tentId ? { ...p, tentId: '', updatedAt: new Date().toISOString() } : p));
       if (selectedTentId === tentId) selectedTentId = 'ALL';
       saveLocalGrowData();
       renderTentModalList();
@@ -1373,10 +1453,11 @@
         <p class="text-[11px] font-bold uppercase tracking-wider text-[#7c5c26] dark:text-[#d4af64]">Logged on ${escapeHtml(dateStr)}</p>
         ${entries.map(l => {
           const pl = growData.plants.find(x => x.id === l.plantId);
+          const hVal = normalizeLogHeight(l.height);
           return `
             <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs">
               <div class="min-w-0">
-                <p class="font-semibold truncate">${escapeHtml(pl?.name || 'Plant')} — ${escapeHtml(l.type)}${l.height !== null && l.height !== undefined && l.height !== '' ? ` (${escapeHtml(l.height)}")` : ''}</p>
+                <p class="font-semibold truncate">${escapeHtml(pl?.name || 'Plant')} — ${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}</p>
                 ${l.notes ? `<p class="text-stone-600 dark:text-stone-300 mt-0.5">${escapeHtml(l.notes)}</p>` : ''}
               </div>
               <button type="button" onclick="deleteDayLog('${l.id}', '${dateStr}')" class="text-rose-600 hover:underline font-semibold shrink-0">Delete</button>
@@ -1417,7 +1498,7 @@
       const plantId = document.getElementById('log-plant-id').value;
       if (!plantId) return;
       const type = document.getElementById('log-type').value;
-      const heightVal = document.getElementById('log-height').value;
+      const heightVal = normalizeLogHeight(document.getElementById('log-height').value);
       const notes = document.getElementById('log-notes').value.trim();
 
       growData.logs.push({
@@ -1425,7 +1506,7 @@
         date: dateStr,
         plantId,
         type,
-        height: heightVal !== '' ? Number(heightVal) : null,
+        height: heightVal,
         notes,
         updatedAt: new Date().toISOString()
       });
@@ -1450,14 +1531,17 @@
         firebaseConfigJson: document.getElementById('cloud-firebase-config').value.trim()
       };
       writeStorage(STORAGE_KEYS.CLOUD_CFG, JSON.stringify(cloudConfig));
+      ensureAutoSyncLoop();
       closeModal('cloud-modal');
       await pullAndMergeCloudData();
       await pushLocalDataToCloud();
+      renderAll();
     }
 
     function disconnectCloudSync() {
       cloudConfig.enabled = false;
       writeStorage(STORAGE_KEYS.CLOUD_CFG, JSON.stringify(cloudConfig));
+      ensureAutoSyncLoop();
       updateCloudStatusUI('local', 'Local Storage');
       closeModal('cloud-modal');
     }
@@ -1658,12 +1742,15 @@
         </div>
         ${recentLogs.length ? `
           <div class="space-y-1.5 pt-2 border-t border-[#a68246]/20">
-            ${recentLogs.map(l => `
-              <div class="text-[11px] flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#faf7f2] dark:bg-[#23201d]">
-                <span class="font-semibold truncate">${escapeHtml(l.type)}${l.height !== null && l.height !== undefined && l.height !== '' ? ` (${escapeHtml(l.height)}")` : ''}${l.notes ? ` — ${escapeHtml(l.notes)}` : ''}</span>
-                <span class="text-stone-500 shrink-0">${escapeHtml(l.date)}</span>
-              </div>
-            `).join('')}
+            ${recentLogs.map(l => {
+              const hVal = normalizeLogHeight(l.height);
+              return `
+                <div class="text-[11px] flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#faf7f2] dark:bg-[#23201d]">
+                  <span class="font-semibold truncate">${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}${l.notes ? ` — ${escapeHtml(l.notes)}` : ''}</span>
+                  <span class="text-stone-500 shrink-0">${escapeHtml(l.date)}</span>
+                </div>
+              `;
+            }).join('')}
           </div>
         ` : ''}
       `;
@@ -1751,6 +1838,7 @@
       if (!chartEl || !latestEl) return;
 
       const points = logsForScope
+        .map(l => ({ ...l, height: normalizeLogHeight(l.height) }))
         .filter(l => typeof l.height === 'number' && !Number.isNaN(l.height))
         .sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
@@ -1858,9 +1946,11 @@
               ${dayLogs.length ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700/20 text-emerald-700 dark:text-emerald-300">${dayLogs.length}</span>` : ''}
             </div>
             <div class="space-y-1 mt-1">
-              ${dayLogs.slice(0, 2).map(l => `
-                <div class="text-[10px] truncate px-1.5 py-0.5 rounded bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64] font-medium">${escapeHtml(l.type)}</div>
-              `).join('')}
+              ${dayLogs.slice(0, 2).map(l => {
+                const hVal = normalizeLogHeight(l.height);
+                const chipLabel = hVal !== null ? `${l.type} (${hVal}")` : l.type;
+                return `<div class="text-[10px] truncate px-1.5 py-0.5 rounded bg-[#a68246]/15 text-[#7c5c26] dark:text-[#d4af64] font-medium">${escapeHtml(chipLabel)}</div>`;
+              }).join('')}
             </div>
           </div>
         `;
@@ -1972,10 +2062,11 @@
       logsEl.innerHTML = logs.length
         ? logs.map(l => {
             const pl = growData.plants.find(x => x.id === l.plantId);
+            const hVal = normalizeLogHeight(l.height);
             return `
               <div class="p-3 rounded-xl bg-[#faf7f2] dark:bg-[#23201d] border border-[#a68246]/25 text-xs">
                 <div class="flex items-center justify-between font-semibold gap-2">
-                  <span class="truncate">${escapeHtml(pl?.name || 'Plant')} — ${escapeHtml(l.type)}${l.height !== null && l.height !== undefined && l.height !== '' ? ` (${escapeHtml(l.height)}")` : ''}</span>
+                  <span class="truncate">${escapeHtml(pl?.name || 'Plant')} — ${escapeHtml(l.type)}${hVal !== null ? ` (${escapeHtml(hVal)}")` : ''}</span>
                   <span class="text-stone-500 shrink-0">${escapeHtml(l.date)}</span>
                 </div>
                 ${l.notes ? `<p class="mt-1 text-stone-600 dark:text-stone-300">${escapeHtml(l.notes)}</p>` : ''}
@@ -2035,6 +2126,7 @@
       openCloudModal,
       saveCloudSettings,
       disconnectCloudSync,
+      manualSyncNow,
       resetToDemoData,
       exportData,
       importData,
