@@ -2335,15 +2335,15 @@
         viewDate = addDaysToDateLocal(viewDate, delta);
       } else if (calendarViewMode === 'WEEK') {
         viewDate = addDaysToDateLocal(viewDate, delta * 7);
-      } else if (calendarViewMode === '3M') {
-        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + delta * 3, 1);
-      } else if (calendarViewMode === '6M') {
-        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + delta * 6, 1);
-      } else if (calendarViewMode === '12M') {
-        viewDate = new Date(viewDate.getFullYear() + delta, viewDate.getMonth(), 1);
       } else {
+        // Step 1 month at a time in MONTH, 3M, 6M, and 12M views
         viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + delta, 1);
       }
+      renderCalendar();
+    }
+
+    function focusMonthWindow(year, monthIndex) {
+      viewDate = new Date(year, monthIndex, 1);
       renderCalendar();
     }
 
@@ -3054,9 +3054,7 @@
         if (titleEl) {
           const startStr = firstMonthDate.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
           const endStr = lastMonthDate.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
-          titleEl.textContent = spanMonths === 12
-            ? `${year} (12-Month View)`
-            : `${startStr} – ${endStr} (${spanMonths}M)`;
+          titleEl.textContent = `${startStr} – ${endStr} (${spanMonths}M)`;
         }
 
         const miniDow = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
@@ -3070,11 +3068,16 @@
           const mIdx = curM.getMonth();
           const mLabel = curM.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
           const mCells = buildMonthGridHtml(mYear, mIdx, todayStr, selectedPlant, milestoneMap, visiblePlantIds, true);
+          const isAnchorMonth = mOffset === 0;
 
           cardsHtml += `
-            <div class="rounded-xl bg-white dark:bg-[#1a1816] border border-[#a68246]/30 overflow-hidden shadow-2xs">
-              <div class="px-2.5 py-1.5 bg-[#f3ece0] dark:bg-[#23201d] border-b border-[#a68246]/20 flex items-center justify-between">
+            <div class="rounded-xl bg-white dark:bg-[#1a1816] border ${isAnchorMonth ? 'border-emerald-500/45' : 'border-[#a68246]/30'} overflow-hidden shadow-2xs">
+              <div class="px-2.5 py-1.5 bg-[#f3ece0] dark:bg-[#23201d] border-b border-[#a68246]/20 flex items-center justify-between gap-2">
                 <span class="text-xs font-extrabold">${escapeHtml(mLabel)}</span>
+                ${isAnchorMonth
+                  ? `<span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-700/15 text-emerald-700 dark:text-emerald-300">Start</span>`
+                  : `<button type="button" onclick="focusMonthWindow(${mYear}, ${mIdx})" title="Set as first month of view" class="text-[10px] font-bold text-[#7c5c26] dark:text-[#d4af64] hover:underline">Anchor</button>`
+                }
               </div>
               <div class="grid grid-cols-7 bg-[#faf7f2] dark:bg-[#23201d]/60 border-b border-[#a68246]/15">${miniDow}</div>
               <div class="grid grid-cols-7 divide-x divide-y divide-[#a68246]/15">${mCells}</div>
@@ -3308,6 +3311,7 @@
       exportData,
       importData,
       changeMonth,
+      focusMonthWindow,
       goToCurrentMonth
     });
 
