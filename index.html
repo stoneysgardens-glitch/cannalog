@@ -3832,6 +3832,19 @@
       viewDate = new Date();
       renderCalendar();
     }
+    function getCalendarLogsForDate(dateStr) {
+  const baseLogs = Array.isArray(growData?.logs)
+    ? growData.logs.filter((log) => log && log.date === dateStr)
+    : [];
+
+  if (!selectedPlantId || selectedPlantId === 'ALL') {
+    return baseLogs;
+  }
+
+  return baseLogs.filter(
+    (log) => String(log.plantId) === String(selectedPlantId)
+  );
+}
 
     function escapeHtml(str) {
       return String(str || '')
