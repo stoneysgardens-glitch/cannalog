@@ -315,11 +315,17 @@
   <!-- Toast Notification -->
   <div id="cbToast" class="fixed bottom-5 right-5 z-[90] hidden max-w-sm px-4 py-2.5 rounded-xl bg-canopy-900 border border-mintglow-400/60 text-sm text-emerald-100 shadow-2xl"></div>
 
-  <!-- Custom Confirm Modal (Never uses window.confirm) -->
+  <!-- Custom Confirm Modal (Supports optional plant deletion choice when deleting a tent) -->
   <div id="confirmModal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/75 p-4">
     <div class="w-full max-w-md cb-surface cb-swirl-frame relative border border-mintglow-400/40 rounded-2xl p-5 shadow-2xl space-y-4">
       <h3 id="confirmTitle" class="text-base font-bold text-mintglow-300">Confirm Action</h3>
       <p id="confirmMessage" class="text-sm cb-text-muted leading-relaxed"></p>
+      <div id="confirmExtraWrap" class="hidden p-3 rounded-xl bg-canopy-950/75 border border-mintglow-400/20 space-y-2 text-xs">
+        <label class="flex items-start gap-2 cursor-pointer">
+          <input id="confirmDeleteTentPlantsCheckbox" type="checkbox" class="mt-0.5 rounded" />
+          <span>Also delete plants assigned to this tent <span class="cb-text-muted">(leave unchecked to keep plants &amp; unassign tent)</span></span>
+        </label>
+      </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeConfirmModal(false)" class="px-3.5 py-2 text-xs font-medium cb-btn-secondary">Cancel</button>
         <button type="button" id="confirmAcceptBtn" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-500 text-white">Confirm</button>
@@ -574,16 +580,19 @@
         <div id="dueTodayList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
       </section>
 
-      <!-- Tent Overview Panel -->
+      <!-- Enriched Tent Overview Panel -->
       <section class="cb-card cb-swirl-frame p-4 sm:p-5 space-y-3.5">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
             <h3 class="text-sm sm:text-base font-bold tracking-wide">Tent Overview &amp; Climate Targets</h3>
-            <p class="text-xs cb-text-muted">Active plant counts, latest Temp (°F) &amp; Leaf VPD (kPa), and target range alerts.</p>
+            <p class="text-xs cb-text-muted">Stage counts, plant roster with phase days &amp; canopy height, latest Temp (°F), RH (%) &amp; Leaf VPD (kPa), and quick actions.</p>
           </div>
-          <button type="button" onclick="openTentsModal()" class="px-3 py-1.5 text-xs font-medium cb-btn-secondary">Manage Tents</button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="clearTentFilterBtn" onclick="setTentFilterFromOverview('ALL')" class="hidden px-2.5 py-1.5 text-xs font-medium cb-btn-secondary text-mintglow-300">Show All Tents</button>
+            <button type="button" onclick="openTentsModal()" class="px-3 py-1.5 text-xs font-medium cb-btn-secondary">Manage Tents</button>
+          </div>
         </div>
-        <div id="tentOverviewGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        <div id="tentOverviewGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
       </section>
 
       <!-- Cultivation Calendar -->
@@ -1329,6 +1338,7 @@
     function createEmptyGrowData() {
       return {
         tents: [],
+        deletedTents: {}, // Map of normalized tentId -> ISO deletion timestamp tombstone
         plants: [],
         logs: [],
         routines: [],
@@ -1396,6 +1406,12 @@
         .replace(/^_+|_+$/g, "") || "default";
     }
 
+    // Normalize IDs so string/number/whitespace differences never break matching or deletion
+    function normId(val) {
+      if (val === undefined || val === null) return "";
+      return String(val).trim();
+    }
+
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -1444,23 +1460,63 @@
       return clean;
     }
 
-    // Last-write-wins merge by record ID using updatedAt timestamps
-    function mergeRecordArray(localArr = [], remoteArr = []) {
-      const map = new Map();
-      for (const item of Array.isArray(localArr) ? localArr : []) {
-        if (!item || !item.id) continue;
-        map.set(item.id, { ...item });
+    // Merge tombstones so deleted tents are never resurrected by older snapshots/polls
+    function mergeTombstones(locMap = {}, remMap = {}) {
+      const merged = {};
+      const sources = [locMap || {}, remMap || {}];
+      for (const src of sources) {
+        if (!src || typeof src !== "object") continue;
+        for (const [k, ts] of Object.entries(src)) {
+          const idKey = normId(k);
+          if (!idKey) continue;
+          const prevMs = Date.parse(merged[idKey] || 0) || 0;
+          const nextMs = Date.parse(ts || 0) || nowIso() && Date.now();
+          if (nextMs >= prevMs) {
+            merged[idKey] = new Date(nextMs).toISOString();
+          }
+        }
       }
-      for (const rem of Array.isArray(remoteArr) ? remoteArr : []) {
-        if (!rem || !rem.id) continue;
-        const existing = map.get(rem.id);
+      return merged;
+    }
+
+    // Last-write-wins merge by record ID using updatedAt timestamps, respecting tombstones for tents
+    function mergeRecordArray(localArr = [], remoteArr = [], tombstones = null) {
+      const map = new Map();
+      const listA = Array.isArray(localArr) ? localArr : [];
+      const listB = Array.isArray(remoteArr) ? remoteArr : [];
+
+      for (const item of listA) {
+        const key = normId(item?.id);
+        if (!key) continue;
+        const rec = { ...item, id: key };
+        if (tombstones && tombstones[key]) {
+          const tombMs = Date.parse(tombstones[key]) || 0;
+          const recMs = Date.parse(rec.updatedAt || 0) || 0;
+          if (tombMs >= recMs) continue;
+        }
+        map.set(key, rec);
+      }
+
+      for (const rem of listB) {
+        const key = normId(rem?.id);
+        if (!key) continue;
+        const recRem = { ...rem, id: key };
+        if (tombstones && tombstones[key]) {
+          const tombMs = Date.parse(tombstones[key]) || 0;
+          const remMs = Date.parse(recRem.updatedAt || 0) || 0;
+          if (tombMs >= remMs) {
+            map.delete(key);
+            continue;
+          }
+        }
+        const existing = map.get(key);
         if (!existing) {
-          map.set(rem.id, { ...rem });
+          map.set(key, recRem);
         } else {
           const locTime = Date.parse(existing.updatedAt || 0) || 0;
-          const remTime = Date.parse(rem.updatedAt || 0) || 0;
+          const remTime = Date.parse(recRem.updatedAt || 0) || 0;
           if (remTime >= locTime) {
-            map.set(rem.id, { ...existing, ...rem });
+            map.set(key, { ...existing, ...recRem });
           }
         }
       }
@@ -1478,9 +1534,20 @@
     function mergeGrowData(localObj, remoteObj) {
       const loc = localObj || createEmptyGrowData();
       const rem = remoteObj || createEmptyGrowData();
+      const mergedTombstones = mergeTombstones(loc.deletedTents, rem.deletedTents);
+
+      const mergedPlants = mergeRecordArray(loc.plants, rem.plants).map(p => {
+        const pTent = normId(p.tentId);
+        if (pTent && mergedTombstones[pTent]) {
+          return { ...p, tentId: "", updatedAt: mergedTombstones[pTent] };
+        }
+        return { ...p, tentId: pTent };
+      });
+
       const merged = {
-        tents: mergeRecordArray(loc.tents, rem.tents),
-        plants: mergeRecordArray(loc.plants, rem.plants),
+        tents: mergeRecordArray(loc.tents, rem.tents, mergedTombstones),
+        deletedTents: mergedTombstones,
+        plants: mergedPlants,
         logs: mergeRecordArray(
           (loc.logs || []).map(sanitizeLogForCloud),
           (rem.logs || []).map(sanitizeLogForCloud)
@@ -1490,6 +1557,7 @@
         completedRoutines: mergeRecordArray(loc.completedRoutines, rem.completedRoutines),
         updatedAt: new Date(Math.max(Date.parse(loc.updatedAt || 0) || 0, Date.parse(rem.updatedAt || 0) || 0, Date.now())).toISOString()
       };
+
       for (const log of merged.logs) {
         if (!log.photoUrl && sessionLocalPhotos.has(log.id)) {
           log.photoUrl = sessionLocalPhotos.get(log.id);
@@ -1498,7 +1566,7 @@
       return merged;
     }
 
-    // Toast & Custom Confirm
+    // Toast & Custom Confirm (with optional tent-plant deletion checkbox)
     window.showToast = function (msg) {
       const el = document.getElementById("cbToast");
       if (!el) return;
@@ -1508,11 +1576,20 @@
       window._cbToastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
     };
 
-    function askConfirm(title, message) {
+    function askConfirm(title, message, options = {}) {
       return new Promise(resolve => {
         confirmResolver = resolve;
         document.getElementById("confirmTitle").textContent = title;
         document.getElementById("confirmMessage").textContent = message;
+        const extraWrap = document.getElementById("confirmExtraWrap");
+        const checkbox = document.getElementById("confirmDeleteTentPlantsCheckbox");
+        if (options.showTentPlantOption) {
+          extraWrap.classList.remove("hidden");
+          checkbox.checked = false;
+        } else {
+          extraWrap.classList.add("hidden");
+          checkbox.checked = false;
+        }
         const modal = document.getElementById("confirmModal");
         modal.classList.remove("hidden");
         modal.classList.add("flex");
@@ -1520,13 +1597,14 @@
     }
 
     window.closeConfirmModal = function (accepted) {
+      const deleteAssignedPlants = Boolean(document.getElementById("confirmDeleteTentPlantsCheckbox")?.checked);
       const modal = document.getElementById("confirmModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
       if (confirmResolver) {
         const r = confirmResolver;
         confirmResolver = null;
-        r(Boolean(accepted));
+        r({ accepted: Boolean(accepted), deleteAssignedPlants });
       }
     };
 
@@ -2020,7 +2098,7 @@
 
     function getFilteredPlants() {
       return getModePlants().filter(p => {
-        if (tentFilter !== "ALL" && p.tentId !== tentFilter) return false;
+        if (tentFilter !== "ALL" && normId(p.tentId) !== normId(tentFilter)) return false;
         if (stageFilter !== "ALL" && p.stage !== stageFilter) return false;
         return true;
       });
@@ -2055,6 +2133,22 @@
       renderAll();
     };
 
+    window.setTentFilterFromOverview = function (targetTentId) {
+      tentFilter = targetTentId || "ALL";
+      if (tentFilter !== "ALL") {
+        plantMode = "active";
+        stageFilter = "ALL";
+      }
+      ensureSelectionValid();
+      renderAll();
+      if (tentFilter !== "ALL") {
+        const tObj = (growData.tents || []).find(t => normId(t.id) === normId(tentFilter));
+        showToast(`Filtered to ${tObj ? tObj.name : "selected tent"}`);
+      } else {
+        showToast("Showing all tents");
+      }
+    };
+
     window.setStageFilter = function (stage) {
       stageFilter = stage;
       ensureSelectionValid();
@@ -2063,8 +2157,20 @@
 
     window.selectPlant = function (plantId) {
       selectedPlantId = plantId;
+      const targetPlant = (growData.plants || []).find(p => p.id === plantId);
+      if (targetPlant) {
+        plantMode = targetPlant.stage === "Harvested" ? "harvested" : "active";
+      }
       renderAll();
       toggleMobileSidebar(false);
+    };
+
+    window.selectPlantFromTent = function (plantId) {
+      selectPlant(plantId);
+      const detailEl = document.getElementById("plantDetailSection");
+      if (detailEl) {
+        detailEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
     };
 
     // Plant Stage Day Calculation (Past & Today Only)
@@ -2133,7 +2239,7 @@
       const prevTentVal = tentFilter;
       tentSel.innerHTML = `<option value="ALL">All Grow Tents</option>` +
         (growData.tents || []).map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join("");
-      tentSel.value = Array.from(tentSel.options).some(o => o.value === prevTentVal) ? prevTentVal : "ALL";
+      tentSel.value = Array.from(tentSel.options).some(o => normId(o.value) === normId(prevTentVal)) ? prevTentVal : "ALL";
       tentFilter = tentSel.value;
 
       const pillsEl = document.getElementById("stageFilterPills");
@@ -2161,7 +2267,7 @@
         const ageDays = p.startDate ? Math.max(0, daysBetween(p.startDate, today) ?? 0) : 0;
         const dayInfo = getStageDayForDate(p, today);
         const phaseBadge = dayInfo ? `${dayInfo.code}${dayInfo.day}` : "";
-        const tent = (growData.tents || []).find(t => t.id === p.tentId);
+        const tent = (growData.tents || []).find(t => normId(t.id) === normId(p.tentId));
         const meta = STAGE_META[p.stage] || STAGE_META.Seedling;
 
         return `
@@ -2249,67 +2355,181 @@
       }).join("");
     }
 
-    // Tent Overview Panel
+    // Enriched Tent Overview Panel
     function renderTentOverview() {
       const grid = document.getElementById("tentOverviewGrid");
+      const clearFilterBtn = document.getElementById("clearTentFilterBtn");
       const tents = growData.tents || [];
+
+      if (clearFilterBtn) {
+        clearFilterBtn.classList.toggle("hidden", tentFilter === "ALL");
+      }
 
       if (tents.length === 0) {
         grid.innerHTML = `<div class="col-span-full text-xs cb-text-muted py-4 text-center cb-card">No grow tents configured yet. Click <strong>Manage Tents</strong> to add one.</div>`;
         return;
       }
 
-      grid.innerHTML = tents.map(t => {
-        const tentPlants = (growData.plants || []).filter(p => p.tentId === t.id && p.stage !== "Harvested");
-        const plantIds = new Set(tentPlants.map(p => p.id));
-        const tentLogs = (growData.logs || [])
-          .filter(l => plantIds.has(l.plantId))
-          .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || "").localeCompare(a.createdAt || ""));
-        const latestClimate = tentLogs.find(l => l.temp !== undefined && l.temp !== "" && l.temp !== null) || tentLogs[0] || {};
+      const today = todayStr();
+      const allLogs = growData.logs || [];
 
-        const tempVal = latestClimate.temp !== undefined && latestClimate.temp !== "" ? Number(latestClimate.temp) : null;
-        const rhVal = latestClimate.rh !== undefined && latestClimate.rh !== "" ? Number(latestClimate.rh) : null;
-        const vpdVal = tempVal !== null && rhVal !== null
+      grid.innerHTML = tents.map(t => {
+        const tIdNorm = normId(t.id);
+        const assignedPlants = (growData.plants || []).filter(p => normId(p.tentId) === tIdNorm);
+        const activePlants = assignedPlants.filter(p => p.stage !== "Harvested");
+        const isFilteredTent = normId(tentFilter) === tIdNorm;
+
+        // Stage breakdown counts across assigned plants
+        const stageCounts = {
+          Seedling: assignedPlants.filter(p => p.stage === "Seedling").length,
+          Vegetative: assignedPlants.filter(p => p.stage === "Vegetative").length,
+          Flowering: assignedPlants.filter(p => p.stage === "Flowering").length,
+          "Drying/Curing": assignedPlants.filter(p => p.stage === "Drying/Curing").length
+        };
+
+        const stagePillsHtml = Object.entries(stageCounts)
+          .filter(([, cnt]) => cnt > 0)
+          .map(([stName, cnt]) => {
+            const sm = STAGE_META[stName] || STAGE_META.Seedling;
+            const shortLabel = stName === "Drying/Curing" ? "Cure" : stName === "Vegetative" ? "Veg" : stName === "Flowering" ? "Flower" : "Seed";
+            return `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold" style="background:${sm.cellBg};color:${sm.color};border:1px solid ${sm.cellBorder}">${escapeHtml(shortLabel)} ${cnt}</span>`;
+          }).join("");
+
+        // Latest environment metrics from any log belonging to a plant in this tent
+        const tentPlantIds = new Set(assignedPlants.map(p => p.id));
+        const tentLogs = allLogs
+          .filter(l => tentPlantIds.has(l.plantId))
+          .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || "").localeCompare(a.createdAt || ""));
+
+        const latestClimate = tentLogs.find(l =>
+          (l.temp !== undefined && l.temp !== "" && l.temp !== null) ||
+          (l.rh !== undefined && l.rh !== "" && l.rh !== null)
+        ) || tentLogs[0] || {};
+
+        const tempVal = latestClimate.temp !== undefined && latestClimate.temp !== "" && latestClimate.temp !== null ? Number(latestClimate.temp) : null;
+        const rhVal = latestClimate.rh !== undefined && latestClimate.rh !== "" && latestClimate.rh !== null ? Number(latestClimate.rh) : null;
+        const vpdVal = (tempVal !== null && rhVal !== null)
           ? calculateLeafVpd(tempVal, rhVal)
-          : (latestClimate.vpd !== undefined && latestClimate.vpd !== "" ? Number(latestClimate.vpd) : null);
+          : (latestClimate.vpd !== undefined && latestClimate.vpd !== "" && latestClimate.vpd !== null ? Number(latestClimate.vpd) : null);
 
         const alerts = [];
         if (tempVal !== null && t.tempMin !== undefined && t.tempMax !== undefined) {
           if (tempVal < Number(t.tempMin) || tempVal > Number(t.tempMax)) {
-            alerts.push(`Temp ${tempVal}°F outside ${t.tempMin}-${t.tempMax}°F`);
+            alerts.push(`Temp ${tempVal}°F outside ${t.tempMin}–${t.tempMax}°F`);
           }
         }
         if (vpdVal !== null && t.vpdMin !== undefined && t.vpdMax !== undefined) {
           if (vpdVal < Number(t.vpdMin) || vpdVal > Number(t.vpdMax)) {
-            alerts.push(`VPD ${vpdVal} kPa outside ${t.vpdMin}-${t.vpdMax} kPa`);
+            alerts.push(`VPD ${vpdVal} kPa outside ${t.vpdMin}–${t.vpdMax} kPa`);
           }
         }
 
+        // Plant roster chips with stage badge, phase day (S#/V#/F#/D#/H#), and latest height or last log date
+        let rosterHtml = "";
+        if (assignedPlants.length === 0) {
+          rosterHtml = `<div class="text-[11px] cb-text-muted italic py-2 px-2.5 rounded-lg bg-canopy-950/50 border border-mintglow-400/10">No plants currently assigned to this tent.</div>`;
+        } else {
+          rosterHtml = `<div class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">` + assignedPlants.map(p => {
+            const pLogs = allLogs
+              .filter(l => l.plantId === p.id)
+              .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || "").localeCompare(a.createdAt || ""));
+            const heightLog = pLogs.find(l => l.height !== undefined && l.height !== "" && l.height !== null && !isNaN(Number(l.height)));
+            const dayInfo = getStageDayForDate(p, today);
+            const phaseCode = dayInfo ? `${dayInfo.code}${dayInfo.day}` : (STAGE_META[p.stage]?.code || "P");
+            const sMeta = STAGE_META[p.stage] || STAGE_META.Seedling;
+            const isSelected = p.id === selectedPlantId;
+
+            const metricPart = heightLog
+              ? `${Number(heightLog.height)}in`
+              : (pLogs[0]?.date ? `Log ${pLogs[0].date.slice(5)}` : "No logs");
+
+            return `
+              <button type="button" onclick="selectPlantFromTent('${escapeHtml(p.id)}')" class="w-full text-left px-2.5 py-1.5 rounded-lg border transition flex items-center justify-between gap-2 ${isSelected ? "bg-canopy-800/90 border-mintglow-400/70" : "bg-canopy-950/65 hover:bg-canopy-850/75 border-mintglow-400/15"}">
+                <div class="min-w-0 flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold shrink-0" style="background:${sMeta.cellBg};color:${sMeta.color};border:1px solid ${sMeta.cellBorder}">${escapeHtml(phaseCode)}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold truncate">${escapeHtml(p.name)}</div>
+                    <div class="text-[10px] cb-text-muted truncate">${escapeHtml(p.strain || p.stage)}</div>
+                  </div>
+                </div>
+                <span class="text-[10px] font-mono text-mintglow-300 shrink-0">${escapeHtml(metricPart)}</span>
+              </button>
+            `;
+          }).join("") + `</div>`;
+        }
+
         return `
-          <div class="cb-card p-3.5 space-y-2.5" style="border-top: 3px solid ${escapeHtml(t.color || "#38D996")}">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-sm font-bold truncate">${escapeHtml(t.name)}</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-mintglow-400/15 text-mintglow-300 border border-mintglow-400/30">${tentPlants.length} Active</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2 text-xs font-mono">
-              <div class="p-2 rounded-lg bg-canopy-950/65">
-                <div class="text-[10px] cb-text-muted font-sans">Latest Temp</div>
-                <div class="font-semibold mt-0.5">${tempVal !== null ? `${tempVal}°F` : "—"}</div>
-                <div class="text-[10px] cb-text-muted">Target ${t.tempMin ?? "—"}–${t.tempMax ?? "—"}°F</div>
+          <div class="cb-card p-3.5 space-y-3 flex flex-col justify-between ${isFilteredTent ? "ring-1 ring-mintglow-400/60 border-mintglow-400/60" : ""}" style="border-top: 3px solid ${escapeHtml(t.color || "#38D996")}">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-bold truncate">${escapeHtml(t.name)}</div>
+                  ${t.notes ? `<div class="text-[10px] cb-text-muted truncate">${escapeHtml(t.notes)}</div>` : ""}
+                </div>
+                <div class="flex flex-col items-end shrink-0 gap-0.5">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-mintglow-400/15 text-mintglow-300 border border-mintglow-400/30">${activePlants.length} Active</span>
+                  <span class="text-[10px] font-mono cb-text-muted">${assignedPlants.length} Total</span>
+                </div>
               </div>
-              <div class="p-2 rounded-lg bg-canopy-950/65">
-                <div class="text-[10px] cb-text-muted font-sans">Leaf VPD</div>
-                <div class="font-semibold mt-0.5">${vpdVal !== null ? `${vpdVal} kPa` : "—"}</div>
-                <div class="text-[10px] cb-text-muted">Target ${t.vpdMin ?? "—"}–${t.vpdMax ?? "—"} kPa</div>
+
+              ${stagePillsHtml ? `<div class="flex flex-wrap gap-1">${stagePillsHtml}</div>` : ""}
+
+              <div class="grid grid-cols-3 gap-1.5 text-xs font-mono">
+                <div class="p-2 rounded-lg bg-canopy-950/65">
+                  <div class="text-[10px] cb-text-muted font-sans">Temp</div>
+                  <div class="font-semibold mt-0.5">${tempVal !== null ? `${tempVal}°F` : "—"}</div>
+                  <div class="text-[9px] cb-text-muted">${t.tempMin ?? "—"}–${t.tempMax ?? "—"}°F</div>
+                </div>
+                <div class="p-2 rounded-lg bg-canopy-950/65">
+                  <div class="text-[10px] cb-text-muted font-sans">RH</div>
+                  <div class="font-semibold mt-0.5">${rhVal !== null ? `${rhVal}%` : "—"}</div>
+                  <div class="text-[9px] cb-text-muted">${latestClimate.date ? latestClimate.date.slice(5) : "No log"}</div>
+                </div>
+                <div class="p-2 rounded-lg bg-canopy-950/65">
+                  <div class="text-[10px] cb-text-muted font-sans">Leaf VPD</div>
+                  <div class="font-semibold mt-0.5">${vpdVal !== null ? `${vpdVal} kPa` : "—"}</div>
+                  <div class="text-[9px] cb-text-muted">${t.vpdMin ?? "—"}–${t.vpdMax ?? "—"}</div>
+                </div>
+              </div>
+
+              ${alerts.length > 0
+                ? `<div class="text-[11px] text-amber-300 bg-amber-950/60 border border-amber-500/40 rounded-lg px-2.5 py-1.5">⚠ ${escapeHtml(alerts.join(" • "))}</div>`
+                : `<div class="text-[11px] text-mintglow-300">✓ Climate within target range</div>`}
+
+              <div class="space-y-1">
+                <div class="text-[10px] font-semibold uppercase tracking-wider cb-text-muted">Plants in Tent</div>
+                ${rosterHtml}
               </div>
             </div>
-            ${alerts.length > 0
-              ? `<div class="text-[11px] text-amber-300 bg-amber-950/60 border border-amber-500/40 rounded-lg px-2.5 py-1.5">⚠ ${escapeHtml(alerts.join(" • "))}</div>`
-              : `<div class="text-[11px] text-mintglow-300">✓ Climate within target range</div>`}
+
+            <!-- Quick Actions Footer -->
+            <div class="pt-2 border-t border-mintglow-400/15 flex items-center justify-between gap-1.5 flex-wrap">
+              <button type="button" onclick="openLogTentModal('${escapeHtml(t.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold cb-btn-primary">+ Log Tent</button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="setTentFilterFromOverview('${isFilteredTent ? "ALL" : escapeHtml(t.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium cb-btn-secondary ${isFilteredTent ? "border-mintglow-400 text-mintglow-300" : ""}">${isFilteredTent ? "Filtered ✓" : "Filter Tent"}</button>
+                <button type="button" onclick="openEditTentModal('${escapeHtml(t.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium cb-btn-secondary">Edit</button>
+              </div>
+            </div>
           </div>
         `;
       }).join("");
     }
+
+    window.openLogTentModal = function (tentId) {
+      const targetId = normId(tentId);
+      const tentPlants = (growData.plants || []).filter(p => normId(p.tentId) === targetId && p.stage !== "Harvested");
+      openLogModal(tentPlants[0]?.id || selectedPlantId);
+      if (tentPlants.length > 0) {
+        renderBatchSelector(tentPlants.map(p => p.id));
+        const tObj = (growData.tents || []).find(t => normId(t.id) === targetId);
+        showToast(`Pre-selected ${tentPlants.length} active plant(s) in ${tObj ? tObj.name : "tent"}`);
+      }
+    };
+
+    window.openEditTentModal = function (tentId) {
+      openTentsModal();
+      editTentInModal(tentId);
+    };
 
     // Calendar Navigation (1-Month Step on Prev/Next) & Past/Today-Only Highlights
     window.setCalendarView = function (view) {
@@ -2598,7 +2818,7 @@
       const meta = STAGE_META[plant.stage] || STAGE_META.Seedling;
       const today = todayStr();
       const ageDays = plant.startDate ? Math.max(0, daysBetween(plant.startDate, today) ?? 0) : 0;
-      const tent = (growData.tents || []).find(t => t.id === plant.tentId);
+      const tent = (growData.tents || []).find(t => normId(t.id) === normId(plant.tentId));
 
       nameEl.textContent = plant.name;
       stageBadge.textContent = plant.stage;
@@ -2877,7 +3097,7 @@
       }
 
       tbody.innerHTML = records.map(p => {
-        const tent = (growData.tents || []).find(t => t.id === p.tentId);
+        const tent = (growData.tents || []).find(t => normId(t.id) === normId(p.tentId));
         const unit = p.weightUnit || "g";
         const wet = p.wetWeight !== undefined && p.wetWeight !== "" ? Number(p.wetWeight) : null;
         const dry = p.dryWeight !== undefined && p.dryWeight !== "" ? Number(p.dryWeight) : null;
@@ -2912,7 +3132,7 @@
         document.getElementById("plantEditId").value = p.id;
         document.getElementById("plantName").value = p.name || "";
         document.getElementById("plantStrain").value = p.strain || "";
-        document.getElementById("plantTentId").value = p.tentId || "";
+        document.getElementById("plantTentId").value = normId(p.tentId) || "";
         document.getElementById("plantStage").value = p.stage || "Seedling";
         document.getElementById("plantStartDate").value = p.startDate || todayStr();
         document.getElementById("plantVegDate").value = p.vegStartDate || "";
@@ -2945,7 +3165,7 @@
         id: editId || `plant_${crypto.randomUUID()}`,
         name: document.getElementById("plantName").value.trim(),
         strain: document.getElementById("plantStrain").value.trim(),
-        tentId: document.getElementById("plantTentId").value,
+        tentId: normId(document.getElementById("plantTentId").value),
         stage: stageVal,
         startDate: document.getElementById("plantStartDate").value || todayStr(),
         vegStartDate: document.getElementById("plantVegDate").value,
@@ -2979,8 +3199,8 @@
     window.deleteCurrentEditingPlant = async function () {
       const editId = document.getElementById("plantEditId").value;
       if (!editId) return;
-      const confirmed = await askConfirm("Delete Plant", "Remove this plant and its associated logs from CultiBook?");
-      if (!confirmed) return;
+      const result = await askConfirm("Delete Plant", "Remove this plant and its associated logs from CultiBook?");
+      if (!result.accepted) return;
       growData.plants = (growData.plants || []).filter(p => p.id !== editId);
       growData.logs = (growData.logs || []).filter(l => l.plantId !== editId);
       if (selectedPlantId === editId) selectedPlantId = null;
@@ -3102,7 +3322,8 @@
     };
 
     window.batchSelectTent = function (tentId) {
-      const ids = (growData.plants || []).filter(p => p.tentId === tentId && p.stage !== "Harvested").map(p => p.id);
+      const tNorm = normId(tentId);
+      const ids = (growData.plants || []).filter(p => normId(p.tentId) === tNorm && p.stage !== "Harvested").map(p => p.id);
       renderBatchSelector(ids);
     };
 
@@ -3401,15 +3622,15 @@
     };
 
     window.deleteLogEntry = async function (logId) {
-      const ok = await askConfirm("Delete Log Entry", "Delete this log entry?");
-      if (!ok) return;
+      const res = await askConfirm("Delete Log Entry", "Delete this log entry?");
+      if (!res.accepted) return;
       growData.logs = (growData.logs || []).filter(l => l.id !== logId);
       sessionLocalPhotos.delete(logId);
       persistAndRender(true);
       showToast("Log entry removed");
     };
 
-    // Tents Modal CRUD
+    // Tents Modal CRUD & Reliable Deletion with Tombstones + Plant Unassign/Delete Option
     window.openTentsModal = function () {
       resetTentForm();
       renderTentsModalList();
@@ -3427,7 +3648,8 @@
     };
 
     window.editTentInModal = function (tentId) {
-      const t = (growData.tents || []).find(item => item.id === tentId);
+      const target = normId(tentId);
+      const t = (growData.tents || []).find(item => normId(item.id) === target);
       if (!t) return;
       document.getElementById("tentEditId").value = t.id;
       document.getElementById("tentName").value = t.name || "";
@@ -3441,9 +3663,18 @@
 
     window.saveTent = function (e) {
       e.preventDefault();
-      const editId = document.getElementById("tentEditId").value;
+      const editId = normId(document.getElementById("tentEditId").value);
+      const tentId = editId || `tent_${crypto.randomUUID()}`;
+      const ts = nowIso();
+
+      // Clear any previous deletion tombstone if re-creating/updating this tent ID
+      growData.deletedTents = growData.deletedTents || {};
+      if (growData.deletedTents[tentId]) {
+        delete growData.deletedTents[tentId];
+      }
+
       const tentObj = {
-        id: editId || `tent_${crypto.randomUUID()}`,
+        id: tentId,
         name: document.getElementById("tentName").value.trim(),
         color: document.getElementById("tentColor").value || "#38D996",
         notes: document.getElementById("tentNotes").value.trim(),
@@ -3451,12 +3682,14 @@
         tempMax: Number(document.getElementById("tentTempMax").value),
         vpdMin: Number(document.getElementById("tentVpdMin").value),
         vpdMax: Number(document.getElementById("tentVpdMax").value),
-        updatedAt: nowIso()
+        updatedAt: ts
       };
+
       growData.tents = growData.tents || [];
-      const idx = growData.tents.findIndex(t => t.id === tentObj.id);
+      const idx = growData.tents.findIndex(t => normId(t.id) === tentId);
       if (idx >= 0) growData.tents[idx] = { ...growData.tents[idx], ...tentObj };
       else growData.tents.push(tentObj);
+
       resetTentForm();
       renderTentsModalList();
       persistAndRender(true);
@@ -3464,12 +3697,54 @@
     };
 
     window.deleteTent = async function (tentId) {
-      const ok = await askConfirm("Remove Tent", "Delete this grow tent?");
-      if (!ok) return;
-      growData.tents = (growData.tents || []).filter(t => t.id !== tentId);
-      if (tentFilter === tentId) tentFilter = "ALL";
+      const targetId = normId(tentId);
+      if (!targetId) return;
+
+      const tentObj = (growData.tents || []).find(t => normId(t.id) === targetId);
+      const assignedPlants = (growData.plants || []).filter(p => normId(p.tentId) === targetId);
+      const tentLabel = tentObj ? tentObj.name : targetId;
+
+      const decision = await askConfirm(
+        "Remove Tent",
+        `Delete "${tentLabel}"? (${assignedPlants.length} plant${assignedPlants.length === 1 ? "" : "s"} currently assigned)`,
+        { showTentPlantOption: assignedPlants.length > 0 }
+      );
+      if (!decision.accepted) return;
+
+      const deletedAt = nowIso();
+      growData.deletedTents = growData.deletedTents || {};
+      growData.deletedTents[targetId] = deletedAt;
+      growData.tents = (growData.tents || []).filter(t => normId(t.id) !== targetId);
+
+      if (decision.deleteAssignedPlants && assignedPlants.length > 0) {
+        const removedPlantIds = new Set(assignedPlants.map(p => p.id));
+        growData.plants = (growData.plants || []).filter(p => !removedPlantIds.has(p.id));
+        growData.logs = (growData.logs || []).filter(l => !removedPlantIds.has(l.plantId));
+        if (removedPlantIds.has(selectedPlantId)) selectedPlantId = null;
+      } else {
+        // Unassign plants cleanly so no dangling tentId remains
+        growData.plants = (growData.plants || []).map(p => {
+          if (normId(p.tentId) === targetId) {
+            return { ...p, tentId: "", updatedAt: deletedAt };
+          }
+          return p;
+        });
+      }
+
+      if (normId(tentFilter) === targetId) {
+        tentFilter = "ALL";
+      }
+      if (normId(document.getElementById("tentEditId")?.value) === targetId) {
+        resetTentForm();
+      }
+
       renderTentsModalList();
       persistAndRender(true);
+      showToast(
+        decision.deleteAssignedPlants
+          ? `Deleted "${tentLabel}" and its ${assignedPlants.length} plant(s)`
+          : `Deleted "${tentLabel}" (${assignedPlants.length} plant(s) unassigned)`
+      );
     };
 
     function renderTentsModalList() {
@@ -3479,21 +3754,24 @@
         el.innerHTML = `<div class="text-xs cb-text-muted text-center py-3">No tents created yet.</div>`;
         return;
       }
-      el.innerHTML = tents.map(t => `
-        <div class="p-3 rounded-xl bg-canopy-950/70 border border-mintglow-400/20 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${escapeHtml(t.color || "#38D996")}"></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold truncate">${escapeHtml(t.name)}</div>
-              <div class="text-[11px] font-mono cb-text-muted">Temp ${t.tempMin}–${t.tempMax}°F • VPD ${t.vpdMin}–${t.vpdMax} kPa</div>
+      el.innerHTML = tents.map(t => {
+        const pCount = (growData.plants || []).filter(p => normId(p.tentId) === normId(t.id)).length;
+        return `
+          <div class="p-3 rounded-xl bg-canopy-950/70 border border-mintglow-400/20 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${escapeHtml(t.color || "#38D996")}"></span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${escapeHtml(t.name)} <span class="font-mono font-normal text-[10px] cb-text-muted">(${pCount} plant${pCount === 1 ? "" : "s"})</span></div>
+                <div class="text-[11px] font-mono cb-text-muted">Temp ${t.tempMin}–${t.tempMax}°F • VPD ${t.vpdMin}–${t.vpdMax} kPa</div>
+              </div>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" onclick="editTentInModal('${escapeHtml(t.id)}')" class="px-2.5 py-1 text-xs cb-btn-secondary">Edit</button>
+              <button type="button" onclick="deleteTent('${escapeHtml(t.id)}')" class="px-2.5 py-1 text-xs rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-200 border border-rose-500/35">Delete</button>
             </div>
           </div>
-          <div class="flex gap-1.5 shrink-0">
-            <button type="button" onclick="editTentInModal('${escapeHtml(t.id)}')" class="px-2.5 py-1 text-xs cb-btn-secondary">Edit</button>
-            <button type="button" onclick="deleteTent('${escapeHtml(t.id)}')" class="px-2.5 py-1 text-xs rounded-lg bg-rose-900/60 text-rose-200">Delete</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     // Routines Modal CRUD
@@ -3532,8 +3810,8 @@
     };
 
     window.deleteRoutine = async function (routineId) {
-      const ok = await askConfirm("Delete Routine", "Remove this routine rule?");
-      if (!ok) return;
+      const res = await askConfirm("Delete Routine", "Remove this routine rule?");
+      if (!res.accepted) return;
       growData.routines = (growData.routines || []).filter(r => r.id !== routineId);
       renderRoutinesModalList();
       persistAndRender(true);
@@ -3591,8 +3869,8 @@
     };
 
     window.deleteRecipe = async function (id) {
-      const ok = await askConfirm("Delete Recipe", "Delete this feed recipe?");
-      if (!ok) return;
+      const res = await askConfirm("Delete Recipe", "Delete this feed recipe?");
+      if (!res.accepted) return;
       growData.recipes = (growData.recipes || []).filter(r => r.id !== id);
       renderRecipesModalList();
       persistAndRender(true);
