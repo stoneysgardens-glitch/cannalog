@@ -8,7 +8,7 @@
   <!-- Sculpted Botanical Leaf-Crest & Tendril Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='16' y1='14' x2='80' y2='82' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%238EF7C8'/%3E%3Cstop offset='52%25' stop-color='%2338D996'/%3E%3Cstop offset='100%25' stop-color='%239B5DE5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='48' cy='48' r='43' fill='%230B2A28' stroke='url(%23g)' stroke-width='2.5'/%3E%3Cpath d='M18 50C13 33 23 19 37 16M78 50C83 33 73 19 59 16' stroke='url(%23g)' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3Cpath d='M48 18L43.5 36L48 56L52.5 36L48 18Z' fill='url(%23g)'/%3E%3Cpath d='M48 37L29 27L36 42L48 56L34 48L18 51L34 56L48 58L37 65L28 73L42 68L48 60L54 68L68 73L59 65L48 58L62 56L78 51L62 48L48 56L60 42L67 27L48 37Z' fill='url(%23g)'/%3E%3Cpath d='M48 58V85M48 58C45 67 41 74 37 82M48 58C51 67 55 74 59 82' stroke='url(%23g)' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
 
-  <!-- Fonts: Cinzel & Cormorant Garamond (Architectural Serif Wordmark), Inter (UI), JetBrains Mono (Telemetry) -->
+  <!-- Fonts: Cinzel, Cormorant Garamond & Permanent Marker (Dripping Display Accent), Inter (UI), JetBrains Mono (Telemetry) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -63,7 +63,7 @@
       --cb-surface: #0B2A28;
       --cb-surface-alt: #131126;
       --cb-card: rgba(11, 42, 40, 0.88);
-      --cb-card-hover: rgba(19, 17, 38, 0.95);
+      --cb-card-hover: rgba(19, 17, 38, 0.96);
       --cb-border: rgba(56, 217, 150, 0.28);
       --cb-text: #E9FBF3;
       --cb-text-muted: #98C2B4;
@@ -75,7 +75,7 @@
       --cb-bg: #EEF8F3;
       --cb-surface: #FFFFFF;
       --cb-surface-alt: #F4FAF7;
-      --cb-card: rgba(255, 255, 255, 0.96);
+      --cb-card: rgba(255, 255, 255, 0.97);
       --cb-card-hover: rgba(235, 250, 242, 0.99);
       --cb-border: rgba(11, 42, 40, 0.18);
       --cb-text: #0B2A28;
@@ -91,12 +91,13 @@
       overflow-x: hidden;
     }
 
-    /* Ambient @stoneys_gardens canopy teal (#0B2A28), mint (#38D996) & violet (#7B42BC) backdrop */
+    /* Ambient @stoneys_gardens canopy teal (#0B2A28), night-indigo (#131126), mint (#38D996) & violet (#7B42BC) backdrop */
     .cb-canopy-backdrop {
       background-image:
-        radial-gradient(circle at 12% 10%, rgba(56, 217, 150, 0.16), transparent 36%),
-        radial-gradient(circle at 88% 16%, rgba(123, 66, 188, 0.19), transparent 42%),
-        radial-gradient(circle at 50% 95%, rgba(6, 24, 23, 0.62), transparent 58%);
+        radial-gradient(circle at 10% 8%, rgba(56, 217, 150, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(123, 66, 188, 0.22), transparent 42%),
+        radial-gradient(circle at 75% 78%, rgba(19, 17, 38, 0.72), transparent 52%),
+        radial-gradient(circle at 25% 92%, rgba(6, 24, 23, 0.78), transparent 58%);
     }
 
     .cb-surface {
@@ -117,19 +118,19 @@
       color: var(--cb-text);
       border-radius: 0.85rem;
       box-shadow:
-        0 10px 26px -14px rgba(0, 0, 0, 0.65),
-        0 0 0 1px rgba(123, 66, 188, 0.12),
+        0 10px 26px -14px rgba(0, 0, 0, 0.68),
+        0 0 0 1px rgba(123, 66, 188, 0.14),
         inset 0 1px 0 0 rgba(56, 217, 150, 0.14);
       transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.18s ease, transform 0.15s ease;
     }
 
     .cb-card:hover {
       background-color: var(--cb-card-hover);
-      border-color: rgba(56, 217, 150, 0.48);
+      border-color: rgba(56, 217, 150, 0.50);
       box-shadow:
-        0 12px 30px -12px rgba(0, 0, 0, 0.72),
-        0 0 18px -6px rgba(56, 217, 150, 0.24),
-        0 0 14px -8px rgba(123, 66, 188, 0.24);
+        0 12px 30px -12px rgba(0, 0, 0, 0.75),
+        0 0 18px -6px rgba(56, 217, 150, 0.25),
+        0 0 15px -8px rgba(123, 66, 188, 0.26);
     }
 
     /* Flowing organic botanical swirl corner linework */
@@ -138,47 +139,73 @@
       content: "";
       position: absolute;
       pointer-events: none;
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       transition: border-color 0.2s ease, opacity 0.2s ease;
-      opacity: 0.78;
+      opacity: 0.8;
     }
 
     .cb-swirl-frame::before {
       top: 5px;
       left: 5px;
-      border-top: 1.5px solid rgba(56, 217, 150, 0.52);
-      border-left: 1.5px solid rgba(123, 66, 188, 0.50);
-      border-top-left-radius: 14px;
+      border-top: 1.6px solid rgba(56, 217, 150, 0.56);
+      border-left: 1.6px solid rgba(123, 66, 188, 0.54);
+      border-top-left-radius: 15px;
     }
 
     .cb-swirl-frame::after {
       bottom: 5px;
       right: 5px;
-      border-bottom: 1.5px solid rgba(123, 66, 188, 0.52);
-      border-right: 1.5px solid rgba(56, 217, 150, 0.50);
-      border-bottom-right-radius: 14px;
+      border-bottom: 1.6px solid rgba(123, 66, 188, 0.56);
+      border-right: 1.6px solid rgba(56, 217, 150, 0.54);
+      border-bottom-right-radius: 15px;
     }
 
     .cb-swirl-frame:hover::before,
     .cb-swirl-frame:hover::after {
       opacity: 1;
-      border-color: rgba(56, 217, 150, 0.78);
+      border-color: rgba(56, 217, 150, 0.82);
     }
 
     .cb-text-muted {
       color: var(--cb-text-muted);
     }
 
-    /* Crisp Architectural Serif Wordmark with Mint-to-Violet Sheen */
+    /* Dripping Botanical Display Wordmark */
     .cultibook-wordmark {
+      position: relative;
+      display: inline-block;
       font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
       font-weight: 800;
-      letter-spacing: 0.11em;
-      background: linear-gradient(125deg, #9CF7CE 0%, #38D996 48%, #B487EE 100%);
+      letter-spacing: 0.1em;
+      background: linear-gradient(125deg, #A9FBE0 0%, #38D996 46%, #B487EE 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 12px rgba(56, 217, 150, 0.24));
+      filter: drop-shadow(0 0 12px rgba(56, 217, 150, 0.25));
+    }
+
+    .cultibook-dripping {
+      position: relative;
+      display: inline-block;
+      padding-bottom: 6px;
+    }
+
+    .cultibook-dripping::after {
+      content: "";
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      bottom: 0;
+      height: 7px;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 2px, #38D996 2.5px, transparent 3px),
+        radial-gradient(circle at 12% 5px, #38D996 1.8px, transparent 2.3px),
+        radial-gradient(circle at 38% 2px, #6CE8B4 2.2px, transparent 2.8px),
+        radial-gradient(circle at 67% 2px, #9B5DE5 2.6px, transparent 3.1px),
+        radial-gradient(circle at 67% 5.5px, #9B5DE5 1.8px, transparent 2.3px),
+        radial-gradient(circle at 89% 2px, #7B42BC 2.2px, transparent 2.7px);
+      opacity: 0.9;
     }
 
     html:not(.dark) .cultibook-wordmark {
@@ -189,7 +216,7 @@
     }
 
     .cb-input {
-      background-color: rgba(6, 24, 23, 0.82);
+      background-color: rgba(6, 24, 23, 0.85);
       color: #E9FBF3;
       border: 1px solid rgba(56, 217, 150, 0.32);
       border-radius: 0.5rem;
@@ -339,20 +366,20 @@
   <div id="authGate" class="min-h-screen flex items-center justify-center p-4">
     <div class="relative w-full max-w-md cb-surface cb-swirl-frame border border-mintglow-400/35 rounded-2xl p-6 sm:p-7 shadow-2xl shadow-psychviolet-500/15 overflow-hidden">
       <!-- Ornate Botanical Swirl Border Linework -->
-      <svg class="pointer-events-none absolute top-0 left-0 w-24 h-24 text-mintglow-400/35" viewBox="0 0 96 96" fill="none">
+      <svg class="pointer-events-none absolute top-0 left-0 w-24 h-24 text-mintglow-400/40" viewBox="0 0 96 96" fill="none">
         <path d="M6 90C6 42 42 6 90 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
         <path d="M16 68C16 34 34 16 68 16C52 24 38 38 30 56" stroke="#7B42BC" stroke-width="1.35" stroke-linecap="round"/>
         <path d="M8 42C20 40 28 32 32 20" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
         <circle cx="22" cy="22" r="2.2" fill="currentColor"/>
       </svg>
-      <svg class="pointer-events-none absolute bottom-0 right-0 w-24 h-24 text-psychviolet-400/40 rotate-180" viewBox="0 0 96 96" fill="none">
+      <svg class="pointer-events-none absolute bottom-0 right-0 w-24 h-24 text-psychviolet-400/45 rotate-180" viewBox="0 0 96 96" fill="none">
         <path d="M6 90C6 42 42 6 90 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
         <path d="M16 68C16 34 34 16 68 16C52 24 38 38 30 56" stroke="#38D996" stroke-width="1.35" stroke-linecap="round"/>
         <path d="M8 42C20 40 28 32 32 20" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
         <circle cx="22" cy="22" r="2.2" fill="#38D996"/>
       </svg>
 
-      <!-- Sculpted Botanical Leaf-Crest & Tendril Emblem + Serif Wordmark -->
+      <!-- Sculpted Botanical Leaf-Crest & Tendril Emblem + Dripping Wordmark -->
       <div class="relative flex flex-col items-center text-center mb-5">
         <div class="w-20 h-20 rounded-full bg-canopy-950 border border-mintglow-400/65 flex items-center justify-center shadow-lg shadow-psychviolet-500/25 mb-3">
           <svg class="w-16 h-16" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -371,7 +398,7 @@
             <path d="M48 58V85M48 58C45 67 41 74 37 82M48 58C51 67 55 74 59 82" stroke="url(#cbAuthCrestGrad)" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
         </div>
-        <h1 class="text-2xl sm:text-3xl cultibook-wordmark leading-tight">CULTIBOOK</h1>
+        <h1 class="text-2xl sm:text-3xl cultibook-wordmark cultibook-dripping leading-tight">CULTIBOOK</h1>
         <p class="text-xs cb-text-muted mt-1">Botanical Cultivation &amp; Growth Ledger • @stoneys_gardens</p>
       </div>
 
@@ -425,7 +452,7 @@
     <aside id="appSidebar" class="fixed top-0 left-0 z-40 h-screen w-72 shrink-0 cb-surface border-r border-mintglow-400/30 shadow-xl shadow-black/50 flex flex-col transition-transform duration-200 -translate-x-full lg:sticky lg:translate-x-0 lg:z-10 overflow-hidden">
 
       <!-- Sidebar Top Branding -->
-      <div class="relative p-3.5 border-b border-mintglow-400/25 flex items-center justify-between gap-2 bg-canopy-950/75 shrink-0">
+      <div class="relative p-3.5 border-b border-mintglow-400/25 flex items-center justify-between gap-2 bg-canopy-950/80 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-10 h-10 rounded-full bg-canopy-950 border border-mintglow-400/65 flex items-center justify-center shrink-0">
             <svg class="w-8 h-8" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -443,7 +470,7 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <div class="text-base cultibook-wordmark leading-tight truncate">CULTIBOOK</div>
+            <div class="text-base cultibook-wordmark cultibook-dripping leading-tight truncate">CULTIBOOK</div>
             <div class="text-[10px] uppercase tracking-widest cb-text-muted truncate">Growth Ledger</div>
           </div>
         </div>
@@ -451,7 +478,7 @@
       </div>
 
       <!-- Grower Handle + Theme / Profile / Sign Out -->
-      <div class="p-3 border-b border-mintglow-400/20 bg-canopy-950/35 shrink-0 space-y-2">
+      <div class="p-3 border-b border-mintglow-400/20 bg-canopy-950/40 shrink-0 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="text-[10px] uppercase tracking-wider cb-text-muted">Grower</div>
@@ -477,8 +504,9 @@
             <button type="button" onclick="openTentsModal()" class="py-1.5 px-2.5 text-xs font-medium cb-btn-secondary">Tents</button>
             <button type="button" onclick="openRoutinesModal()" class="py-1.5 px-2.5 text-xs font-medium cb-btn-secondary">Routines</button>
             <button type="button" onclick="openRecipesModal()" class="py-1.5 px-2.5 text-xs font-medium cb-btn-secondary">Recipes</button>
-            <button type="button" onclick="openReportModal()" class="py-1.5 px-2.5 text-xs font-medium cb-btn-secondary">PDF Report</button>
+            <button type="button" onclick="openStrainsModal()" class="py-1.5 px-2.5 text-xs font-medium cb-btn-secondary">Strain Library</button>
           </div>
+          <button type="button" onclick="openReportModal()" class="w-full py-1.5 px-2.5 text-xs font-medium cb-btn-secondary border-mintglow-400/35">PDF Report</button>
         </div>
 
         <!-- Active vs Harvested Mode Toggle -->
@@ -531,8 +559,12 @@
           </div>
         </div>
 
-        <!-- JSON Backup & Demo Data -->
+        <!-- CSV Exports, JSON Backup & Demo Data -->
         <div class="space-y-1.5 pb-2">
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="exportLogsCsv()" class="py-1.5 px-2 text-[11px] font-medium cb-btn-secondary">CSV Logs</button>
+            <button type="button" onclick="exportHarvestsCsv()" class="py-1.5 px-2 text-[11px] font-medium cb-btn-secondary">CSV Harvests</button>
+          </div>
           <div class="grid grid-cols-2 gap-1.5">
             <button type="button" onclick="exportJsonBackup()" class="py-1.5 px-2 text-[11px] font-medium cb-btn-secondary">Export JSON</button>
             <button type="button" onclick="triggerImportJson()" class="py-1.5 px-2 text-[11px] font-medium cb-btn-secondary">Import JSON</button>
@@ -555,10 +587,10 @@
           <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Open Navigation Menu" class="lg:hidden w-10 h-10 rounded-xl cb-btn-secondary flex items-center justify-center text-base shrink-0">☰</button>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 id="mainHeaderTitle" class="text-lg sm:text-2xl cultibook-wordmark">CULTIBOOK GARDEN</h2>
+              <h2 id="mainHeaderTitle" class="text-lg sm:text-2xl cultibook-wordmark cultibook-dripping">CULTIBOOK GARDEN</h2>
               <span id="selectedPlantPill" class="hidden px-2.5 py-0.5 rounded-full text-xs font-medium bg-mintglow-400/15 text-mintglow-300 border border-mintglow-400/40 truncate"></span>
             </div>
-            <p id="mainHeaderSubtitle" class="text-xs cb-text-muted mt-0.5 truncate">Track canopies, Leaf VPD, feeding recipes, routines &amp; harvest yields.</p>
+            <p id="mainHeaderSubtitle" class="text-xs cb-text-muted mt-0.5 truncate">Track canopies, Leaf VPD, lineage, strain notes, feeding recipes, routines &amp; harvest yields.</p>
           </div>
         </div>
 
@@ -584,7 +616,7 @@
       <section class="cb-card cb-swirl-frame p-4 sm:p-5 space-y-3.5">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
-            <h3 class="text-sm sm:text-base font-bold tracking-wide">Tent Overview &amp; Climate Targets</h3>
+            <h3 class="text-sm sm:text-base font-bold tracking-wide cultibook-dripping">Tent Overview &amp; Climate Targets</h3>
             <p class="text-xs cb-text-muted">Stage counts, plant roster with phase days &amp; canopy height, latest Temp (°F), RH (%) &amp; Leaf VPD (kPa), and quick actions.</p>
           </div>
           <div class="flex items-center gap-2">
@@ -600,7 +632,7 @@
         <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-sm sm:text-base font-bold tracking-wide">Cultivation Calendar</h3>
+              <h3 class="text-sm sm:text-base font-bold tracking-wide cultibook-dripping">Cultivation Calendar</h3>
               <span id="calScopeBadge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-canopy-850 text-mintglow-300 border border-mintglow-400/30">All Filtered Plants</span>
             </div>
             <p id="calPeriodTitle" class="text-xs sm:text-sm font-semibold text-mintglow-300 mt-0.5"></p>
@@ -634,24 +666,40 @@
         <div id="calendarContainer" class="min-w-0"></div>
       </section>
 
-      <!-- Plant Detail & Analytics Panel -->
+      <!-- Plant Detail, Lineage, Smoke Report & Analytics Panel -->
       <section id="plantDetailSection" class="cb-card cb-swirl-frame p-4 sm:p-5 space-y-5">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-mintglow-400/20 pb-4">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="detailPlantName" class="text-lg sm:text-xl font-bold">Select a Plant</h3>
+              <h3 id="detailPlantName" class="text-lg sm:text-xl font-bold cultibook-dripping">Select a Plant</h3>
               <span id="detailPlantStageBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
               <span id="detailPlantAgeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-canopy-950/75 border border-mintglow-400/25"></span>
             </div>
             <p id="detailPlantMeta" class="text-xs cb-text-muted mt-1"></p>
           </div>
 
-          <!-- One-Click Linear Stage Progression & Edit Actions -->
+          <!-- One-Click Linear Stage Progression, Smoke Report & Edit Actions -->
           <div id="detailPlantActions" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
 
         <!-- Key Milestones & Harvest Summary Cards -->
         <div id="detailMilestonesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+        <!-- Clone / Mother Lineage & Smoke Report Strip -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div id="detailLineageCard" class="p-3.5 rounded-xl bg-canopy-950/65 border border-mintglow-400/20 space-y-2">
+            <div class="text-xs font-bold text-mintglow-300 uppercase tracking-wider">Clone &amp; Mother Lineage</div>
+            <div id="detailLineageBody" class="text-xs cb-text-muted space-y-1"></div>
+          </div>
+
+          <div id="detailSmokeReportCard" class="p-3.5 rounded-xl bg-nightindigo-900/75 border border-psychviolet-400/30 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-purple-200 uppercase tracking-wider">Harvest Smoke &amp; Cure Report</span>
+              <button type="button" id="editSmokeReportBtn" onclick="openSmokeReportModal(selectedPlantId)" class="px-2.5 py-1 text-[11px] font-medium cb-btn-secondary">Edit Smoke Report</button>
+            </div>
+            <div id="detailSmokeReportBody" class="text-xs cb-text-muted space-y-1"></div>
+          </div>
+        </div>
 
         <!-- Analytics Chart + Canopy Photo Gallery -->
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
@@ -689,7 +737,10 @@
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <h4 class="text-sm font-bold">Growth &amp; Care Log Entries</h4>
-            <button type="button" onclick="openLogModal(selectedPlantId)" class="px-3 py-1.5 text-xs font-semibold cb-btn-primary">+ Add Log Entry</button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="exportLogsCsv(selectedPlantId)" class="px-2.5 py-1.5 text-xs font-medium cb-btn-secondary">Export Plant CSV</button>
+              <button type="button" onclick="openLogModal(selectedPlantId)" class="px-3 py-1.5 text-xs font-semibold cb-btn-primary">+ Add Log Entry</button>
+            </div>
           </div>
           <div id="plantLogsList" class="space-y-2"></div>
         </div>
@@ -699,10 +750,13 @@
       <section class="cb-card cb-swirl-frame p-4 sm:p-5 space-y-3.5">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
-            <h3 class="text-sm sm:text-base font-bold tracking-wide">Harvest &amp; Dry/Cure Comparison</h3>
-            <p class="text-xs cb-text-muted">Compare harvest dates, wet &amp; dry weights (g / oz), dry-to-wet retention %, and cure notes.</p>
+            <h3 class="text-sm sm:text-base font-bold tracking-wide cultibook-dripping">Harvest &amp; Dry/Cure Comparison</h3>
+            <p class="text-xs cb-text-muted">Compare harvest dates, wet &amp; dry weights (g / oz), dry-to-wet retention %, smoke ratings &amp; cure notes.</p>
           </div>
-          <span id="harvestTableCount" class="text-xs font-mono text-mintglow-400">0 records</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportHarvestsCsv()" class="px-2.5 py-1 text-xs font-medium cb-btn-secondary">Export Harvest CSV</button>
+            <span id="harvestTableCount" class="text-xs font-mono text-mintglow-400">0 records</span>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
@@ -715,7 +769,7 @@
                 <th class="py-2.5 px-3">Wet Weight</th>
                 <th class="py-2.5 px-3">Dry Weight</th>
                 <th class="py-2.5 px-3">Retention</th>
-                <th class="py-2.5 px-3">Dry / Cure Notes</th>
+                <th class="py-2.5 px-3">Smoke &amp; Cure Notes</th>
               </tr>
             </thead>
             <tbody id="harvestTableBody" class="divide-y divide-mintglow-400/15"></tbody>
@@ -730,7 +784,7 @@
   <!-- 3. MODALS                                                             -->
   <!-- ===================================================================== -->
 
-  <!-- Plant Add/Edit Modal -->
+  <!-- Plant Add/Edit Modal (Includes Mother/Clone Lineage & Smoke Report fields) -->
   <div id="plantModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 p-4 overflow-y-auto">
     <div class="w-full max-w-2xl cb-surface cb-swirl-frame relative border border-mintglow-400/40 rounded-2xl p-5 sm:p-6 shadow-2xl my-auto space-y-4">
       <div class="flex items-center justify-between">
@@ -746,7 +800,8 @@
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Strain / Genetics</label>
-            <input id="plantStrain" type="text" placeholder="e.g. Purple Haze x Mint Kush" class="w-full cb-input" />
+            <input id="plantStrain" type="text" list="strainLibraryDatalist" placeholder="e.g. Purple Haze x Mint Kush" class="w-full cb-input" />
+            <datalist id="strainLibraryDatalist"></datalist>
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Grow Tent</label>
@@ -763,8 +818,24 @@
             </select>
           </div>
           <div>
+            <label class="block text-xs font-medium mb-1">Origin Type</label>
+            <select id="plantOriginType" class="w-full cb-input">
+              <option value="Seed">Seed</option>
+              <option value="Clone">Clone</option>
+              <option value="Mother">Mother</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Mother Plant (If Clone)</label>
+            <select id="plantMotherId" class="w-full cb-input"></select>
+          </div>
+          <div>
             <label class="block text-xs font-medium mb-1">Start Date *</label>
             <input id="plantStartDate" type="date" required class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Medium</label>
+            <input id="plantMedium" type="text" placeholder="e.g. Coco / Perlite 70/30" class="w-full cb-input" />
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Veg Start Date</label>
@@ -773,10 +844,6 @@
           <div>
             <label class="block text-xs font-medium mb-1">Flower Flip Date</label>
             <input id="plantFlowerDate" type="date" class="w-full cb-input" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium mb-1">Medium</label>
-            <input id="plantMedium" type="text" placeholder="e.g. Coco / Perlite 70/30" class="w-full cb-input" />
           </div>
         </div>
 
@@ -811,7 +878,7 @@
         </div>
 
         <div>
-          <label class="block text-xs font-medium mb-1">General Plant Notes</label>
+          <label class="block text-xs font-medium mb-1">General Plant &amp; Pheno Notes</label>
           <textarea id="plantNotes" rows="2" placeholder="Phenotype notes, training plan, observations..." class="w-full cb-input"></textarea>
         </div>
 
@@ -821,6 +888,48 @@
             <button type="button" onclick="closeModal('plantModal')" class="px-4 py-2 text-xs font-medium cb-btn-secondary">Cancel</button>
             <button type="submit" class="px-4 py-2 text-xs cb-btn-primary">Save Plant</button>
           </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Smoke Report Modal -->
+  <div id="smokeReportModal" class="fixed inset-0 z-[72] hidden items-center justify-center bg-black/75 p-4 overflow-y-auto">
+    <div class="w-full max-w-lg cb-surface cb-swirl-frame relative border border-psychviolet-400/50 rounded-2xl p-5 sm:p-6 shadow-2xl my-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-purple-200">Smoke &amp; Cure Evaluation</h3>
+          <p id="smokeReportPlantLabel" class="text-xs cb-text-muted"></p>
+        </div>
+        <button type="button" onclick="closeModal('smokeReportModal')" class="px-2.5 py-1 rounded-lg cb-btn-secondary text-xs">✕</button>
+      </div>
+      <form id="smokeReportForm" onsubmit="saveSmokeReport(event)" class="space-y-3">
+        <input type="hidden" id="smokeReportPlantId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">Overall Rating (1–10)</label>
+            <input id="smokeRating" type="number" min="1" max="10" step="0.5" placeholder="e.g. 8.5" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Aroma &amp; Terpenes</label>
+            <input id="smokeAroma" type="text" placeholder="e.g. Sweet pine, mint, earthy gas" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Flavor &amp; Smoothness</label>
+            <input id="smokeFlavor" type="text" placeholder="e.g. Crisp herbal inhale, creamy exhale" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Effects &amp; Potency</label>
+            <input id="smokeEffects" type="text" placeholder="e.g. Calm euphoric lift, relaxing finish" class="w-full cb-input" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Cure &amp; Taster Notes</label>
+          <textarea id="smokeNotes" rows="2" placeholder="Cure duration, ash quality, bag appeal..." class="w-full cb-input"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('smokeReportModal')" class="px-4 py-2 text-xs cb-btn-secondary">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs cb-btn-primary">Save Smoke Report</button>
         </div>
       </form>
     </div>
@@ -1110,6 +1219,45 @@
     </div>
   </div>
 
+  <!-- Strain & Pheno Notes Library Modal -->
+  <div id="strainsModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl cb-surface cb-swirl-frame relative border border-mintglow-400/40 rounded-2xl p-5 sm:p-6 shadow-2xl my-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-mintglow-300">Strain &amp; Pheno Notes Library</h3>
+          <p class="text-xs cb-text-muted">Store breeder lineage, expected flower weeks, terpene profiles, and phenotype notes.</p>
+        </div>
+        <button type="button" onclick="closeModal('strainsModal')" class="px-2.5 py-1 rounded-lg cb-btn-secondary text-xs">✕</button>
+      </div>
+
+      <form id="strainForm" onsubmit="saveStrainNote(event)" class="cb-card p-3.5 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">Strain / Cultivar *</label>
+            <input id="strainLibName" type="text" required placeholder="e.g. Mint Sherbet" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Lineage / Breeder</label>
+            <input id="strainLibLineage" type="text" placeholder="e.g. Kush Mints x Sunset Sherb" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Flower Weeks</label>
+            <input id="strainLibWeeks" type="text" placeholder="e.g. 8–9 wks" class="w-full cb-input" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Phenotype &amp; Terpene Notes</label>
+          <input id="strainLibNotes" type="text" placeholder="Stretch ratio, feeding appetite, aromas, pheno keepers..." class="w-full cb-input" />
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="px-4 py-1.5 text-xs cb-btn-primary">+ Save Strain Note</button>
+        </div>
+      </form>
+
+      <div id="strainsModalList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+    </div>
+  </div>
+
   <!-- Profile Modal -->
   <div id="profileModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 p-4">
     <div class="w-full max-w-md cb-surface cb-swirl-frame relative border border-mintglow-400/40 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
@@ -1245,6 +1393,7 @@
 
     const DEFAULT_SYNC_ID = "cultibook-ec090-main";
     const APP_NAMESPACE = "cannalog-default";
+    const LOCAL_STORAGE_PREFIX = "cultibook_v2_";
 
     // Embedded Firebase configuration for cannalog-ec090
     const DEFAULT_FIREBASE_CONFIG = {
@@ -1340,9 +1489,11 @@
         tents: [],
         deletedTents: {}, // Map of normalized tentId -> ISO deletion timestamp tombstone
         plants: [],
+        deletedPlants: {}, // Map of normalized plantId -> ISO deletion timestamp tombstone
         logs: [],
         routines: [],
         recipes: [],
+        strains: [],
         completedRoutines: [],
         updatedAt: new Date().toISOString()
       };
@@ -1421,6 +1572,79 @@
         .replace(/'/g, "&#39;");
     }
 
+    function csvCell(val) {
+      const s = String(val ?? "");
+      if (/[",\n\r]/.test(s)) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    }
+
+    function downloadCsvFile(filename, rows) {
+      const csvText = rows.map(r => r.map(csvCell).join(",")).join("\n");
+      const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Local Storage Vault Persistence Helpers (per grower + syncId)
+    function getLocalVaultStorageKey(handle = currentUser?.handle, syncId = cloudConfig.syncId) {
+      return `${LOCAL_STORAGE_PREFIX}vault_${cleanSlug(handle || "grower")}_${cleanSlug(syncId || DEFAULT_SYNC_ID)}`;
+    }
+
+    function getLocalProfilesStorageKey() {
+      return `${LOCAL_STORAGE_PREFIX}profiles`;
+    }
+
+    function saveVaultToLocalStorage() {
+      try {
+        const key = getLocalVaultStorageKey();
+        const serialized = {
+          ...growData,
+          logs: (growData.logs || []).map(sanitizeLogForCloud),
+          savedAt: nowIso()
+        };
+        localStorage.setItem(key, JSON.stringify(serialized));
+      } catch (err) {
+        console.warn("localStorage save warning:", err);
+      }
+    }
+
+    function loadVaultFromLocalStorage(handle = currentUser?.handle, syncId = cloudConfig.syncId) {
+      try {
+        const key = getLocalVaultStorageKey(handle, syncId);
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (err) {
+        console.warn("localStorage load warning:", err);
+        return null;
+      }
+    }
+
+    function saveProfilesToLocalStorage() {
+      try {
+        localStorage.setItem(getLocalProfilesStorageKey(), JSON.stringify(localProfiles || []));
+      } catch (err) {
+        console.warn("Profile localStorage warning:", err);
+      }
+    }
+
+    function loadProfilesFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(getLocalProfilesStorageKey());
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
     // Leaf VPD (kPa) calculation using Magnus formula with a 2°F leaf offset
     function calculateLeafVpd(tempF, rh) {
       const t = Number(tempF);
@@ -1460,7 +1684,7 @@
       return clean;
     }
 
-    // Merge tombstones so deleted tents are never resurrected by older snapshots/polls
+    // Merge tombstones so deleted tents/plants are never resurrected by older snapshots/polls
     function mergeTombstones(locMap = {}, remMap = {}) {
       const merged = {};
       const sources = [locMap || {}, remMap || {}];
@@ -1470,7 +1694,7 @@
           const idKey = normId(k);
           if (!idKey) continue;
           const prevMs = Date.parse(merged[idKey] || 0) || 0;
-          const nextMs = Date.parse(ts || 0) || nowIso() && Date.now();
+          const nextMs = Date.parse(ts || 0) || Date.now();
           if (nextMs >= prevMs) {
             merged[idKey] = new Date(nextMs).toISOString();
           }
@@ -1479,7 +1703,7 @@
       return merged;
     }
 
-    // Last-write-wins merge by record ID using updatedAt timestamps, respecting tombstones for tents
+    // Last-write-wins merge by record ID using updatedAt timestamps, respecting tombstones
     function mergeRecordArray(localArr = [], remoteArr = [], tombstones = null) {
       const map = new Map();
       const listA = Array.isArray(localArr) ? localArr : [];
@@ -1534,26 +1758,43 @@
     function mergeGrowData(localObj, remoteObj) {
       const loc = localObj || createEmptyGrowData();
       const rem = remoteObj || createEmptyGrowData();
-      const mergedTombstones = mergeTombstones(loc.deletedTents, rem.deletedTents);
+      const mergedTentTombstones = mergeTombstones(loc.deletedTents, rem.deletedTents);
+      const mergedPlantTombstones = mergeTombstones(loc.deletedPlants, rem.deletedPlants);
 
-      const mergedPlants = mergeRecordArray(loc.plants, rem.plants).map(p => {
+      const mergedPlants = mergeRecordArray(loc.plants, rem.plants, mergedPlantTombstones).map(p => {
+        const pId = normId(p.id);
         const pTent = normId(p.tentId);
-        if (pTent && mergedTombstones[pTent]) {
-          return { ...p, tentId: "", updatedAt: mergedTombstones[pTent] };
-        }
-        return { ...p, tentId: pTent };
+        const pMother = normId(p.motherId);
+        const cleanTent = (pTent && mergedTentTombstones[pTent]) ? "" : pTent;
+        const cleanMother = (pMother && (mergedPlantTombstones[pMother] || pMother === pId)) ? "" : pMother;
+        return {
+          ...p,
+          id: pId,
+          tentId: cleanTent,
+          motherId: cleanMother
+        };
+      });
+
+      const validPlantIds = new Set(mergedPlants.map(p => normId(p.id)));
+      const mergedLogs = mergeRecordArray(
+        (loc.logs || []).map(sanitizeLogForCloud),
+        (rem.logs || []).map(sanitizeLogForCloud)
+      ).filter(l => {
+        const lPid = normId(l.plantId);
+        if (lPid && mergedPlantTombstones[lPid]) return false;
+        if (lPid && !validPlantIds.has(lPid)) return false;
+        return true;
       });
 
       const merged = {
-        tents: mergeRecordArray(loc.tents, rem.tents, mergedTombstones),
-        deletedTents: mergedTombstones,
+        tents: mergeRecordArray(loc.tents, rem.tents, mergedTentTombstones),
+        deletedTents: mergedTentTombstones,
         plants: mergedPlants,
-        logs: mergeRecordArray(
-          (loc.logs || []).map(sanitizeLogForCloud),
-          (rem.logs || []).map(sanitizeLogForCloud)
-        ),
+        deletedPlants: mergedPlantTombstones,
+        logs: mergedLogs,
         routines: mergeRecordArray(loc.routines, rem.routines),
         recipes: mergeRecordArray(loc.recipes, rem.recipes),
+        strains: mergeRecordArray(loc.strains, rem.strains),
         completedRoutines: mergeRecordArray(loc.completedRoutines, rem.completedRoutines),
         updatedAt: new Date(Math.max(Date.parse(loc.updatedAt || 0) || 0, Date.parse(rem.updatedAt || 0) || 0, Date.now())).toISOString()
       };
@@ -1615,8 +1856,8 @@
       document.documentElement.classList.toggle("dark");
       if (growthChartInstance) {
         renderAnalyticsChart(
-          (growData.plants || []).find(p => p.id === selectedPlantId),
-          (growData.logs || []).filter(l => l.plantId === selectedPlantId)
+          (growData.plants || []).find(p => normId(p.id) === normId(selectedPlantId)),
+          (growData.logs || []).filter(l => normId(l.plantId) === normId(selectedPlantId))
         );
       }
     };
@@ -1658,7 +1899,7 @@
     };
 
     // Local Profiles Registry
-    let localProfiles = [];
+    let localProfiles = loadProfilesFromLocalStorage();
 
     function getVaultDocId(handle, syncId) {
       return `vault_u_${cleanSlug(handle)}_${cleanSlug(syncId || DEFAULT_SYNC_ID)}`;
@@ -1747,6 +1988,7 @@
 
     // Profiles Registry Sync (cultibook_app/profiles)
     async function syncProfilesRegistry() {
+      saveProfilesToLocalStorage();
       const ok = await ensureFirebaseConnected();
       if (!ok || !fbDb) return;
       try {
@@ -1754,6 +1996,7 @@
         const snap = await getDoc(profRef);
         const remoteList = snap.exists() && Array.isArray(snap.data().profiles) ? snap.data().profiles : [];
         localProfiles = mergeRecordArray(localProfiles, remoteList);
+        saveProfilesToLocalStorage();
 
         if (currentUser) {
           const existsIdx = localProfiles.findIndex(p => p.id === currentUser.cleanHandle);
@@ -1772,6 +2015,7 @@
           } else {
             localProfiles.push(rec);
           }
+          saveProfilesToLocalStorage();
           const safeProfilePayload = sanitizeForFirestore({ profiles: localProfiles, updatedAt: nowIso() });
           await setDoc(profRef, safeProfilePayload, { merge: true });
         }
@@ -1802,7 +2046,10 @@
         vaultRef,
         snap => {
           if (snap.exists() && snap.data()?.data) {
-            growData = mergeGrowData(growData, snap.data().data);
+            const localDisk = loadVaultFromLocalStorage();
+            const baseLocal = localDisk ? mergeGrowData(growData, localDisk) : growData;
+            growData = mergeGrowData(baseLocal, snap.data().data);
+            saveVaultToLocalStorage();
             ensureSelectionValid();
             renderAll();
             updateSyncIndicator("synced", "Synced");
@@ -1822,7 +2069,16 @@
     }
 
     async function pullAndMergeVault(silent = false) {
-      if (!currentUser || !cloudConfig.enabled) return;
+      const localDisk = loadVaultFromLocalStorage();
+      if (localDisk) {
+        growData = mergeGrowData(growData, localDisk);
+      }
+      if (!currentUser || !cloudConfig.enabled) {
+        saveVaultToLocalStorage();
+        ensureSelectionValid();
+        renderAll();
+        return;
+      }
       const ok = await ensureFirebaseConnected();
       if (!ok || !fbDb) return;
       try {
@@ -1832,6 +2088,7 @@
         const snap = await getDoc(vaultRef);
         if (snap.exists() && snap.data()?.data) {
           growData = mergeGrowData(growData, snap.data().data);
+          saveVaultToLocalStorage();
           ensureSelectionValid();
           renderAll();
         }
@@ -1843,6 +2100,7 @@
     }
 
     async function pushVaultToCloud(silent = false) {
+      saveVaultToLocalStorage();
       if (!currentUser || !cloudConfig.enabled) return;
       const ok = await ensureFirebaseConnected();
       if (!ok || !fbDb) return;
@@ -1858,6 +2116,7 @@
         const remoteData = existingSnap.exists() && existingSnap.data()?.data ? existingSnap.data().data : null;
         const merged = mergeGrowData(growData, remoteData);
         growData = merged;
+        saveVaultToLocalStorage();
 
         const cleanPayload = {
           ...merged,
@@ -1890,6 +2149,7 @@
 
     function persistAndRender(pushCloud = true) {
       growData.updatedAt = nowIso();
+      saveVaultToLocalStorage();
       ensureSelectionValid();
       renderAll();
       if (pushCloud && cloudConfig.enabled && currentUser) {
@@ -1983,6 +2243,13 @@
           updatedAt: nowIso()
         };
         await syncProfilesRegistry();
+      }
+
+      const localSaved = loadVaultFromLocalStorage(currentUser.handle, cloudConfig.syncId);
+      if (localSaved) {
+        growData = mergeGrowData(createEmptyGrowData(), localSaved);
+      } else {
+        growData = createEmptyGrowData();
       }
 
       activateWorkspace();
@@ -2107,12 +2374,12 @@
     function ensureSelectionValid() {
       const filtered = getFilteredPlants();
       if (filtered.length > 0) {
-        if (!filtered.some(p => p.id === selectedPlantId)) {
+        if (!filtered.some(p => normId(p.id) === normId(selectedPlantId))) {
           selectedPlantId = filtered[0].id;
         }
       } else {
         const modeList = getModePlants();
-        if (modeList.length > 0 && !modeList.some(p => p.id === selectedPlantId)) {
+        if (modeList.length > 0 && !modeList.some(p => normId(p.id) === normId(selectedPlantId))) {
           selectedPlantId = modeList[0].id;
         } else if (modeList.length === 0) {
           selectedPlantId = null;
@@ -2156,8 +2423,8 @@
     };
 
     window.selectPlant = function (plantId) {
-      selectedPlantId = plantId;
-      const targetPlant = (growData.plants || []).find(p => p.id === plantId);
+      selectedPlantId = normId(plantId);
+      const targetPlant = (growData.plants || []).find(p => normId(p.id) === selectedPlantId);
       if (targetPlant) {
         plantMode = targetPlant.stage === "Harvested" ? "harvested" : "active";
       }
@@ -2263,7 +2530,7 @@
 
       const today = todayStr();
       listEl.innerHTML = filtered.map(p => {
-        const isSel = p.id === selectedPlantId;
+        const isSel = normId(p.id) === normId(selectedPlantId);
         const ageDays = p.startDate ? Math.max(0, daysBetween(p.startDate, today) ?? 0) : 0;
         const dayInfo = getStageDayForDate(p, today);
         const phaseBadge = dayInfo ? `${dayInfo.code}${dayInfo.day}` : "";
@@ -2379,7 +2646,6 @@
         const activePlants = assignedPlants.filter(p => p.stage !== "Harvested");
         const isFilteredTent = normId(tentFilter) === tIdNorm;
 
-        // Stage breakdown counts across assigned plants
         const stageCounts = {
           Seedling: assignedPlants.filter(p => p.stage === "Seedling").length,
           Vegetative: assignedPlants.filter(p => p.stage === "Vegetative").length,
@@ -2395,10 +2661,9 @@
             return `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold" style="background:${sm.cellBg};color:${sm.color};border:1px solid ${sm.cellBorder}">${escapeHtml(shortLabel)} ${cnt}</span>`;
           }).join("");
 
-        // Latest environment metrics from any log belonging to a plant in this tent
-        const tentPlantIds = new Set(assignedPlants.map(p => p.id));
+        const tentPlantIds = new Set(assignedPlants.map(p => normId(p.id)));
         const tentLogs = allLogs
-          .filter(l => tentPlantIds.has(l.plantId))
+          .filter(l => tentPlantIds.has(normId(l.plantId)))
           .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || "").localeCompare(a.createdAt || ""));
 
         const latestClimate = tentLogs.find(l =>
@@ -2424,20 +2689,19 @@
           }
         }
 
-        // Plant roster chips with stage badge, phase day (S#/V#/F#/D#/H#), and latest height or last log date
         let rosterHtml = "";
         if (assignedPlants.length === 0) {
           rosterHtml = `<div class="text-[11px] cb-text-muted italic py-2 px-2.5 rounded-lg bg-canopy-950/50 border border-mintglow-400/10">No plants currently assigned to this tent.</div>`;
         } else {
           rosterHtml = `<div class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">` + assignedPlants.map(p => {
             const pLogs = allLogs
-              .filter(l => l.plantId === p.id)
+              .filter(l => normId(l.plantId) === normId(p.id))
               .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || "").localeCompare(a.createdAt || ""));
             const heightLog = pLogs.find(l => l.height !== undefined && l.height !== "" && l.height !== null && !isNaN(Number(l.height)));
             const dayInfo = getStageDayForDate(p, today);
             const phaseCode = dayInfo ? `${dayInfo.code}${dayInfo.day}` : (STAGE_META[p.stage]?.code || "P");
             const sMeta = STAGE_META[p.stage] || STAGE_META.Seedling;
-            const isSelected = p.id === selectedPlantId;
+            const isSelected = normId(p.id) === normId(selectedPlantId);
 
             const metricPart = heightLog
               ? `${Number(heightLog.height)}in`
@@ -2557,7 +2821,7 @@
 
     function getCalendarScopedPlants() {
       if (selectedPlantId) {
-        const found = (growData.plants || []).find(p => p.id === selectedPlantId);
+        const found = (growData.plants || []).find(p => normId(p.id) === normId(selectedPlantId));
         return found ? [found] : [];
       }
       return getFilteredPlants();
@@ -2607,10 +2871,10 @@
     }
 
     function getDayItems(dateStr, scopedPlants, today) {
-      const plantIds = new Set(scopedPlants.map(p => p.id));
-      const dayLogs = (growData.logs || []).filter(l => l.date === dateStr && plantIds.has(l.plantId));
+      const plantIds = new Set(scopedPlants.map(p => normId(p.id)));
+      const dayLogs = (growData.logs || []).filter(l => l.date === dateStr && plantIds.has(normId(l.plantId)));
       const dueRoutines = dateStr <= today
-        ? getDueRoutinesForDate(dateStr).filter(d => d.plants.some(p => plantIds.has(p.id)))
+        ? getDueRoutinesForDate(dateStr).filter(d => d.plants.some(p => plantIds.has(normId(p.id))))
         : [];
       const doneRoutines = (growData.completedRoutines || []).filter(c => c.date === dateStr);
 
@@ -2730,7 +2994,7 @@
       } else {
         html += `<div class="space-y-2">`;
         for (const l of dayLogs) {
-          const pl = (growData.plants || []).find(p => p.id === l.plantId);
+          const pl = (growData.plants || []).find(p => normId(p.id) === normId(l.plantId));
           html += `<div class="p-3 rounded-xl bg-canopy-950/80 border border-mintglow-400/20 flex items-start justify-between gap-2">
             <div>
               <div class="text-xs font-bold text-mintglow-300">${escapeHtml(l.activity)} ${pl ? `<span class="cb-text-muted font-normal">• ${escapeHtml(pl.name)}</span>` : ""}</div>
@@ -2792,23 +3056,27 @@
       container.innerHTML = html;
     }
 
-    // Plant Detail, Stage Actions, Analytics Chart, Canopy Gallery & Logs
+    // Plant Detail, Lineage, Smoke Report, Stage Actions, Analytics Chart, Canopy Gallery & Logs
     function renderPlantDetail() {
-      const plant = (growData.plants || []).find(p => p.id === selectedPlantId);
+      const plant = (growData.plants || []).find(p => normId(p.id) === normId(selectedPlantId));
       const nameEl = document.getElementById("detailPlantName");
       const stageBadge = document.getElementById("detailPlantStageBadge");
       const ageBadge = document.getElementById("detailPlantAgeBadge");
       const metaEl = document.getElementById("detailPlantMeta");
       const actionsEl = document.getElementById("detailPlantActions");
       const milestonesGrid = document.getElementById("detailMilestonesGrid");
+      const lineageBody = document.getElementById("detailLineageBody");
+      const smokeBody = document.getElementById("detailSmokeReportBody");
 
       if (!plant) {
         nameEl.textContent = "No Plant Selected";
         stageBadge.textContent = "";
         ageBadge.textContent = "";
-        metaEl.textContent = "Add a plant or select one from the sidebar to inspect analytics, photos, and logs.";
+        metaEl.textContent = "Add a plant or select one from the sidebar to inspect analytics, lineage, photos, and logs.";
         actionsEl.innerHTML = "";
         milestonesGrid.innerHTML = "";
+        lineageBody.innerHTML = `<div>No specimen selected.</div>`;
+        smokeBody.innerHTML = `<div>No specimen selected.</div>`;
         document.getElementById("photoGalleryGrid").innerHTML = `<div class="col-span-full text-xs cb-text-muted">No photos</div>`;
         document.getElementById("plantLogsList").innerHTML = `<div class="text-xs cb-text-muted">No logs</div>`;
         renderAnalyticsChart(null);
@@ -2825,7 +3093,7 @@
       stageBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold ${meta.badgeClass}`;
       ageBadge.textContent = `Age: ${ageDays}d`;
 
-      metaEl.textContent = `Strain: ${plant.strain || "Unlisted"} • Tent: ${tent ? tent.name : "Unassigned"} • Medium: ${plant.medium || "Not set"}${plant.notes ? ` • ${plant.notes}` : ""}`;
+      metaEl.textContent = `Origin: ${plant.originType || "Seed"} • Strain: ${plant.strain || "Unlisted"} • Tent: ${tent ? tent.name : "Unassigned"} • Medium: ${plant.medium || "Not set"}${plant.notes ? ` • ${plant.notes}` : ""}`;
 
       const stageBtns = [];
       if (plant.stage === "Seedling") {
@@ -2841,6 +3109,7 @@
         stageBtns.push(`<button type="button" onclick="progressPlantStage('${escapeHtml(plant.id)}', 'Harvested')" class="px-2.5 py-1.5 text-xs font-semibold cb-btn-secondary border-rose-400/50 text-rose-200">Harvest Plant</button>`);
       }
       stageBtns.push(`<button type="button" onclick="openPlantModal('${escapeHtml(plant.id)}')" class="px-2.5 py-1.5 text-xs font-medium cb-btn-secondary">Edit Plant</button>`);
+      stageBtns.push(`<button type="button" onclick="deletePlantById('${escapeHtml(plant.id)}')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-200 border border-rose-500/35">Delete</button>`);
       actionsEl.innerHTML = stageBtns.join("");
 
       milestonesGrid.innerHTML = `
@@ -2862,8 +3131,44 @@
         </div>
       `;
 
+      // Clone / Mother Lineage rendering
+      const motherPlant = plant.motherId
+        ? (growData.plants || []).find(m => normId(m.id) === normId(plant.motherId))
+        : null;
+      const childClones = (growData.plants || []).filter(ch => normId(ch.motherId) === normId(plant.id));
+
+      const motherHtml = motherPlant
+        ? `<button type="button" onclick="selectPlant('${escapeHtml(motherPlant.id)}')" class="text-mintglow-300 underline font-semibold">${escapeHtml(motherPlant.name)}</button> (${escapeHtml(motherPlant.stage)})`
+        : `<span class="cb-text-muted">None (Root / Seed Origin)</span>`;
+
+      const clonesHtml = childClones.length > 0
+        ? childClones.map(c => `<button type="button" onclick="selectPlant('${escapeHtml(c.id)}')" class="px-2 py-0.5 rounded-full text-[11px] bg-mintglow-400/15 text-mintglow-200 border border-mintglow-400/35 hover:bg-mintglow-400/25">${escapeHtml(c.name)}</button>`).join(" ")
+        : `<span class="cb-text-muted">No clones taken yet</span>`;
+
+      lineageBody.innerHTML = `
+        <div><strong class="text-emerald-200">Origin:</strong> ${escapeHtml(plant.originType || "Seed")} • <strong class="text-emerald-200">Mother:</strong> ${motherHtml}</div>
+        <div class="flex items-center gap-1.5 flex-wrap pt-0.5"><strong class="text-emerald-200">Clones (${childClones.length}):</strong> ${clonesHtml}</div>
+      `;
+
+      // Smoke Report rendering
+      const sr = plant.smokeReport || {};
+      const hasSmoke = sr.rating || sr.aroma || sr.flavor || sr.effects || sr.notes;
+      if (!hasSmoke) {
+        smokeBody.innerHTML = `<div>No smoke report recorded yet. Click <strong>Edit Smoke Report</strong> after curing to log aroma, flavor &amp; effects.</div>`;
+      } else {
+        smokeBody.innerHTML = `
+          <div class="flex flex-wrap gap-2 text-purple-100">
+            ${sr.rating ? `<span class="px-2 py-0.5 rounded bg-psychviolet-500/30 font-mono font-bold">★ ${escapeHtml(sr.rating)}/10</span>` : ""}
+            ${sr.aroma ? `<span><strong>Aroma:</strong> ${escapeHtml(sr.aroma)}</span>` : ""}
+            ${sr.flavor ? `<span><strong>Flavor:</strong> ${escapeHtml(sr.flavor)}</span>` : ""}
+          </div>
+          ${sr.effects ? `<div class="text-purple-100/90"><strong>Effects:</strong> ${escapeHtml(sr.effects)}</div>` : ""}
+          ${sr.notes ? `<div class="cb-text-muted">${escapeHtml(sr.notes)}</div>` : ""}
+        `;
+      }
+
       const plantLogs = (growData.logs || [])
-        .filter(l => l.plantId === plant.id)
+        .filter(l => normId(l.plantId) === normId(plant.id))
         .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || "").localeCompare(a.createdAt || ""));
 
       renderPhotoGallery(plant, plantLogs);
@@ -2872,7 +3177,8 @@
     }
 
     window.progressPlantStage = function (plantId, nextStage) {
-      const plant = (growData.plants || []).find(p => p.id === plantId);
+      const targetId = normId(plantId);
+      const plant = (growData.plants || []).find(p => normId(p.id) === targetId);
       if (!plant) return;
       const today = todayStr();
       const prevStage = plant.stage;
@@ -2991,8 +3297,8 @@
         document.getElementById("chartPanelTitle").textContent = "Leaf VPD (kPa) & Temp (°F)";
         document.getElementById("chartPanelSubtitle").textContent = "Calculated Leaf VPD alongside air temperature";
       }
-      const plant = (growData.plants || []).find(p => p.id === selectedPlantId);
-      const logs = plant ? (growData.logs || []).filter(l => l.plantId === plant.id) : [];
+      const plant = (growData.plants || []).find(p => normId(p.id) === normId(selectedPlantId));
+      const logs = plant ? (growData.logs || []).filter(l => normId(l.plantId) === normId(plant.id)) : [];
       renderAnalyticsChart(plant, logs);
     };
 
@@ -3087,7 +3393,7 @@
       const tbody = document.getElementById("harvestTableBody");
       const countEl = document.getElementById("harvestTableCount");
       const records = (growData.plants || []).filter(p =>
-        p.stage === "Harvested" || p.stage === "Drying/Curing" || p.harvestDate || p.dryWeight || p.wetWeight
+        p.stage === "Harvested" || p.stage === "Drying/Curing" || p.harvestDate || p.dryWeight || p.wetWeight || p.smokeReport?.rating
       );
 
       countEl.textContent = `${records.length} record${records.length === 1 ? "" : "s"}`;
@@ -3102,6 +3408,11 @@
         const wet = p.wetWeight !== undefined && p.wetWeight !== "" ? Number(p.wetWeight) : null;
         const dry = p.dryWeight !== undefined && p.dryWeight !== "" ? Number(p.dryWeight) : null;
         const retention = (wet && dry && wet > 0) ? `${((dry / wet) * 100).toFixed(1)}%` : "—";
+        const smokeSummary = [
+          p.smokeReport?.rating ? `★ ${p.smokeReport.rating}/10` : "",
+          p.smokeReport?.aroma ? `Aroma: ${p.smokeReport.aroma}` : "",
+          p.cureNotes || ""
+        ].filter(Boolean).join(" • ") || "—";
 
         return `
           <tr class="hover:bg-canopy-850/40 transition">
@@ -3112,21 +3423,37 @@
             <td class="py-2.5 px-3 font-mono">${wet !== null ? `${wet} ${unit}` : "—"}</td>
             <td class="py-2.5 px-3 font-mono">${dry !== null ? `${dry} ${unit}` : "—"}</td>
             <td class="py-2.5 px-3 font-mono text-mintglow-300">${retention}</td>
-            <td class="py-2.5 px-3 max-w-xs truncate">${escapeHtml(p.cureNotes || "—")}</td>
+            <td class="py-2.5 px-3 max-w-xs truncate">${escapeHtml(smokeSummary)}</td>
           </tr>
         `;
       }).join("");
     }
 
-    // Plant CRUD Modal
+    // Plant CRUD Modal & Tombstone-Protected Plant Deletion
+    function refreshStrainDatalist() {
+      const dl = document.getElementById("strainLibraryDatalist");
+      if (!dl) return;
+      const names = new Set([
+        ...(growData.strains || []).map(s => s.name).filter(Boolean),
+        ...(growData.plants || []).map(p => p.strain).filter(Boolean)
+      ]);
+      dl.innerHTML = Array.from(names).map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
+    }
+
     window.openPlantModal = function (editId = null) {
+      refreshStrainDatalist();
       const tentSel = document.getElementById("plantTentId");
       tentSel.innerHTML = `<option value="">Unassigned</option>` +
         (growData.tents || []).map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join("");
 
+      const motherSel = document.getElementById("plantMotherId");
+      const candidates = (growData.plants || []).filter(item => normId(item.id) !== normId(editId));
+      motherSel.innerHTML = `<option value="">None / Seed</option>` +
+        candidates.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${escapeHtml(m.originType || m.stage)})</option>`).join("");
+
       const delBtn = document.getElementById("deletePlantBtn");
       if (editId) {
-        const p = (growData.plants || []).find(item => item.id === editId);
+        const p = (growData.plants || []).find(item => normId(item.id) === normId(editId));
         if (!p) return;
         document.getElementById("plantModalTitle").textContent = "Edit Plant";
         document.getElementById("plantEditId").value = p.id;
@@ -3134,6 +3461,8 @@
         document.getElementById("plantStrain").value = p.strain || "";
         document.getElementById("plantTentId").value = normId(p.tentId) || "";
         document.getElementById("plantStage").value = p.stage || "Seedling";
+        document.getElementById("plantOriginType").value = p.originType || "Seed";
+        document.getElementById("plantMotherId").value = normId(p.motherId) || "";
         document.getElementById("plantStartDate").value = p.startDate || todayStr();
         document.getElementById("plantVegDate").value = p.vegStartDate || "";
         document.getElementById("plantFlowerDate").value = p.flowerStartDate || "";
@@ -3151,6 +3480,7 @@
         document.getElementById("plantForm").reset();
         document.getElementById("plantStartDate").value = todayStr();
         document.getElementById("plantStage").value = "Seedling";
+        document.getElementById("plantOriginType").value = "Seed";
         document.getElementById("plantWeightUnit").value = "g";
         delBtn.classList.add("hidden");
       }
@@ -3159,14 +3489,28 @@
 
     window.savePlant = function (e) {
       e.preventDefault();
-      const editId = document.getElementById("plantEditId").value;
+      const rawEditId = normId(document.getElementById("plantEditId").value);
+      const plantId = rawEditId || `plant_${crypto.randomUUID()}`;
+      const ts = nowIso();
       const stageVal = document.getElementById("plantStage").value;
+      const motherId = normId(document.getElementById("plantMotherId").value);
+
+      // Clear deletion tombstone if re-creating with same ID
+      growData.deletedPlants = growData.deletedPlants || {};
+      if (growData.deletedPlants[plantId]) {
+        delete growData.deletedPlants[plantId];
+      }
+
+      const existing = (growData.plants || []).find(p => normId(p.id) === plantId);
+
       const payload = {
-        id: editId || `plant_${crypto.randomUUID()}`,
+        id: plantId,
         name: document.getElementById("plantName").value.trim(),
         strain: document.getElementById("plantStrain").value.trim(),
         tentId: normId(document.getElementById("plantTentId").value),
         stage: stageVal,
+        originType: document.getElementById("plantOriginType").value || "Seed",
+        motherId: motherId === plantId ? "" : motherId,
         startDate: document.getElementById("plantStartDate").value || todayStr(),
         vegStartDate: document.getElementById("plantVegDate").value,
         flowerStartDate: document.getElementById("plantFlowerDate").value,
@@ -3177,36 +3521,100 @@
         weightUnit: document.getElementById("plantWeightUnit").value || "g",
         cureNotes: document.getElementById("plantCureNotes").value.trim(),
         notes: document.getElementById("plantNotes").value.trim(),
-        updatedAt: nowIso()
+        smokeReport: existing?.smokeReport || {},
+        updatedAt: ts
       };
 
       growData.plants = growData.plants || [];
-      const idx = growData.plants.findIndex(p => p.id === payload.id);
+      const idx = growData.plants.findIndex(p => normId(p.id) === plantId);
       if (idx >= 0) {
         growData.plants[idx] = { ...growData.plants[idx], ...payload };
       } else {
-        payload.createdAt = nowIso();
+        payload.createdAt = ts;
         growData.plants.push(payload);
       }
 
-      selectedPlantId = payload.id;
+      selectedPlantId = plantId;
       plantMode = stageVal === "Harvested" ? "harvested" : "active";
       closeModal("plantModal");
       persistAndRender(true);
       showToast(`Saved ${payload.name}`);
     };
 
-    window.deleteCurrentEditingPlant = async function () {
-      const editId = document.getElementById("plantEditId").value;
-      if (!editId) return;
-      const result = await askConfirm("Delete Plant", "Remove this plant and its associated logs from CultiBook?");
+    // Core plant deletion routine used by both modal and detail view
+    window.deletePlantById = async function (plantId) {
+      const targetId = normId(plantId);
+      if (!targetId) return;
+      const plantObj = (growData.plants || []).find(p => normId(p.id) === targetId);
+      const label = plantObj ? plantObj.name : "this plant";
+      const childCount = (growData.plants || []).filter(p => normId(p.motherId) === targetId).length;
+
+      const msg = childCount > 0
+        ? `Delete "${label}" and its logs? (${childCount} clone(s) linked to it as mother will have their mother link cleared.)`
+        : `Delete "${label}" and its associated logs from CultiBook?`;
+
+      const result = await askConfirm("Delete Plant", msg);
       if (!result.accepted) return;
-      growData.plants = (growData.plants || []).filter(p => p.id !== editId);
-      growData.logs = (growData.logs || []).filter(l => l.plantId !== editId);
-      if (selectedPlantId === editId) selectedPlantId = null;
+
+      const deletedAt = nowIso();
+      growData.deletedPlants = growData.deletedPlants || {};
+      growData.deletedPlants[targetId] = deletedAt;
+
+      growData.plants = (growData.plants || [])
+        .filter(p => normId(p.id) !== targetId)
+        .map(p => normId(p.motherId) === targetId ? { ...p, motherId: "", updatedAt: deletedAt } : p);
+
+      growData.logs = (growData.logs || []).filter(l => normId(l.plantId) !== targetId);
+      batchSelectedPlantIds.delete(targetId);
+
+      if (normId(selectedPlantId) === targetId) {
+        selectedPlantId = null;
+      }
+
       closeModal("plantModal");
       persistAndRender(true);
-      showToast("Plant deleted");
+      showToast(`Deleted "${label}"`);
+    };
+
+    window.deleteCurrentEditingPlant = async function () {
+      const editId = normId(document.getElementById("plantEditId").value);
+      if (!editId) return;
+      await deletePlantById(editId);
+    };
+
+    // Smoke Report Modal
+    window.openSmokeReportModal = function (plantId) {
+      const targetId = normId(plantId);
+      const p = (growData.plants || []).find(item => normId(item.id) === targetId);
+      if (!p) return;
+      const sr = p.smokeReport || {};
+      document.getElementById("smokeReportPlantId").value = p.id;
+      document.getElementById("smokeReportPlantLabel").textContent = `${p.name} • ${p.strain || p.stage}`;
+      document.getElementById("smokeRating").value = sr.rating ?? "";
+      document.getElementById("smokeAroma").value = sr.aroma || "";
+      document.getElementById("smokeFlavor").value = sr.flavor || "";
+      document.getElementById("smokeEffects").value = sr.effects || "";
+      document.getElementById("smokeNotes").value = sr.notes || "";
+      openModal("smokeReportModal");
+    };
+
+    window.saveSmokeReport = function (e) {
+      e.preventDefault();
+      const pid = normId(document.getElementById("smokeReportPlantId").value);
+      const p = (growData.plants || []).find(item => normId(item.id) === pid);
+      if (!p) return;
+
+      p.smokeReport = {
+        rating: document.getElementById("smokeRating").value,
+        aroma: document.getElementById("smokeAroma").value.trim(),
+        flavor: document.getElementById("smokeFlavor").value.trim(),
+        effects: document.getElementById("smokeEffects").value.trim(),
+        notes: document.getElementById("smokeNotes").value.trim()
+      };
+      p.updatedAt = nowIso();
+      closeModal("smokeReportModal");
+      persistAndRender(true);
+      showToast(`Saved smoke report for ${p.name}`);
     };
 
     // Log Modal: Multi-Plant Batch Logging + Interactive Routine Completion Prompt
@@ -3250,9 +3658,9 @@
       const allPlants = (growData.plants || []).filter(p =>
         restrictToIds ? restrictToIds.includes(p.id) : p.stage !== "Harvested"
       );
-      batchSelectedPlantIds = new Set(preselectedIds.filter(id => allPlants.some(p => p.id === id)));
+      batchSelectedPlantIds = new Set(preselectedIds.filter(id => allPlants.some(p => normId(p.id) === normId(id))));
       if (batchSelectedPlantIds.size === 0 && allPlants.length > 0) {
-        const fallback = selectedPlantId && allPlants.some(p => p.id === selectedPlantId) ? selectedPlantId : allPlants[0].id;
+        const fallback = selectedPlantId && allPlants.some(p => normId(p.id) === normId(selectedPlantId)) ? selectedPlantId : allPlants[0].id;
         batchSelectedPlantIds.add(fallback);
       }
 
@@ -3290,7 +3698,7 @@
         wrap.classList.remove("hidden");
         const ids = Array.from(batchSelectedPlantIds);
         inputsEl.innerHTML = ids.map(id => {
-          const p = (growData.plants || []).find(item => item.id === id);
+          const p = (growData.plants || []).find(item => normId(item.id) === normId(id));
           if (!p) return "";
           return `
             <div class="flex items-center justify-between gap-2 text-xs">
@@ -3667,7 +4075,6 @@
       const tentId = editId || `tent_${crypto.randomUUID()}`;
       const ts = nowIso();
 
-      // Clear any previous deletion tombstone if re-creating/updating this tent ID
       growData.deletedTents = growData.deletedTents || {};
       if (growData.deletedTents[tentId]) {
         delete growData.deletedTents[tentId];
@@ -3717,12 +4124,15 @@
       growData.tents = (growData.tents || []).filter(t => normId(t.id) !== targetId);
 
       if (decision.deleteAssignedPlants && assignedPlants.length > 0) {
-        const removedPlantIds = new Set(assignedPlants.map(p => p.id));
-        growData.plants = (growData.plants || []).filter(p => !removedPlantIds.has(p.id));
-        growData.logs = (growData.logs || []).filter(l => !removedPlantIds.has(l.plantId));
-        if (removedPlantIds.has(selectedPlantId)) selectedPlantId = null;
+        const removedPlantIds = new Set(assignedPlants.map(p => normId(p.id)));
+        growData.deletedPlants = growData.deletedPlants || {};
+        for (const rId of removedPlantIds) {
+          growData.deletedPlants[rId] = deletedAt;
+        }
+        growData.plants = (growData.plants || []).filter(p => !removedPlantIds.has(normId(p.id)));
+        growData.logs = (growData.logs || []).filter(l => !removedPlantIds.has(normId(l.plantId)));
+        if (removedPlantIds.has(normId(selectedPlantId))) selectedPlantId = null;
       } else {
-        // Unassign plants cleanly so no dangling tentId remains
         growData.plants = (growData.plants || []).map(p => {
           if (normId(p.tentId) === targetId) {
             return { ...p, tentId: "", updatedAt: deletedAt };
@@ -3895,6 +4305,134 @@
       `).join("");
     }
 
+    // Strain & Pheno Notes Library CRUD
+    window.openStrainsModal = function () {
+      renderStrainsModalList();
+      openModal("strainsModal");
+    };
+
+    window.saveStrainNote = function (e) {
+      e.preventDefault();
+      const sObj = {
+        id: `strain_${crypto.randomUUID()}`,
+        name: document.getElementById("strainLibName").value.trim(),
+        lineage: document.getElementById("strainLibLineage").value.trim(),
+        flowerWeeks: document.getElementById("strainLibWeeks").value.trim(),
+        notes: document.getElementById("strainLibNotes").value.trim(),
+        updatedAt: nowIso()
+      };
+      growData.strains = growData.strains || [];
+      growData.strains.push(sObj);
+      document.getElementById("strainForm").reset();
+      refreshStrainDatalist();
+      renderStrainsModalList();
+      persistAndRender(true);
+      showToast(`Saved strain ${sObj.name}`);
+    };
+
+    window.deleteStrainNote = async function (id) {
+      const res = await askConfirm("Delete Strain Note", "Remove this strain note from the library?");
+      if (!res.accepted) return;
+      growData.strains = (growData.strains || []).filter(s => s.id !== id);
+      refreshStrainDatalist();
+      renderStrainsModalList();
+      persistAndRender(true);
+    };
+
+    function renderStrainsModalList() {
+      const el = document.getElementById("strainsModalList");
+      const list = growData.strains || [];
+      if (list.length === 0) {
+        el.innerHTML = `<div class="text-xs cb-text-muted text-center py-3">No strain notes saved yet.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(s => `
+        <div class="p-3 rounded-xl bg-canopy-950/70 border border-mintglow-400/20 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-mintglow-300 truncate">${escapeHtml(s.name)} ${s.flowerWeeks ? `<span class="font-mono text-[10px] cb-text-muted">(${escapeHtml(s.flowerWeeks)})</span>` : ""}</div>
+            ${s.lineage ? `<div class="text-[11px] text-purple-200 truncate">Lineage: ${escapeHtml(s.lineage)}</div>` : ""}
+            ${s.notes ? `<div class="text-xs cb-text-muted mt-0.5 truncate">${escapeHtml(s.notes)}</div>` : ""}
+          </div>
+          <button type="button" onclick="deleteStrainNote('${escapeHtml(s.id)}')" class="px-2 py-1 text-xs rounded-lg bg-rose-900/60 text-rose-200 shrink-0">✕</button>
+        </div>
+      `).join("");
+    }
+
+    // CSV Export Helpers (Logs & Harvests)
+    window.exportLogsCsv = function (singlePlantId = null) {
+      const targetPlant = singlePlantId ? (growData.plants || []).find(p => normId(p.id) === normId(singlePlantId)) : null;
+      const plantsById = new Map((growData.plants || []).map(p => [normId(p.id), p]));
+      const tentsById = new Map((growData.tents || []).map(t => [normId(t.id), t]));
+
+      const rows = [
+        ["Date", "Plant", "Strain", "Tent", "Activity", "Height (in)", "Temp (F)", "RH (%)", "Leaf VPD (kPa)", "pH", "EC/PPM", "Training Tags", "Notes"]
+      ];
+
+      const filteredLogs = (growData.logs || [])
+        .filter(l => !targetPlant || normId(l.plantId) === normId(targetPlant.id))
+        .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+      for (const l of filteredLogs) {
+        const p = plantsById.get(normId(l.plantId));
+        const t = p ? tentsById.get(normId(p.tentId)) : null;
+        const vpd = (l.temp !== undefined && l.temp !== "" && l.rh !== undefined && l.rh !== "")
+          ? calculateLeafVpd(l.temp, l.rh)
+          : (l.vpd ?? "");
+        rows.push([
+          l.date || "",
+          p?.name || "",
+          p?.strain || "",
+          t?.name || "",
+          l.activity || "",
+          l.height ?? "",
+          l.temp ?? "",
+          l.rh ?? "",
+          vpd ?? "",
+          l.ph ?? "",
+          l.ec || "",
+          Array.isArray(l.trainingTags) ? l.trainingTags.join("; ") : "",
+          l.notes || ""
+        ]);
+      }
+
+      const suffix = targetPlant ? cleanSlug(targetPlant.name) : "all-plants";
+      downloadCsvFile(`cultibook-logs-${suffix}-${todayStr()}.csv`, rows);
+      showToast("Exported logs CSV");
+    };
+
+    window.exportHarvestsCsv = function () {
+      const tentsById = new Map((growData.tents || []).map(t => [normId(t.id), t]));
+      const rows = [
+        ["Plant", "Strain", "Origin", "Tent", "Stage", "Harvest Date", "Wet Weight", "Dry Weight", "Unit", "Retention %", "Smoke Rating", "Aroma", "Cure Notes"]
+      ];
+
+      for (const p of growData.plants || []) {
+        if (p.stage !== "Harvested" && p.stage !== "Drying/Curing" && !p.harvestDate && !p.dryWeight && !p.wetWeight) continue;
+        const t = tentsById.get(normId(p.tentId));
+        const wet = Number(p.wetWeight || 0);
+        const dry = Number(p.dryWeight || 0);
+        const ret = (wet > 0 && dry > 0) ? `${((dry / wet) * 100).toFixed(1)}%` : "";
+        rows.push([
+          p.name || "",
+          p.strain || "",
+          p.originType || "Seed",
+          t?.name || "",
+          p.stage || "",
+          p.harvestDate || "",
+          p.wetWeight ?? "",
+          p.dryWeight ?? "",
+          p.weightUnit || "g",
+          ret,
+          p.smokeReport?.rating ?? "",
+          p.smokeReport?.aroma || "",
+          p.cureNotes || ""
+        ]);
+      }
+
+      downloadCsvFile(`cultibook-harvests-${todayStr()}.csv`, rows);
+      showToast("Exported harvests CSV");
+    };
+
     // Export / Import JSON & Demo Garden
     window.exportJsonBackup = function () {
       const bundle = {
@@ -3948,6 +4486,8 @@
           id: "plant_demo_1",
           name: "Stoney's OG #01",
           strain: "OG Kush x Mint Haze",
+          originType: "Mother",
+          motherId: "",
           tentId: "tent_flw_2",
           stage: "Flowering",
           startDate: addDays(t, -48),
@@ -3961,6 +4501,8 @@
           id: "plant_demo_2",
           name: "Night Indigo #02",
           strain: "Granddaddy Violet",
+          originType: "Clone",
+          motherId: "plant_demo_1",
           tentId: "tent_veg_1",
           stage: "Vegetative",
           startDate: addDays(t, -26),
@@ -3974,6 +4516,8 @@
           id: "plant_demo_3",
           name: "Emerald Frost #03",
           strain: "Mint Sherbet",
+          originType: "Seed",
+          motherId: "",
           tentId: "tent_flw_2",
           stage: "Harvested",
           startDate: addDays(t, -95),
@@ -3984,6 +4528,13 @@
           dryWeight: 74,
           weightUnit: "g",
           cureNotes: "Hung 6 days at 62°F / 58% RH, cured in glass.",
+          smokeReport: {
+            rating: "9.0",
+            aroma: "Cool garden mint & sweet citrus",
+            flavor: "Smooth herbal frost with berry finish",
+            effects: "Balanced uplift & deep calm",
+            notes: "White ash after 2-week jar cure."
+          },
           notes: "Dense trichome coverage.",
           updatedAt: nowIso()
         }
@@ -4001,6 +4552,9 @@
       const demoRecipes = [
         { id: "rc_d1", name: "Bloom Canopy Formula", ph: 6.0, ec: "2.0 EC / 1000 PPM", notes: "Bloom A+B + PK booster at day 21+", updatedAt: nowIso() }
       ];
+      const demoStrains = [
+        { id: "st_d1", name: "Mint Sherbet", lineage: "Kush Mints x Sunset Sherbet", flowerWeeks: "8–9 wks", notes: "Frosty mint-citrus keeper pheno.", updatedAt: nowIso() }
+      ];
 
       growData = mergeGrowData(growData, {
         tents: demoTents,
@@ -4008,6 +4562,7 @@
         logs: demoLogs,
         routines: demoRoutines,
         recipes: demoRecipes,
+        strains: demoStrains,
         completedRoutines: [],
         updatedAt: nowIso()
       });
@@ -4032,16 +4587,16 @@
       else if (range === "14D") minDate = addDays(today, -14);
       else if (range === "30D") minDate = addDays(today, -30);
       else if (range === "FULL") {
-        const p = (growData.plants || []).find(item => item.id === selectedPlantId);
+        const p = (growData.plants || []).find(item => normId(item.id) === normId(selectedPlantId));
         minDate = p?.startDate || "0000-01-01";
       }
 
       const plantIds = scope === "plant" && selectedPlantId
-        ? new Set([selectedPlantId])
-        : new Set(getFilteredPlants().map(p => p.id));
+        ? new Set([normId(selectedPlantId)])
+        : new Set(getFilteredPlants().map(p => normId(p.id)));
 
       return (growData.logs || [])
-        .filter(l => plantIds.has(l.plantId) && (l.date || "") >= minDate)
+        .filter(l => plantIds.has(normId(l.plantId)) && (l.date || "") >= minDate)
         .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     }
 
@@ -4051,7 +4606,7 @@
       const includePhotos = document.getElementById("reportIncludePhotos").checked;
       const container = document.getElementById("reportPreviewContent");
       const logs = getFilteredReportLogs();
-      const plant = (growData.plants || []).find(p => p.id === selectedPlantId);
+      const plant = (growData.plants || []).find(p => normId(p.id) === normId(selectedPlantId));
 
       const scopeTitle = scope === "plant"
         ? `Plant Report: ${plant ? plant.name : "Selected Plant"}`
@@ -4072,7 +4627,7 @@
       } else {
         html += `<div class="space-y-2">`;
         for (const l of logs.slice(0, 40)) {
-          const pObj = (growData.plants || []).find(item => item.id === l.plantId);
+          const pObj = (growData.plants || []).find(item => normId(item.id) === normId(l.plantId));
           html += `<div class="p-2.5 rounded-lg bg-canopy-950/60 border border-mintglow-400/15">
             <div class="font-semibold">${escapeHtml(l.date)} • ${escapeHtml(pObj?.name || "")} • ${escapeHtml(l.activity)}</div>
             <div class="cb-text-muted mt-0.5">${escapeHtml(l.notes || "")}</div>
@@ -4091,7 +4646,7 @@
         const docPdf = new jsPDF({ unit: "pt", format: "letter" });
         const scope = document.getElementById("reportScope").value;
         const range = document.getElementById("reportRange").value;
-        const plant = (growData.plants || []).find(p => p.id === selectedPlantId);
+        const plant = (growData.plants || []).find(p => normId(p.id) === normId(selectedPlantId));
         const logs = getFilteredReportLogs();
 
         docPdf.setFont("helvetica", "bold");
@@ -4109,7 +4664,7 @@
             docPdf.addPage();
             y = 50;
           }
-          const pObj = (growData.plants || []).find(item => item.id === l.plantId);
+          const pObj = (growData.plants || []).find(item => normId(item.id) === normId(l.plantId));
           docPdf.setFont("helvetica", "bold");
           docPdf.text(`${l.date} — ${pObj?.name || "Plant"} (${l.activity})`, 40, y);
           y += 14;
