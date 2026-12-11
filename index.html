@@ -425,12 +425,9 @@
         </div>
 
         <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-medium">Shared Sync ID</label>
-            <span class="text-[11px] text-mintglow-400 font-mono">Firestore Auto-Sync</span>
-          </div>
-          <input id="authSyncId" type="text" required value="cultibook-ec090-main" class="w-full cb-input font-mono text-xs" />
-          <p class="text-[11px] cb-text-muted mt-1">Scoped per user + sync ID. Open with <code class="text-mintglow-300">?sync=your-id</code> to auto-enable.</p>
+          <label class="block text-xs font-medium mb-1">Shared Sync ID</label>
+          <input id="authSyncId" type="text" value="cultibook-ec090-main" placeholder="cultibook-ec090-main" class="w-full cb-input font-mono text-xs" />
+          <p class="text-[11px] cb-text-muted mt-1">Vaults are strictly isolated per Grower Handle + Sync ID.</p>
         </div>
 
         <div id="authError" class="hidden text-xs text-rose-400 bg-rose-950/60 border border-rose-500/40 rounded-lg px-3 py-2"></div>
@@ -441,55 +438,38 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 2. MAIN WORKSPACE (FIXED w-72 SIDEBAR + FLUID MAIN WORKSPACE)       -->
+  <!-- 2. MAIN WORKSPACE (TWO-COLUMN RESPONSIVE LAYOUT)                    -->
   <!-- ===================================================================== -->
   <div id="appWorkspace" class="hidden min-h-screen flex flex-col lg:flex-row">
 
-    <!-- Mobile Backdrop (Shown only on < lg when drawer is open) -->
-    <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-30 hidden bg-black/70 lg:hidden"></div>
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-40 bg-black/70 hidden lg:hidden"></div>
 
-    <!-- LEFT SIDEBAR: Fixed w-72 shrink-0 on desktop, slide-over drawer on mobile -->
-    <aside id="appSidebar" class="fixed top-0 left-0 z-40 h-screen w-72 shrink-0 cb-surface border-r border-mintglow-400/30 shadow-xl shadow-black/50 flex flex-col transition-transform duration-200 -translate-x-full lg:sticky lg:translate-x-0 lg:z-10 overflow-hidden">
-
-      <!-- Sidebar Top Branding -->
-      <div class="relative p-3.5 border-b border-mintglow-400/25 flex items-center justify-between gap-2 bg-canopy-950/80 shrink-0">
+    <!-- Left Sidebar (Fixed w-72 on desktop, slide-over drawer on mobile) -->
+    <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-72 shrink-0 cb-surface-alt border-r border-mintglow-400/25 flex flex-col transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200">
+      <!-- Sidebar Brand Header -->
+      <div class="p-4 border-b border-mintglow-400/20 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-full bg-canopy-950 border border-mintglow-400/65 flex items-center justify-center shrink-0">
-            <svg class="w-8 h-8" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="cbSideGrad" x1="16" y1="14" x2="80" y2="82" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#8EF7C8"/>
-                  <stop offset="52%" stop-color="#38D996"/>
-                  <stop offset="100%" stop-color="#9B5DE5"/>
-                </linearGradient>
-              </defs>
-              <circle cx="48" cy="48" r="43" stroke="url(#cbSideGrad)" stroke-width="2.2"/>
-              <path d="M48 19L44 36L48 56L52 36L48 19Z" fill="url(#cbSideGrad)"/>
-              <path d="M48 38L30 28L37 42L48 56L35 48L20 51L35 56L48 58L37 65L28 73L42 68L48 60L54 68L68 73L59 65L48 58L62 56L78 51L62 48L48 56L60 42L67 27L48 37Z" fill="url(#cbSideGrad)"/>
-              <path d="M48 58V84M48 58C45 67 41 73 38 81M48 58C51 67 55 73 58 81" stroke="url(#cbSideGrad)" stroke-width="1.8" stroke-linecap="round"/>
+          <div class="w-10 h-10 rounded-full bg-canopy-950 border border-mintglow-400/60 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8" viewBox="0 0 96 96" fill="none">
+              <circle cx="48" cy="48" r="42" stroke="#38D996" stroke-width="2.5"/>
+              <path d="M48 18L43.5 36L48 56L52.5 36L48 18Z" fill="#38D996"/>
+              <path d="M48 37L29 27L36 42L48 56L34 48L18 51L34 56L48 58L37 65L28 73L42 68L48 60L54 68L68 73L59 65L48 58L62 56L78 51L62 48L48 56L60 42L67 27L48 37Z" fill="#9B5DE5"/>
             </svg>
           </div>
           <div class="min-w-0">
-            <div class="text-base cultibook-wordmark cultibook-dripping leading-tight truncate">CULTIBOOK</div>
-            <div class="text-[10px] uppercase tracking-widest cb-text-muted truncate">Growth Ledger</div>
+            <div class="text-sm font-bold cultibook-wordmark truncate">CULTIBOOK</div>
+            <div id="sidebarGrowerHandle" class="text-[11px] font-mono text-mintglow-300 truncate">@grower</div>
           </div>
         </div>
-        <button type="button" onclick="toggleMobileSidebar(false)" aria-label="Close Sidebar" class="lg:hidden w-8 h-8 rounded-lg cb-btn-secondary flex items-center justify-center text-xs shrink-0">✕</button>
+        <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden px-2 py-1 text-xs cb-btn-secondary">✕</button>
       </div>
 
-      <!-- Grower Handle + Theme / Profile / Sign Out -->
-      <div class="p-3 border-b border-mintglow-400/20 bg-canopy-950/40 shrink-0 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-[10px] uppercase tracking-wider cb-text-muted">Grower</div>
-            <div id="sidebarGrowerHandle" class="text-xs font-semibold text-mintglow-300 truncate font-mono">@grower</div>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="toggleTheme()" title="Toggle Light/Dark Theme" class="px-2 py-1 rounded-lg cb-btn-secondary text-xs">🌓</button>
-            <button type="button" onclick="openProfileModal()" title="Profile &amp; Passcode" class="px-2 py-1 rounded-lg cb-btn-secondary text-xs">Profile</button>
-            <button type="button" onclick="signOutGrower()" title="Sign Out" class="px-2 py-1 rounded-lg cb-btn-secondary text-xs text-rose-300">Out</button>
-          </div>
-        </div>
+      <!-- Theme / Profile / Sign-Out Controls -->
+      <div class="px-3 pt-2.5 grid grid-cols-3 gap-1.5">
+        <button type="button" onclick="toggleTheme()" class="py-1.5 px-2 text-[11px] font-medium cb-btn-secondary">Theme</button>
+        <button type="button" onclick="openProfileModal()" class="py-1.5 px-2 text-[11px] font-medium cb-btn-secondary">Profile</button>
+        <button type="button" onclick="signOutGrower()" class="py-1.5 px-2 text-[11px] font-medium cb-btn-secondary text-rose-300">Sign Out</button>
       </div>
 
       <!-- Scrollable Sidebar Body -->
@@ -982,14 +962,13 @@
       <!-- Routine Completion Detail Prompt Banner -->
       <div id="routineCompletionBanner" class="hidden p-3.5 rounded-xl bg-psychviolet-500/20 border border-psychviolet-400/50 space-y-2">
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-purple-200">Routine Completion Details Required</span>
-          <span id="routineCompletionMeta" class="text-[11px] font-mono text-mintglow-300"></span>
+          <div>
+            <div class="text-xs font-bold text-purple-200">Completing Routine: <span id="routineCompletionTitle" class="text-mintglow-300"></span></div>
+            <div id="routineCompletionMeta" class="text-[11px] cb-text-muted"></div>
+          </div>
+          <button type="button" onclick="quickCompleteRoutineWithoutDetails()" class="px-2.5 py-1 text-[11px] font-medium cb-btn-secondary">Quick Complete (No Details)</button>
         </div>
-        <div id="routineCompletionTitle" class="text-sm font-bold text-white"></div>
         <p id="routineCompletionHint" class="text-xs text-purple-100/90"></p>
-        <div class="pt-1 flex justify-end">
-          <button type="button" onclick="quickCompleteRoutineWithoutDetails()" class="px-2.5 py-1 rounded-lg text-[11px] font-medium cb-btn-secondary">Quick Complete (No Extra Details)</button>
-        </div>
       </div>
 
       <form id="logForm" onsubmit="saveLogEntry(event)" class="space-y-3.5">
@@ -1101,9 +1080,12 @@
 
         <div id="logError" class="hidden text-xs text-rose-400 bg-rose-950/60 border border-rose-500/40 rounded-lg px-3 py-2"></div>
 
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('logModal')" class="px-4 py-2 text-xs font-medium cb-btn-secondary">Cancel</button>
-          <button type="submit" id="logSubmitBtn" class="px-4 py-2 text-xs cb-btn-primary">Save Log Entry</button>
+        <div class="flex justify-between items-center gap-2 pt-2">
+          <button type="button" id="deleteLogInModalBtn" onclick="deleteCurrentEditingLog()" class="hidden px-3.5 py-2 text-xs font-semibold rounded-lg bg-rose-700/80 hover:bg-rose-600 text-white">Delete Log</button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" onclick="closeModal('logModal')" class="px-4 py-2 text-xs font-medium cb-btn-secondary">Cancel</button>
+            <button type="submit" id="logSubmitBtn" class="px-4 py-2 text-xs cb-btn-primary">Save Log Entry</button>
+          </div>
         </div>
       </form>
     </div>
@@ -1167,12 +1149,22 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base sm:text-lg font-bold text-mintglow-300">Recurring Cultivation Routines</h3>
-          <p class="text-xs cb-text-muted">Completing a routine prompts for details and creates a growth log.</p>
+          <p class="text-xs cb-text-muted">Edit, pause, or delete routines. Completing a routine prompts for details and creates a growth log.</p>
         </div>
         <button type="button" onclick="closeModal('routinesModal')" class="px-2.5 py-1 rounded-lg cb-btn-secondary text-xs">✕</button>
       </div>
 
+      <!-- Quick Routine Presets -->
+      <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <span class="cb-text-muted font-medium">Quick Presets:</span>
+        <button type="button" onclick="applyRoutinePreset('Canopy Height Check', 'INTERVAL_DAYS', 3, ['Seedling','Vegetative','Flowering'], 'Measure canopy top height (in) and check evenness.')" class="px-2 py-0.5 rounded-full cb-btn-secondary hover:border-mintglow-400">+ Height Check (3d)</button>
+        <button type="button" onclick="applyRoutinePreset('Feed & Runoff pH/EC Check', 'INTERVAL_DAYS', 2, ['Vegetative','Flowering'], 'Record feed pH, EC/PPM, and runoff stability.')" class="px-2 py-0.5 rounded-full cb-btn-secondary hover:border-mintglow-400">+ Feed &amp; pH/EC (2d)</button>
+        <button type="button" onclick="applyRoutinePreset('Day 21 Flower Defoliation', 'FLOWER_DAY', 21, ['Flowering'], 'Strip lower shaded fan leaves & open airflow sites.')" class="px-2 py-0.5 rounded-full cb-btn-secondary hover:border-mintglow-400">+ Day 21 Defol</button>
+        <button type="button" onclick="applyRoutinePreset('Daily Cure Jar Burp & RH Check', 'DAILY_CURE', 1, ['Drying/Curing'], 'Burp cure jars 10–15 min and verify 58–62% RH.')" class="px-2 py-0.5 rounded-full cb-btn-secondary hover:border-mintglow-400">+ Daily Cure Burp</button>
+      </div>
+
       <form id="routineForm" onsubmit="saveRoutine(event)" class="cb-card p-3.5 space-y-3">
+        <input type="hidden" id="routineEditId" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium mb-1">Routine Title *</label>
@@ -1194,9 +1186,13 @@
             <label class="block text-xs font-medium mb-1">Flower Day #</label>
             <input id="routineFlowerDay" type="number" min="1" value="21" class="w-full cb-input" />
           </div>
-          <div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium mb-1">Task Instructions / Checklist Hint</label>
+            <input id="routineInstructions" type="text" placeholder="Optional checklist prompt shown when completing this routine..." class="w-full cb-input" />
+          </div>
+          <div class="sm:col-span-2">
             <label class="block text-xs font-medium mb-1">Active Stages</label>
-            <div id="routineStagesChecks" class="flex flex-wrap gap-2 text-xs pt-1">
+            <div id="routineStagesChecks" class="flex flex-wrap gap-3 text-xs pt-1">
               <label class="inline-flex items-center gap-1"><input type="checkbox" value="Seedling" class="routine-stage-cb" /> Seedling</label>
               <label class="inline-flex items-center gap-1"><input type="checkbox" value="Vegetative" checked class="routine-stage-cb" /> Veg</label>
               <label class="inline-flex items-center gap-1"><input type="checkbox" value="Flowering" checked class="routine-stage-cb" /> Flower</label>
@@ -1204,8 +1200,9 @@
             </div>
           </div>
         </div>
-        <div class="flex justify-end">
-          <button type="submit" class="px-4 py-1.5 text-xs cb-btn-primary">+ Add Routine</button>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="routineCancelEditBtn" onclick="resetRoutineForm()" class="hidden px-3 py-1.5 text-xs cb-btn-secondary">Cancel Edit</button>
+          <button type="submit" id="routineSubmitBtn" class="px-4 py-1.5 text-xs cb-btn-primary">+ Add Routine</button>
         </div>
       </form>
 
@@ -1544,6 +1541,8 @@
         strains: [],
         deletedPlants: [],
         deletedTents: [],
+        deletedRoutines: [],
+        deletedLogs: [],
         updatedAt: new Date().toISOString()
       };
     }
@@ -1835,8 +1834,13 @@
 
       const mergedDeletedTents = mergeTombstones(loc.deletedTents, rem.deletedTents);
       const mergedDeletedPlants = mergeTombstones(loc.deletedPlants, rem.deletedPlants);
+      const mergedDeletedRoutines = mergeTombstones(loc.deletedRoutines, rem.deletedRoutines);
+      const mergedDeletedLogs = mergeTombstones(loc.deletedLogs, rem.deletedLogs);
+
       const tentTombMap = normalizeTombstoneList(mergedDeletedTents);
       const plantTombMap = normalizeTombstoneList(mergedDeletedPlants);
+      const routineTombMap = normalizeTombstoneList(mergedDeletedRoutines);
+      const logTombMap = normalizeTombstoneList(mergedDeletedLogs);
 
       const mergedPlants = mergeRecordArray(loc.plants, rem.plants, plantTombMap).map(p => {
         const pId = normId(p.id);
@@ -1855,7 +1859,8 @@
       const validPlantIds = new Set(mergedPlants.map(p => normId(p.id)));
       const mergedLogs = mergeRecordArray(
         (loc.logs || []).map(sanitizeLogForCloud),
-        (rem.logs || []).map(sanitizeLogForCloud)
+        (rem.logs || []).map(sanitizeLogForCloud),
+        logTombMap
       ).filter(l => {
         const lPid = normId(l.plantId);
         if (lPid && plantTombMap.has(lPid)) return false;
@@ -1863,16 +1868,27 @@
         return true;
       });
 
+      const mergedRoutines = mergeRecordArray(loc.routines, rem.routines, routineTombMap);
+      const validRoutineIds = new Set(mergedRoutines.map(r => normId(r.id)));
+      const mergedCompletedRoutines = mergeRecordArray(loc.completedRoutines, rem.completedRoutines).filter(c => {
+        const rId = normId(c.routineId);
+        if (rId && routineTombMap.has(rId)) return false;
+        if (rId && !validRoutineIds.has(rId)) return false;
+        return true;
+      });
+
       const merged = {
         tents: mergeRecordArray(loc.tents, rem.tents, tentTombMap),
         plants: mergedPlants,
         logs: mergedLogs,
-        routines: mergeRecordArray(loc.routines, rem.routines),
+        routines: mergedRoutines,
         recipes: mergeRecordArray(loc.recipes, rem.recipes),
-        completedRoutines: mergeRecordArray(loc.completedRoutines, rem.completedRoutines),
+        completedRoutines: mergedCompletedRoutines,
         strains: mergeRecordArray(loc.strains, rem.strains),
         deletedPlants: mergedDeletedPlants,
         deletedTents: mergedDeletedTents,
+        deletedRoutines: mergedDeletedRoutines,
+        deletedLogs: mergedDeletedLogs,
         updatedAt: new Date(Math.max(Date.parse(loc.updatedAt || 0) || 0, Date.parse(rem.updatedAt || 0) || 0, Date.now())).toISOString()
       };
 
@@ -2653,8 +2669,10 @@
       if (activePlants.length === 0) return dueItems;
 
       for (const r of growData.routines || []) {
+        if (r.paused) continue;
+        const rIdNorm = normId(r.id);
         const alreadyDone = (growData.completedRoutines || []).some(
-          c => c.routineId === r.id && c.date === dateStr
+          c => normId(c.routineId) === rIdNorm && c.date === dateStr
         );
         if (alreadyDone) continue;
 
@@ -2708,6 +2726,7 @@
             <div class="min-w-0">
               <div class="text-xs font-bold truncate">${escapeHtml(item.routine.title)}</div>
               <div class="text-[11px] cb-text-muted truncate">${escapeHtml(plantNames)}</div>
+              ${item.routine.instructions ? `<div class="text-[10px] text-purple-200/85 truncate mt-0.5">${escapeHtml(item.routine.instructions)}</div>` : ""}
             </div>
             <button type="button" onclick="openCompleteRoutineModal('${escapeHtml(item.routine.id)}', '${escapeHtml(item.dateStr)}')" class="px-2.5 py-1.5 text-[11px] font-semibold cb-btn-primary shrink-0">✓ Complete</button>
           </div>
@@ -3956,6 +3975,7 @@
     window.openLogModal = function (preselectPlantId = null, prefillDate = null) {
       clearRoutineHighlights();
       document.getElementById("routineCompletionBanner").classList.add("hidden");
+      document.getElementById("deleteLogInModalBtn").classList.add("hidden");
       document.getElementById("logModalTitle").textContent = "Log Growth & Care Entry";
       document.getElementById("logModalSubtitle").textContent = "Select one or multiple plants to batch-log identical care.";
       document.getElementById("logSubmitBtn").textContent = "Save Log Entry";
@@ -3978,11 +3998,12 @@
     };
 
     window.openCompleteRoutineModal = function (routineId, dateStr) {
-      const routine = (growData.routines || []).find(r => r.id === routineId);
+      const targetRoutineId = normId(routineId);
+      const routine = (growData.routines || []).find(r => normId(r.id) === targetRoutineId);
       if (!routine) return;
       const targetDate = dateStr || todayStr();
       const dueEntries = getDueRoutinesForDate(targetDate);
-      const matchEntry = dueEntries.find(d => d.routine.id === routineId);
+      const matchEntry = dueEntries.find(d => normId(d.routine.id) === targetRoutineId);
       const duePlantIds = matchEntry ? matchEntry.plants.map(p => p.id) : [];
 
       openLogModal(duePlantIds[0] || selectedPlantId, targetDate);
@@ -3997,6 +4018,9 @@
       document.getElementById("routineCompletionTitle").textContent = routine.title;
       document.getElementById("routineCompletionMeta").textContent = `Due: ${targetDate}`;
       applyRoutineDetailFocus(routine.title);
+      if (routine.instructions) {
+        document.getElementById("routineCompletionHint").textContent = routine.instructions;
+      }
 
       if (duePlantIds.length > 0) {
         renderBatchSelector(duePlantIds);
@@ -4004,9 +4028,9 @@
     };
 
     window.quickCompleteRoutineWithoutDetails = function () {
-      const routineId = document.getElementById("logRoutineId").value;
+      const routineId = normId(document.getElementById("logRoutineId").value);
       const routineDate = document.getElementById("logRoutineDate").value || document.getElementById("logDate").value || todayStr();
-      const routine = (growData.routines || []).find(r => r.id === routineId);
+      const routine = (growData.routines || []).find(r => normId(r.id) === routineId);
       if (!routine) return;
 
       const targetIds = batchSelectedPlantIds.size > 0
@@ -4028,7 +4052,7 @@
       }
 
       growData.completedRoutines = growData.completedRoutines || [];
-      if (!growData.completedRoutines.some(c => c.routineId === routineId && c.date === routineDate)) {
+      if (!growData.completedRoutines.some(c => normId(c.routineId) === routineId && c.date === routineDate)) {
         growData.completedRoutines.push({
           id: `done_${routineId}_${routineDate}`,
           routineId,
@@ -4044,10 +4068,12 @@
     };
 
     window.openEditLogModal = function (logId) {
-      const l = (growData.logs || []).find(item => item.id === logId);
+      const targetLogId = normId(logId);
+      const l = (growData.logs || []).find(item => normId(item.id) === targetLogId);
       if (!l) return;
       clearRoutineHighlights();
       document.getElementById("routineCompletionBanner").classList.add("hidden");
+      document.getElementById("deleteLogInModalBtn").classList.remove("hidden");
       document.getElementById("logModalTitle").textContent = "Edit Log Entry";
       document.getElementById("logSubmitBtn").textContent = "Update Log";
       document.getElementById("logEditId").value = l.id;
@@ -4085,8 +4111,8 @@
       const errEl = document.getElementById("logError");
       errEl.classList.add("hidden");
 
-      const editId = document.getElementById("logEditId").value;
-      const routineId = document.getElementById("logRoutineId").value;
+      const editId = normId(document.getElementById("logEditId").value);
+      const routineId = normId(document.getElementById("logRoutineId").value);
       const routineDate = document.getElementById("logRoutineDate").value;
       const targetIds = Array.from(batchSelectedPlantIds);
 
@@ -4108,7 +4134,7 @@
       let notesVal = document.getElementById("logNotes").value.trim();
 
       if (routineId) {
-        const rObj = (growData.routines || []).find(r => r.id === routineId);
+        const rObj = (growData.routines || []).find(r => normId(r.id) === routineId);
         if (rObj) {
           notesVal = notesVal ? `[Routine: ${rObj.title}] ${notesVal}` : `[Routine: ${rObj.title}] Completed`;
         }
@@ -4122,10 +4148,12 @@
       growData.logs = growData.logs || [];
 
       if (editId) {
-        const idx = growData.logs.findIndex(l => l.id === editId);
+        growData.deletedLogs = (growData.deletedLogs || []).filter(d => normId(d.id || d) !== editId);
+        const idx = growData.logs.findIndex(l => normId(l.id) === editId);
         if (idx >= 0) {
           const updatedLog = {
             ...growData.logs[idx],
+            id: editId,
             plantId: targetIds[0],
             date: dateVal,
             activity: activityVal,
@@ -4173,7 +4201,7 @@
       if (routineId) {
         growData.completedRoutines = growData.completedRoutines || [];
         const doneDate = routineDate || dateVal || todayStr();
-        if (!growData.completedRoutines.some(c => c.routineId === routineId && c.date === doneDate)) {
+        if (!growData.completedRoutines.some(c => normId(c.routineId) === routineId && c.date === doneDate)) {
           growData.completedRoutines.push({
             id: `done_${routineId}_${doneDate}`,
             routineId,
@@ -4190,15 +4218,32 @@
     };
 
     window.deleteLogEntry = async function (logId) {
-      const res = await askConfirm("Delete Log Entry", "Delete this log entry?");
+      const targetId = normId(logId);
+      if (!targetId) return;
+      const logObj = (growData.logs || []).find(l => normId(l.id) === targetId);
+      const label = logObj ? `${logObj.activity} (${logObj.date})` : "this log entry";
+
+      const res = await askConfirm("Delete Log Entry", `Delete ${label}? This will remove it from your local and cloud ledger.`);
       if (!res.accepted) return;
-      growData.logs = (growData.logs || []).filter(l => l.id !== logId);
-      sessionLocalPhotos.delete(logId);
+
+      const deletedAt = nowIso();
+      growData.deletedLogs = growData.deletedLogs || [];
+      growData.deletedLogs.push({ id: targetId, deletedAt });
+      growData.logs = (growData.logs || []).filter(l => normId(l.id) !== targetId);
+      sessionLocalPhotos.delete(targetId);
+
+      closeModal("logModal");
       persistAndRender(true);
-      showToast("Log entry removed");
+      showToast("Log entry deleted");
     };
 
-    // Tents Modal CRUD & Tombstone-Protected Deletion + Plant Unassign/Delete Option
+    window.deleteCurrentEditingLog = async function () {
+      const editId = normId(document.getElementById("logEditId").value);
+      if (!editId) return;
+      await deleteLogEntry(editId);
+    };
+
+    // Tents Modal CRUD
     window.openTentsModal = function () {
       resetTentForm();
       renderTentsModalList();
@@ -4207,8 +4252,9 @@
 
     window.resetTentForm = function () {
       document.getElementById("tentEditId").value = "";
-      document.getElementById("tentForm").reset();
+      document.getElementById("tentName").value = "";
       document.getElementById("tentColor").value = "#38D996";
+      document.getElementById("tentNotes").value = "";
       document.getElementById("tentTempMin").value = "72";
       document.getElementById("tentTempMax").value = "82";
       document.getElementById("tentVpdMin").value = "0.8";
@@ -4216,135 +4262,165 @@
     };
 
     window.editTentInModal = function (tentId) {
-      const target = normId(tentId);
-      const t = (growData.tents || []).find(item => normId(item.id) === target);
+      const t = (growData.tents || []).find(item => normId(item.id) === normId(tentId));
       if (!t) return;
       document.getElementById("tentEditId").value = t.id;
       document.getElementById("tentName").value = t.name || "";
       document.getElementById("tentColor").value = t.color || "#38D996";
       document.getElementById("tentNotes").value = t.notes || "";
-      document.getElementById("tentTempMin").value = t.tempMin ?? 72;
-      document.getElementById("tentTempMax").value = t.tempMax ?? 82;
-      document.getElementById("tentVpdMin").value = t.vpdMin ?? 0.8;
-      document.getElementById("tentVpdMax").value = t.vpdMax ?? 1.4;
+      document.getElementById("tentTempMin").value = t.tempMin ?? "72";
+      document.getElementById("tentTempMax").value = t.tempMax ?? "82";
+      document.getElementById("tentVpdMin").value = t.vpdMin ?? "0.8";
+      document.getElementById("tentVpdMax").value = t.vpdMax ?? "1.4";
     };
 
     window.saveTent = function (e) {
       e.preventDefault();
-      const editId = normId(document.getElementById("tentEditId").value);
-      const tentId = editId || `tent_${crypto.randomUUID()}`;
+      const rawEditId = normId(document.getElementById("tentEditId").value);
+      const tentId = rawEditId || `tent_${crypto.randomUUID()}`;
       const ts = nowIso();
 
       growData.deletedTents = (growData.deletedTents || []).filter(d => normId(d.id || d) !== tentId);
+      growData.tents = growData.tents || [];
 
-      const tentObj = {
+      const payload = {
         id: tentId,
         name: document.getElementById("tentName").value.trim(),
         color: document.getElementById("tentColor").value || "#38D996",
         notes: document.getElementById("tentNotes").value.trim(),
-        tempMin: Number(document.getElementById("tentTempMin").value),
-        tempMax: Number(document.getElementById("tentTempMax").value),
-        vpdMin: Number(document.getElementById("tentVpdMin").value),
-        vpdMax: Number(document.getElementById("tentVpdMax").value),
+        tempMin: Number(document.getElementById("tentTempMin").value || 72),
+        tempMax: Number(document.getElementById("tentTempMax").value || 82),
+        vpdMin: Number(document.getElementById("tentVpdMin").value || 0.8),
+        vpdMax: Number(document.getElementById("tentVpdMax").value || 1.4),
         updatedAt: ts
       };
 
-      growData.tents = growData.tents || [];
       const idx = growData.tents.findIndex(t => normId(t.id) === tentId);
-      if (idx >= 0) growData.tents[idx] = { ...growData.tents[idx], ...tentObj };
-      else growData.tents.push(tentObj);
+      if (idx >= 0) {
+        growData.tents[idx] = { ...growData.tents[idx], ...payload };
+      } else {
+        growData.tents.push(payload);
+      }
 
       resetTentForm();
       renderTentsModalList();
       persistAndRender(true);
-      showToast(`Saved tent ${tentObj.name}`);
+      showToast(`Saved tent "${payload.name}"`);
     };
 
     window.deleteTent = async function (tentId) {
       const targetId = normId(tentId);
       if (!targetId) return;
+      const tObj = (growData.tents || []).find(t => normId(t.id) === targetId);
+      const label = tObj ? tObj.name : "this tent";
+      const assigned = (growData.plants || []).filter(p => normId(p.tentId) === targetId);
 
-      const tentObj = (growData.tents || []).find(t => normId(t.id) === targetId);
-      const assignedPlants = (growData.plants || []).filter(p => normId(p.tentId) === targetId);
-      const tentLabel = tentObj ? tentObj.name : targetId;
-
-      const decision = await askConfirm(
-        "Remove Tent",
-        `Delete "${tentLabel}"? (${assignedPlants.length} plant${assignedPlants.length === 1 ? "" : "s"} currently assigned)`,
-        { showTentPlantOption: assignedPlants.length > 0 }
+      const res = await askConfirm(
+        "Delete Grow Tent",
+        `Delete "${label}"? (${assigned.length} plant(s) currently assigned.)`,
+        { showTentPlantOption: assigned.length > 0 }
       );
-      if (!decision.accepted) return;
+      if (!res.accepted) return;
 
       const deletedAt = nowIso();
       growData.deletedTents = growData.deletedTents || [];
       growData.deletedTents.push({ id: targetId, deletedAt });
       growData.tents = (growData.tents || []).filter(t => normId(t.id) !== targetId);
 
-      if (decision.deleteAssignedPlants && assignedPlants.length > 0) {
-        const removedPlantIds = new Set(assignedPlants.map(p => normId(p.id)));
+      if (res.deleteAssignedPlants) {
+        const victimIds = new Set(assigned.map(p => normId(p.id)));
         growData.deletedPlants = growData.deletedPlants || [];
-        for (const rId of removedPlantIds) {
-          growData.deletedPlants.push({ id: rId, deletedAt });
+        for (const pid of victimIds) {
+          growData.deletedPlants.push({ id: pid, deletedAt });
         }
-        growData.plants = (growData.plants || []).filter(p => !removedPlantIds.has(normId(p.id)));
-        growData.logs = (growData.logs || []).filter(l => !removedPlantIds.has(normId(l.plantId)));
-        if (removedPlantIds.has(normId(selectedPlantId))) selectedPlantId = null;
+        growData.plants = (growData.plants || []).filter(p => !victimIds.has(normId(p.id)));
+        growData.logs = (growData.logs || []).filter(l => !victimIds.has(normId(l.plantId)));
       } else {
-        growData.plants = (growData.plants || []).map(p => {
-          if (normId(p.tentId) === targetId) {
-            return { ...p, tentId: "", updatedAt: deletedAt };
-          }
-          return p;
-        });
+        growData.plants = (growData.plants || []).map(p =>
+          normId(p.tentId) === targetId ? { ...p, tentId: "", updatedAt: deletedAt } : p
+        );
       }
 
-      if (normId(tentFilter) === targetId) {
-        tentFilter = "ALL";
-      }
-      if (normId(document.getElementById("tentEditId")?.value) === targetId) {
-        resetTentForm();
-      }
-
+      if (normId(tentFilter) === targetId) tentFilter = "ALL";
       renderTentsModalList();
       persistAndRender(true);
-      showToast(
-        decision.deleteAssignedPlants
-          ? `Deleted "${tentLabel}" and its ${assignedPlants.length} plant(s)`
-          : `Deleted "${tentLabel}" (${assignedPlants.length} plant(s) unassigned)`
-      );
+      showToast(`Deleted tent "${label}"`);
     };
 
     function renderTentsModalList() {
       const el = document.getElementById("tentsModalList");
-      const tents = growData.tents || [];
-      if (tents.length === 0) {
-        el.innerHTML = `<div class="text-xs cb-text-muted text-center py-3">No tents created yet.</div>`;
+      const list = growData.tents || [];
+      if (list.length === 0) {
+        el.innerHTML = `<div class="text-xs cb-text-muted text-center py-3">No grow tents configured yet.</div>`;
         return;
       }
-      el.innerHTML = tents.map(t => {
-        const pCount = (growData.plants || []).filter(p => normId(p.tentId) === normId(t.id)).length;
-        return `
-          <div class="p-3 rounded-xl bg-canopy-950/70 border border-mintglow-400/20 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${escapeHtml(t.color || "#38D996")}"></span>
-              <div class="min-w-0">
-                <div class="text-xs font-bold truncate">${escapeHtml(t.name)} <span class="font-mono font-normal text-[10px] cb-text-muted">(${pCount} plant${pCount === 1 ? "" : "s"})</span></div>
-                <div class="text-[11px] font-mono cb-text-muted">Temp ${t.tempMin}–${t.tempMax}°F • VPD ${t.vpdMin}–${t.vpdMax} kPa</div>
-              </div>
-            </div>
-            <div class="flex gap-1.5 shrink-0">
-              <button type="button" onclick="editTentInModal('${escapeHtml(t.id)}')" class="px-2.5 py-1 text-xs cb-btn-secondary">Edit</button>
-              <button type="button" onclick="deleteTent('${escapeHtml(t.id)}')" class="px-2.5 py-1 text-xs rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-200 border border-rose-500/35">Delete</button>
-            </div>
+      el.innerHTML = list.map(t => `
+        <div class="p-3 rounded-xl bg-canopy-950/70 border border-mintglow-400/20 flex items-center justify-between gap-2" style="border-left: 3px solid ${escapeHtml(t.color || "#38D996")}">
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">${escapeHtml(t.name)}</div>
+            <div class="text-[11px] font-mono cb-text-muted">Temp ${t.tempMin}–${t.tempMax}°F • VPD ${t.vpdMin}–${t.vpdMax} kPa</div>
           </div>
-        `;
-      }).join("");
+          <div class="flex gap-1.5 shrink-0">
+            <button type="button" onclick="editTentInModal('${escapeHtml(t.id)}')" class="px-2.5 py-1 text-xs cb-btn-secondary">Edit</button>
+            <button type="button" onclick="deleteTent('${escapeHtml(t.id)}')" class="px-2.5 py-1 text-xs rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-200 border border-rose-500/35">Delete</button>
+          </div>
+        </div>
+      `).join("");
     }
 
-    // Routines Modal CRUD
+    // Routines Modal CRUD, Presets, Pause/Resume & Tombstone-Protected Deletion
     window.openRoutinesModal = function () {
+      resetRoutineForm();
       renderRoutinesModalList();
       openModal("routinesModal");
+    };
+
+    window.resetRoutineForm = function () {
+      document.getElementById("routineEditId").value = "";
+      document.getElementById("routineTitle").value = "";
+      document.getElementById("routineRuleType").value = "INTERVAL_DAYS";
+      document.getElementById("routineIntervalDays").value = "3";
+      document.getElementById("routineFlowerDay").value = "21";
+      document.getElementById("routineInstructions").value = "";
+      document.querySelectorAll(".routine-stage-cb").forEach(cb => {
+        cb.checked = cb.value === "Vegetative" || cb.value === "Flowering";
+      });
+      document.getElementById("routineSubmitBtn").textContent = "+ Add Routine";
+      document.getElementById("routineCancelEditBtn").classList.add("hidden");
+      toggleRoutineRuleInputs();
+    };
+
+    window.applyRoutinePreset = function (title, ruleType, paramVal, stagesArr, instructions) {
+      resetRoutineForm();
+      document.getElementById("routineTitle").value = title;
+      document.getElementById("routineRuleType").value = ruleType;
+      if (ruleType === "INTERVAL_DAYS") document.getElementById("routineIntervalDays").value = String(paramVal);
+      if (ruleType === "FLOWER_DAY") document.getElementById("routineFlowerDay").value = String(paramVal);
+      document.getElementById("routineInstructions").value = instructions || "";
+      document.querySelectorAll(".routine-stage-cb").forEach(cb => {
+        cb.checked = stagesArr.includes(cb.value);
+      });
+      toggleRoutineRuleInputs();
+      showToast(`Loaded "${title}" preset — click + Add Routine to save`);
+    };
+
+    window.editRoutineInModal = function (routineId) {
+      const targetId = normId(routineId);
+      const r = (growData.routines || []).find(item => normId(item.id) === targetId);
+      if (!r) return;
+      document.getElementById("routineEditId").value = r.id;
+      document.getElementById("routineTitle").value = r.title || "";
+      document.getElementById("routineRuleType").value = r.ruleType || "INTERVAL_DAYS";
+      document.getElementById("routineIntervalDays").value = String(r.intervalDays ?? 3);
+      document.getElementById("routineFlowerDay").value = String(r.flowerDay ?? 21);
+      document.getElementById("routineInstructions").value = r.instructions || "";
+      const activeStages = Array.isArray(r.stages) ? r.stages : [];
+      document.querySelectorAll(".routine-stage-cb").forEach(cb => {
+        cb.checked = activeStages.includes(cb.value);
+      });
+      document.getElementById("routineSubmitBtn").textContent = "Update Routine";
+      document.getElementById("routineCancelEditBtn").classList.remove("hidden");
+      toggleRoutineRuleInputs();
     };
 
     window.toggleRoutineRuleInputs = function () {
@@ -4357,38 +4433,82 @@
       e.preventDefault();
       const title = document.getElementById("routineTitle").value.trim();
       if (!title) return;
+      const editId = normId(document.getElementById("routineEditId").value);
+      const routineId = editId || `routine_${crypto.randomUUID()}`;
       const ruleType = document.getElementById("routineRuleType").value;
       const stages = Array.from(document.querySelectorAll(".routine-stage-cb:checked")).map(cb => cb.value);
+      const instructions = document.getElementById("routineInstructions").value.trim();
+      const ts = nowIso();
 
+      growData.deletedRoutines = (growData.deletedRoutines || []).filter(d => normId(d.id || d) !== routineId);
       growData.routines = growData.routines || [];
-      growData.routines.push({
-        id: `routine_${crypto.randomUUID()}`,
+
+      const existingIdx = growData.routines.findIndex(r => normId(r.id) === routineId);
+      const payload = {
+        id: routineId,
         title,
         ruleType,
-        intervalDays: Number(document.getElementById("routineIntervalDays").value || 3),
-        flowerDay: Number(document.getElementById("routineFlowerDay").value || 21),
+        intervalDays: Math.max(1, Number(document.getElementById("routineIntervalDays").value || 3)),
+        flowerDay: Math.max(1, Number(document.getElementById("routineFlowerDay").value || 21)),
         stages,
-        updatedAt: nowIso()
-      });
-      document.getElementById("routineTitle").value = "";
+        instructions,
+        paused: existingIdx >= 0 ? Boolean(growData.routines[existingIdx].paused) : false,
+        updatedAt: ts
+      };
+
+      if (existingIdx >= 0) {
+        growData.routines[existingIdx] = { ...growData.routines[existingIdx], ...payload };
+      } else {
+        growData.routines.push(payload);
+      }
+
+      resetRoutineForm();
       renderRoutinesModalList();
       persistAndRender(true);
-      showToast("Routine added");
+      showToast(editId ? `Updated routine "${title}"` : `Added routine "${title}"`);
+    };
+
+    window.toggleRoutinePaused = function (routineId) {
+      const targetId = normId(routineId);
+      const r = (growData.routines || []).find(item => normId(item.id) === targetId);
+      if (!r) return;
+      r.paused = !r.paused;
+      r.updatedAt = nowIso();
+      renderRoutinesModalList();
+      persistAndRender(true);
+      showToast(r.paused ? `Paused "${r.title}"` : `Resumed "${r.title}"`);
     };
 
     window.deleteRoutine = async function (routineId) {
-      const res = await askConfirm("Delete Routine", "Remove this routine rule?");
+      const targetId = normId(routineId);
+      if (!targetId) return;
+      const rObj = (growData.routines || []).find(r => normId(r.id) === targetId);
+      const label = rObj ? rObj.title : "this routine";
+
+      const res = await askConfirm("Delete Routine", `Delete "${label}"? This removes the routine rule from your local and cloud ledger.`);
       if (!res.accepted) return;
-      growData.routines = (growData.routines || []).filter(r => r.id !== routineId);
+
+      const deletedAt = nowIso();
+      growData.deletedRoutines = growData.deletedRoutines || [];
+      growData.deletedRoutines.push({ id: targetId, deletedAt });
+
+      growData.routines = (growData.routines || []).filter(r => normId(r.id) !== targetId);
+      growData.completedRoutines = (growData.completedRoutines || []).filter(c => normId(c.routineId) !== targetId);
+
+      if (normId(document.getElementById("routineEditId")?.value) === targetId) {
+        resetRoutineForm();
+      }
+
       renderRoutinesModalList();
       persistAndRender(true);
+      showToast(`Deleted routine "${label}"`);
     };
 
     function renderRoutinesModalList() {
       const el = document.getElementById("routinesModalList");
       const list = growData.routines || [];
       if (list.length === 0) {
-        el.innerHTML = `<div class="text-xs cb-text-muted text-center py-3">No routines configured yet.</div>`;
+        el.innerHTML = `<div class="text-xs cb-text-muted text-center py-3">No routines configured yet. Use a preset above or create a custom routine.</div>`;
         return;
       }
       const today = todayStr();
@@ -4396,15 +4516,22 @@
         const ruleLabel = r.ruleType === "INTERVAL_DAYS"
           ? `Every ${r.intervalDays}d`
           : r.ruleType === "FLOWER_DAY" ? `Flower Day ${r.flowerDay}` : "Daily Cure";
+        const isPaused = Boolean(r.paused);
         return `
-          <div class="p-3 rounded-xl bg-canopy-950/70 border border-mintglow-400/20 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-xs font-bold truncate">${escapeHtml(r.title)}</div>
+          <div class="p-3 rounded-xl bg-canopy-950/70 border ${isPaused ? "border-amber-400/25 opacity-75" : "border-mintglow-400/20"} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold truncate">${escapeHtml(r.title)}</span>
+                ${isPaused ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-amber-500/20 text-amber-200 border border-amber-400/35">Paused</span>` : ""}
+              </div>
               <div class="text-[11px] cb-text-muted">${escapeHtml(ruleLabel)} • Stages: ${escapeHtml((r.stages || []).join(", ") || "All")}</div>
+              ${r.instructions ? `<div class="text-[11px] text-purple-200/90 truncate">${escapeHtml(r.instructions)}</div>` : ""}
             </div>
-            <div class="flex gap-1.5 shrink-0">
-              <button type="button" onclick="closeModal('routinesModal');openCompleteRoutineModal('${escapeHtml(r.id)}', '${today}')" class="px-2.5 py-1 text-xs cb-btn-primary">✓ Complete</button>
-              <button type="button" onclick="deleteRoutine('${escapeHtml(r.id)}')" class="px-2.5 py-1 text-xs rounded-lg bg-rose-900/60 text-rose-200">✕</button>
+            <div class="flex flex-wrap gap-1.5 shrink-0">
+              ${!isPaused ? `<button type="button" onclick="closeModal('routinesModal');openCompleteRoutineModal('${escapeHtml(r.id)}', '${today}')" class="px-2.5 py-1 text-xs cb-btn-primary">✓ Complete</button>` : ""}
+              <button type="button" onclick="editRoutineInModal('${escapeHtml(r.id)}')" class="px-2.5 py-1 text-xs cb-btn-secondary">Edit</button>
+              <button type="button" onclick="toggleRoutinePaused('${escapeHtml(r.id)}')" class="px-2.5 py-1 text-xs cb-btn-secondary">${isPaused ? "Resume" : "Pause"}</button>
+              <button type="button" onclick="deleteRoutine('${escapeHtml(r.id)}')" class="px-2.5 py-1 text-xs rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-200 border border-rose-500/35">Delete</button>
             </div>
           </div>
         `;
