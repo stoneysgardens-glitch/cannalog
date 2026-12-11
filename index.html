@@ -485,6 +485,8 @@
             <button type="button" onclick="openRoutinesModal()" class="py-1.5 px-2.5 text-xs font-medium cb-btn-secondary">Routines</button>
             <button type="button" onclick="openRecipesModal()" class="py-1.5 px-2.5 text-xs font-medium cb-btn-secondary">Recipes</button>
             <button type="button" onclick="openStrainsModal()" class="py-1.5 px-2.5 text-xs font-medium cb-btn-secondary">Strain Library</button>
+            <button type="button" onclick="openInventoryModal()" class="py-1.5 px-2.5 text-xs font-medium cb-btn-secondary border-mintglow-400/35">Inventory</button>
+            <button type="button" onclick="openReservoirsModal()" class="py-1.5 px-2.5 text-xs font-medium cb-btn-secondary border-cyan-400/35">Reservoirs</button>
           </div>
           <button type="button" onclick="openReportModal()" class="w-full py-1.5 px-2.5 text-xs font-medium cb-btn-secondary border-mintglow-400/35">PDF Report</button>
         </div>
@@ -601,10 +603,25 @@
           </div>
           <div class="flex items-center gap-2">
             <button type="button" id="clearTentFilterBtn" onclick="setTentFilterFromOverview('ALL')" class="hidden px-2.5 py-1.5 text-xs font-medium cb-btn-secondary text-mintglow-300">Show All Tents</button>
+            <button type="button" onclick="openReservoirsModal()" class="px-3 py-1.5 text-xs font-medium cb-btn-secondary border-cyan-400/40">Manage Reservoirs</button>
             <button type="button" onclick="openTentsModal()" class="px-3 py-1.5 text-xs font-medium cb-btn-secondary">Manage Tents</button>
           </div>
         </div>
         <div id="tentOverviewGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- Reservoir & Self-Feeding Overview Panel -->
+      <section class="cb-card cb-swirl-frame p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold tracking-wide cultibook-dripping">Reservoirs &amp; Self-Feeding Cadence</h3>
+            <p class="text-xs cb-text-muted">Track shared reservoirs, connected tents/plants, fill frequency (days between fills), and quick reservoir refill logs.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openReservoirsModal()" class="px-3 py-1.5 text-xs font-medium cb-btn-secondary">+ Add / Manage Reservoirs</button>
+          </div>
+        </div>
+        <div id="reservoirOverviewGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
       </section>
 
       <!-- Cultivation Calendar -->
@@ -790,6 +807,10 @@
           <div>
             <label class="block text-xs font-medium mb-1">Grow Tent</label>
             <select id="plantTentId" class="w-full cb-input"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Assigned Reservoir (Optional)</label>
+            <select id="plantReservoirId" class="w-full cb-input"></select>
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Current Stage</label>
@@ -1008,6 +1029,26 @@
           </div>
         </div>
 
+        <!-- Reservoir Fill Selector & Auto-Propagate Option -->
+        <div class="p-3 rounded-xl bg-cyan-950/35 border border-cyan-400/30 space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-cyan-200 mb-1">Reservoir Fill (Optional)</label>
+              <select id="logReservoirId" onchange="onLogReservoirChange()" class="w-full cb-input text-xs">
+                <option value="">-- Not a Reservoir Fill --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Fill Volume (gal / L)</label>
+              <input id="logReservoirVolume" type="text" placeholder="e.g. 5 gal" class="w-full cb-input text-xs" />
+            </div>
+          </div>
+          <label id="logReservoirAutoSelectWrap" class="hidden flex items-center gap-2 text-xs text-cyan-100 cursor-pointer">
+            <input id="logReservoirPropagateCheckbox" type="checkbox" checked onchange="onLogReservoirPropagateToggle()" class="rounded" />
+            <span id="logReservoirPropagateLabel">Log this reservoir fill across all plants connected to this reservoir</span>
+          </label>
+        </div>
+
         <!-- Climate & Canopy Measurements -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div id="fieldWrapHeight" class="rounded-lg p-1 transition">
@@ -1107,10 +1148,14 @@
             <input id="tentName" type="text" required placeholder="e.g. Canopy Tent A" class="w-full cb-input" />
           </div>
           <div>
+            <label class="block text-xs font-medium mb-1">Assigned Reservoir</label>
+            <select id="tentReservoirId" class="w-full cb-input text-xs"></select>
+          </div>
+          <div>
             <label class="block text-xs font-medium mb-1">Accent Color</label>
             <input id="tentColor" type="color" value="#38D996" class="w-full h-9 cb-input p-1 cursor-pointer" />
           </div>
-          <div>
+          <div class="sm:col-span-3">
             <label class="block text-xs font-medium mb-1">Notes</label>
             <input id="tentNotes" type="text" placeholder="LED wattage, exhaust, etc." class="w-full cb-input" />
           </div>
@@ -1297,6 +1342,120 @@
       </form>
 
       <div id="strainsModalList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Nutrient & Supply Inventory Modal -->
+  <div id="inventoryModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl cb-surface cb-swirl-frame relative border border-mintglow-400/40 rounded-2xl p-5 sm:p-6 shadow-2xl my-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-mintglow-300">Nutrient &amp; Supply Inventory</h3>
+          <p class="text-xs cb-text-muted">Track nutrients with container sizes and supplies (curing bags, media, filters, pH buffers).</p>
+        </div>
+        <button type="button" onclick="closeModal('inventoryModal')" class="px-2.5 py-1 rounded-lg cb-btn-secondary text-xs">✕</button>
+      </div>
+
+      <form id="inventoryForm" onsubmit="saveInventoryItem(event)" class="cb-card p-3.5 space-y-3">
+        <input type="hidden" id="invEditId" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">Item Name *</label>
+            <input id="invName" type="text" required placeholder="e.g. FloraMicro or Grove Bags 1oz" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Category *</label>
+            <select id="invCategory" class="w-full cb-input">
+              <option value="Nutrient">Nutrient</option>
+              <option value="Additive / Booster">Additive / Booster</option>
+              <option value="pH / Calibration">pH / Calibration</option>
+              <option value="Curing & Harvest Supply">Curing &amp; Harvest Supply</option>
+              <option value="Grow Supply / Media">Grow Supply / Media</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Brand / Line</label>
+            <input id="invBrand" type="text" placeholder="e.g. General Hydroponics / Grove" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Container / Pack Size *</label>
+            <input id="invContainerSize" type="text" required placeholder="e.g. 1 Quart, 1 Gallon, 25-Pack" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Qty / Remaining Stock</label>
+            <input id="invQuantity" type="text" placeholder="e.g. 2 bottles (~75% left) or 18 bags" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Stock Status</label>
+            <select id="invStatus" class="w-full cb-input">
+              <option value="In Stock">In Stock</option>
+              <option value="Low Stock">Low Stock</option>
+              <option value="Out of Stock">Out of Stock</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Notes / Dosage / Storage</label>
+          <input id="invNotes" type="text" placeholder="e.g. 2–4 ml/gal in bloom, store cool & dark" class="w-full cb-input" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="invCancelEditBtn" onclick="resetInventoryForm()" class="hidden px-3 py-1.5 text-xs cb-btn-secondary">Cancel Edit</button>
+          <button type="submit" id="invSubmitBtn" class="px-4 py-1.5 text-xs cb-btn-primary">+ Add Item</button>
+        </div>
+      </form>
+
+      <!-- Category Filter Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="inventoryFilterBar" class="flex flex-wrap gap-1.5"></div>
+        <span id="inventoryCountLabel" class="text-xs font-mono text-mintglow-400">0 items</span>
+      </div>
+
+      <div id="inventoryModalList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Reservoirs Management Modal -->
+  <div id="reservoirsModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl cb-surface cb-swirl-frame relative border border-cyan-400/40 rounded-2xl p-5 sm:p-6 shadow-2xl my-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-cyan-200">Reservoirs &amp; Auto-Feed Systems</h3>
+          <p class="text-xs cb-text-muted">Create reservoirs, assign them to tents or individual plants, and track refill frequency.</p>
+        </div>
+        <button type="button" onclick="closeModal('reservoirsModal')" class="px-2.5 py-1 rounded-lg cb-btn-secondary text-xs">✕</button>
+      </div>
+
+      <form id="reservoirForm" onsubmit="saveReservoir(event)" class="cb-card p-3.5 space-y-3">
+        <input type="hidden" id="resEditId" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">Reservoir Name *</label>
+            <input id="resName" type="text" required placeholder="e.g. AutoPot 12-Gal Rez A" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Capacity</label>
+            <input id="resCapacity" type="text" placeholder="e.g. 12 gal / 45 L" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Accent Color</label>
+            <input id="resColor" type="color" value="#22D3EE" class="w-full h-9 cb-input p-1 cursor-pointer" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Assign to Grow Tent(s)</label>
+          <div id="resTentCheckboxes" class="flex flex-wrap gap-3 text-xs pt-1"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Notes (Air stone, chiller, float valve, etc.)</label>
+          <input id="resNotes" type="text" placeholder="e.g. Chilled to 66°F, wave maker on 15m/hr" class="w-full cb-input" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="resCancelEditBtn" onclick="resetReservoirForm()" class="hidden px-3 py-1.5 text-xs cb-btn-secondary">Cancel Edit</button>
+          <button type="submit" id="resSubmitBtn" class="px-4 py-1.5 text-xs cb-btn-primary">+ Save Reservoir</button>
+        </div>
+      </form>
+
+      <div id="reservoirsModalList" class="space-y-2 max-h-64 overflow-y-auto"></div>
     </div>
   </div>
 
@@ -1519,6 +1678,7 @@
     let batchSelectedPlantIds = new Set();
     let selectedTrainingTags = new Set();
     let sessionLocalPhotos = new Map();
+    let inventoryCategoryFilter = "ALL";
 
     // Firebase Runtime State
     let fbApp = null;
@@ -1539,10 +1699,14 @@
         recipes: [],
         completedRoutines: [],
         strains: [],
+        inventory: [],
+        reservoirs: [],
         deletedPlants: [],
         deletedTents: [],
         deletedRoutines: [],
         deletedLogs: [],
+        deletedInventory: [],
+        deletedReservoirs: [],
         updatedAt: new Date().toISOString()
       };
     }
@@ -1836,23 +2000,39 @@
       const mergedDeletedPlants = mergeTombstones(loc.deletedPlants, rem.deletedPlants);
       const mergedDeletedRoutines = mergeTombstones(loc.deletedRoutines, rem.deletedRoutines);
       const mergedDeletedLogs = mergeTombstones(loc.deletedLogs, rem.deletedLogs);
+      const mergedDeletedInventory = mergeTombstones(loc.deletedInventory, rem.deletedInventory);
+      const mergedDeletedReservoirs = mergeTombstones(loc.deletedReservoirs, rem.deletedReservoirs);
 
       const tentTombMap = normalizeTombstoneList(mergedDeletedTents);
       const plantTombMap = normalizeTombstoneList(mergedDeletedPlants);
       const routineTombMap = normalizeTombstoneList(mergedDeletedRoutines);
       const logTombMap = normalizeTombstoneList(mergedDeletedLogs);
+      const invTombMap = normalizeTombstoneList(mergedDeletedInventory);
+      const resTombMap = normalizeTombstoneList(mergedDeletedReservoirs);
+
+      const mergedReservoirs = mergeRecordArray(loc.reservoirs, rem.reservoirs, resTombMap);
+      const mergedTents = mergeRecordArray(loc.tents, rem.tents, tentTombMap).map(t => {
+        const rId = normId(t.reservoirId);
+        return {
+          ...t,
+          reservoirId: (rId && resTombMap.has(rId)) ? "" : rId
+        };
+      });
 
       const mergedPlants = mergeRecordArray(loc.plants, rem.plants, plantTombMap).map(p => {
         const pId = normId(p.id);
         const pTent = normId(p.tentId);
         const pMother = normId(p.motherId);
+        const pRes = normId(p.reservoirId);
         const cleanTent = (pTent && tentTombMap.has(pTent)) ? "" : pTent;
         const cleanMother = (pMother && (plantTombMap.has(pMother) || pMother === pId)) ? "" : pMother;
+        const cleanRes = (pRes && resTombMap.has(pRes)) ? "" : pRes;
         return {
           ...p,
           id: pId,
           tentId: cleanTent,
-          motherId: cleanMother
+          motherId: cleanMother,
+          reservoirId: cleanRes
         };
       });
 
@@ -1866,6 +2046,9 @@
         if (lPid && plantTombMap.has(lPid)) return false;
         if (lPid && !validPlantIds.has(lPid)) return false;
         return true;
+      }).map(l => {
+        const rId = normId(l.reservoirId);
+        return (rId && resTombMap.has(rId)) ? { ...l, reservoirId: "" } : l;
       });
 
       const mergedRoutines = mergeRecordArray(loc.routines, rem.routines, routineTombMap);
@@ -1878,17 +2061,21 @@
       });
 
       const merged = {
-        tents: mergeRecordArray(loc.tents, rem.tents, tentTombMap),
+        tents: mergedTents,
         plants: mergedPlants,
         logs: mergedLogs,
         routines: mergedRoutines,
         recipes: mergeRecordArray(loc.recipes, rem.recipes),
         completedRoutines: mergedCompletedRoutines,
         strains: mergeRecordArray(loc.strains, rem.strains),
+        inventory: mergeRecordArray(loc.inventory, rem.inventory, invTombMap),
+        reservoirs: mergedReservoirs,
         deletedPlants: mergedDeletedPlants,
         deletedTents: mergedDeletedTents,
         deletedRoutines: mergedDeletedRoutines,
         deletedLogs: mergedDeletedLogs,
+        deletedInventory: mergedDeletedInventory,
+        deletedReservoirs: mergedDeletedReservoirs,
         updatedAt: new Date(Math.max(Date.parse(loc.updatedAt || 0) || 0, Date.parse(rem.updatedAt || 0) || 0, Date.now())).toISOString()
       };
 
@@ -2644,6 +2831,7 @@
         const dayInfo = getStageDayForDate(p, today);
         const phaseBadge = dayInfo ? `${dayInfo.code}${dayInfo.day}` : "";
         const tent = (growData.tents || []).find(t => normId(t.id) === normId(p.tentId));
+        const resObj = getEffectivePlantReservoir(p);
         const meta = STAGE_META[p.stage] || STAGE_META.Seedling;
 
         return `
@@ -2657,6 +2845,7 @@
               <span class="font-mono shrink-0">${ageDays}d</span>
             </div>
             ${tent ? `<div class="flex items-center gap-1 mt-1 text-[10px] cb-text-muted truncate"><span class="w-2 h-2 rounded-full shrink-0" style="background:${escapeHtml(tent.color || "#38D996")}"></span>${escapeHtml(tent.name)}</div>` : ""}
+            ${resObj ? `<div class="flex items-center gap-1 mt-0.5 text-[10px] text-cyan-300/90 truncate">💧 ${escapeHtml(resObj.name)}</div>` : ""}
           </button>
         `;
       }).join("");
@@ -2801,6 +2990,10 @@
           }
         }
 
+        const assignedRez = normId(t.reservoirId)
+          ? (growData.reservoirs || []).find(r => normId(r.id) === normId(t.reservoirId))
+          : null;
+
         let rosterHtml = "";
         if (assignedPlants.length === 0) {
           rosterHtml = `<div class="text-[11px] cb-text-muted italic py-2 px-2.5 rounded-lg bg-canopy-950/50 border border-mintglow-400/10">No plants currently assigned to this tent.</div>`;
@@ -2841,6 +3034,7 @@
                 <div class="min-w-0">
                   <div class="text-sm font-bold truncate">${escapeHtml(t.name)}</div>
                   ${t.notes ? `<div class="text-[10px] cb-text-muted truncate">${escapeHtml(t.notes)}</div>` : ""}
+                  ${assignedRez ? `<div class="text-[10px] text-cyan-300 font-medium truncate mt-0.5">💧 Reservoir: ${escapeHtml(assignedRez.name)}</div>` : ""}
                 </div>
                 <div class="flex flex-col items-end shrink-0 gap-0.5">
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-mintglow-400/15 text-mintglow-300 border border-mintglow-400/30">${activePlants.length} Active</span>
@@ -2904,6 +3098,173 @@
     window.openEditTentModal = function (tentId) {
       openTentsModal();
       editTentInModal(tentId);
+    };
+
+    // Reservoir Helpers, Fill Frequency Analytics & Overview Panel
+    function getEffectivePlantReservoir(plant) {
+      if (!plant) return null;
+      const reservoirs = growData.reservoirs || [];
+      if (normId(plant.reservoirId)) {
+        const direct = reservoirs.find(r => normId(r.id) === normId(plant.reservoirId));
+        if (direct) return direct;
+      }
+      if (normId(plant.tentId)) {
+        const tent = (growData.tents || []).find(t => normId(t.id) === normId(plant.tentId));
+        if (tent && normId(tent.reservoirId)) {
+          const fromTent = reservoirs.find(r => normId(r.id) === normId(tent.reservoirId));
+          if (fromTent) return fromTent;
+        }
+      }
+      return null;
+    }
+
+    function getConnectedPlantsForReservoir(reservoirId, includeHarvested = false) {
+      const rNorm = normId(reservoirId);
+      if (!rNorm) return [];
+      const linkedTentIds = new Set(
+        (growData.tents || [])
+          .filter(t => normId(t.reservoirId) === rNorm)
+          .map(t => normId(t.id))
+      );
+      return (growData.plants || []).filter(p => {
+        if (!includeHarvested && p.stage === "Harvested") return false;
+        const directMatch = normId(p.reservoirId) === rNorm;
+        const tentMatch = !normId(p.reservoirId) && normId(p.tentId) && linkedTentIds.has(normId(p.tentId));
+        return directMatch || tentMatch;
+      });
+    }
+
+    function getReservoirFillStats(reservoirId) {
+      const rNorm = normId(reservoirId);
+      const fillLogs = (growData.logs || []).filter(l => normId(l.reservoirId) === rNorm);
+      // Deduplicate fills by date + fillGroupId (or date) so batch-propagated fills on the same day count as 1 physical reservoir fill
+      const byFillEvent = new Map();
+      for (const l of fillLogs) {
+        const eventKey = l.fillGroupId || `${l.date || ""}_${l.reservoirVolume || ""}`;
+        if (!byFillEvent.has(eventKey)) {
+          byFillEvent.set(eventKey, l);
+        }
+      }
+      const uniqueFills = Array.from(byFillEvent.values()).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+      let avgDaysBetween = null;
+      if (uniqueFills.length >= 2) {
+        let totalSpan = 0;
+        let intervals = 0;
+        for (let i = 1; i < uniqueFills.length; i++) {
+          const diff = daysBetween(uniqueFills[i - 1].date, uniqueFills[i].date);
+          if (diff !== null && diff >= 0) {
+            totalSpan += diff;
+            intervals++;
+          }
+        }
+        if (intervals > 0) {
+          avgDaysBetween = Number((totalSpan / intervals).toFixed(1));
+        }
+      }
+      const lastFill = uniqueFills.length > 0 ? uniqueFills[uniqueFills.length - 1] : null;
+      const daysSinceLast = lastFill ? Math.max(0, daysBetween(lastFill.date, todayStr()) ?? 0) : null;
+      return {
+        totalFills: uniqueFills.length,
+        avgDaysBetween,
+        lastFillDate: lastFill?.date || null,
+        lastFillVolume: lastFill?.reservoirVolume || "",
+        daysSinceLast
+      };
+    }
+
+    function renderReservoirOverview() {
+      const grid = document.getElementById("reservoirOverviewGrid");
+      if (!grid) return;
+      const reservoirs = growData.reservoirs || [];
+
+      if (reservoirs.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-xs cb-text-muted py-4 text-center cb-card">No reservoirs configured yet. Click <strong>+ Add / Manage Reservoirs</strong> to set up auto-feeding reservoirs for your tents or plants.</div>`;
+        return;
+      }
+
+      grid.innerHTML = reservoirs.map(r => {
+        const rNorm = normId(r.id);
+        const linkedTents = (growData.tents || []).filter(t => normId(t.reservoirId) === rNorm);
+        const connectedPlants = getConnectedPlantsForReservoir(r.id, false);
+        const stats = getReservoirFillStats(r.id);
+
+        const cadenceLabel = stats.avgDaysBetween !== null
+          ? `Every ${stats.avgDaysBetween}d`
+          : (stats.totalFills === 1 ? "1 fill logged" : "No fills yet");
+
+        const lastFillLabel = stats.lastFillDate
+          ? `${stats.lastFillDate.slice(5)} (${stats.daysSinceLast}d ago)`
+          : "—";
+
+        const tentTags = linkedTents.map(t => `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-canopy-950/80 border border-mintglow-400/25">${escapeHtml(t.name)}</span>`).join(" ");
+        const plantTags = connectedPlants.map(p => `<button type="button" onclick="selectPlantFromTent('${escapeHtml(p.id)}')" class="px-2 py-0.5 rounded-full text-[10px] bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/30">${escapeHtml(p.name)}</button>`).join(" ");
+
+        return `
+          <div class="cb-card p-3.5 space-y-3 flex flex-col justify-between" style="border-top: 3px solid ${escapeHtml(r.color || "#22D3EE")}">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-bold truncate">💧 ${escapeHtml(r.name)}</div>
+                  ${r.notes ? `<div class="text-[10px] cb-text-muted truncate">${escapeHtml(r.notes)}</div>` : ""}
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-cyan-500/15 text-cyan-200 border border-cyan-400/35 shrink-0">${escapeHtml(r.capacity || "Reservoir")}</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 text-xs font-mono">
+                <div class="p-2 rounded-lg bg-canopy-950/65">
+                  <div class="text-[10px] cb-text-muted font-sans">Fill Cadence</div>
+                  <div class="font-semibold text-cyan-200 mt-0.5">${escapeHtml(cadenceLabel)}</div>
+                  <div class="text-[9px] cb-text-muted">${stats.totalFills} total fill(s)</div>
+                </div>
+                <div class="p-2 rounded-lg bg-canopy-950/65">
+                  <div class="text-[10px] cb-text-muted font-sans">Last Fill</div>
+                  <div class="font-semibold mt-0.5">${escapeHtml(lastFillLabel)}</div>
+                  <div class="text-[9px] cb-text-muted">${escapeHtml(stats.lastFillVolume || "—")}</div>
+                </div>
+                <div class="p-2 rounded-lg bg-canopy-950/65">
+                  <div class="text-[10px] cb-text-muted font-sans">Feeding Plants</div>
+                  <div class="font-semibold text-mintglow-300 mt-0.5">${connectedPlants.length} Active</div>
+                  <div class="text-[9px] cb-text-muted">${linkedTents.length} Tent(s)</div>
+                </div>
+              </div>
+
+              ${tentTags ? `<div class="flex flex-wrap items-center gap-1 text-[10px] cb-text-muted"><span>Tents:</span> ${tentTags}</div>` : ""}
+              <div class="space-y-1">
+                <div class="text-[10px] font-semibold uppercase tracking-wider cb-text-muted">Connected Plants</div>
+                <div class="flex flex-wrap gap-1">
+                  ${plantTags || `<span class="text-[11px] cb-text-muted italic">No active plants connected yet.</span>`}
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-cyan-400/15 flex items-center justify-between gap-1.5 flex-wrap">
+              <button type="button" onclick="openLogReservoirFillModal('${escapeHtml(r.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold cb-btn-primary">+ Log Reservoir Fill</button>
+              <button type="button" onclick="openEditReservoirModal('${escapeHtml(r.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium cb-btn-secondary">Edit</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.openLogReservoirFillModal = function (reservoirId) {
+      const rNorm = normId(reservoirId);
+      const resObj = (growData.reservoirs || []).find(r => normId(r.id) === rNorm);
+      const connected = getConnectedPlantsForReservoir(rNorm, false);
+      openLogModal(connected[0]?.id || selectedPlantId);
+      const rezSel = document.getElementById("logReservoirId");
+      if (rezSel && resObj) {
+        rezSel.value = resObj.id;
+        document.getElementById("logActivity").value = "Feeding / Watering";
+        if (resObj.capacity) {
+          document.getElementById("logReservoirVolume").value = resObj.capacity;
+        }
+        onLogReservoirChange();
+      }
+    };
+
+    window.openEditReservoirModal = function (reservoirId) {
+      openReservoirsModal();
+      editReservoirInModal(reservoirId);
     };
 
     // Calendar Navigation (1-Month Step on Prev/Next) & Past/Today-Only Highlights
@@ -3200,13 +3561,18 @@
       const today = todayStr();
       const ageDays = plant.startDate ? Math.max(0, daysBetween(plant.startDate, today) ?? 0) : 0;
       const tent = (growData.tents || []).find(t => normId(t.id) === normId(plant.tentId));
+      const resObj = getEffectivePlantReservoir(plant);
+      const resStats = resObj ? getReservoirFillStats(resObj.id) : null;
 
       nameEl.textContent = plant.name;
       stageBadge.textContent = plant.stage;
       stageBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold ${meta.badgeClass}`;
       ageBadge.textContent = `Age: ${ageDays}d`;
 
-      metaEl.textContent = `Origin: ${plant.originType || "Seed"} • Strain: ${plant.strain || "Unlisted"} • Tent: ${tent ? tent.name : "Unassigned"} • Medium: ${plant.medium || "Not set"}${plant.notes ? ` • ${plant.notes}` : ""}`;
+      const rezMetaText = resObj
+        ? ` • Reservoir: ${resObj.name}${resStats?.avgDaysBetween !== null ? ` (avg fill every ${resStats.avgDaysBetween}d)` : ""}`
+        : "";
+      metaEl.textContent = `Origin: ${plant.originType || "Seed"} • Strain: ${plant.strain || "Unlisted"} • Tent: ${tent ? tent.name : "Unassigned"}${rezMetaText} • Medium: ${plant.medium || "Not set"}${plant.notes ? ` • ${plant.notes}` : ""}`;
 
       const stageBtns = [];
       if (plant.stage === "Seedling") {
@@ -3392,12 +3758,20 @@
           ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/35">Batch (${l.batchCount} plants)</span>`
           : "";
 
+        const linkedRez = normId(l.reservoirId)
+          ? (growData.reservoirs || []).find(r => normId(r.id) === normId(l.reservoirId))
+          : null;
+        const rezBadge = linkedRez
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">💧 Rez Fill: ${escapeHtml(linkedRez.name)}${l.reservoirVolume ? ` (${escapeHtml(l.reservoirVolume)})` : ""}</span>`
+          : "";
+
         return `
           <div class="p-3 rounded-xl bg-canopy-950/65 border border-mintglow-400/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div class="space-y-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-mono font-bold text-mintglow-300">${escapeHtml(l.date)}</span>
                 <span class="text-xs font-bold">${escapeHtml(l.activity)}</span>
+                ${rezBadge}
                 ${batchBadge}
                 ${tagsHtml}
               </div>
@@ -3604,6 +3978,12 @@
       tentSel.innerHTML = `<option value="">Unassigned</option>` +
         (growData.tents || []).map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join("");
 
+      const resSel = document.getElementById("plantReservoirId");
+      if (resSel) {
+        resSel.innerHTML = `<option value="">Inherit from Tent / None</option>` +
+          (growData.reservoirs || []).map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}${r.capacity ? ` (${escapeHtml(r.capacity)})` : ""}</option>`).join("");
+      }
+
       const motherSel = document.getElementById("plantMotherId");
       const candidates = (growData.plants || []).filter(item => normId(item.id) !== normId(editId));
       motherSel.innerHTML = `<option value="">None / Seed</option>` +
@@ -3618,6 +3998,7 @@
         document.getElementById("plantName").value = p.name || "";
         document.getElementById("plantStrain").value = p.strain || "";
         document.getElementById("plantTentId").value = normId(p.tentId) || "";
+        if (resSel) resSel.value = normId(p.reservoirId) || "";
         document.getElementById("plantStage").value = p.stage || "Seedling";
         document.getElementById("plantOriginType").value = p.originType || "Seed";
         document.getElementById("plantMotherId").value = normId(p.motherId) || "";
@@ -3636,6 +4017,7 @@
         document.getElementById("plantModalTitle").textContent = "Add New Plant";
         document.getElementById("plantEditId").value = "";
         document.getElementById("plantForm").reset();
+        if (resSel) resSel.value = "";
         document.getElementById("plantStartDate").value = todayStr();
         document.getElementById("plantStage").value = "Seedling";
         document.getElementById("plantOriginType").value = "Seed";
@@ -3662,6 +4044,7 @@
         name: document.getElementById("plantName").value.trim(),
         strain: document.getElementById("plantStrain").value.trim(),
         tentId: normId(document.getElementById("plantTentId").value),
+        reservoirId: normId(document.getElementById("plantReservoirId")?.value || ""),
         stage: stageVal,
         originType: document.getElementById("plantOriginType").value || "Seed",
         motherId: motherId === plantId ? "" : motherId,
@@ -3929,6 +4312,52 @@
         (growData.recipes || []).map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}</option>`).join("");
     }
 
+    function populateLogReservoirSelect(selectedRezId = "") {
+      const sel = document.getElementById("logReservoirId");
+      if (!sel) return;
+      sel.innerHTML = `<option value="">-- Not a Reservoir Fill --</option>` +
+        (growData.reservoirs || []).map(r => {
+          const connectedCount = getConnectedPlantsForReservoir(r.id, false).length;
+          return `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}${r.capacity ? ` (${escapeHtml(r.capacity)})` : ""} — ${connectedCount} plant(s)</option>`;
+        }).join("");
+      sel.value = normId(selectedRezId) || "";
+      onLogReservoirChange(true);
+    }
+
+    window.onLogReservoirChange = function (skipAutoSelect = false) {
+      const sel = document.getElementById("logReservoirId");
+      const wrap = document.getElementById("logReservoirAutoSelectWrap");
+      const label = document.getElementById("logReservoirPropagateLabel");
+      const cb = document.getElementById("logReservoirPropagateCheckbox");
+      if (!sel || !wrap) return;
+
+      const rezId = normId(sel.value);
+      if (!rezId) {
+        wrap.classList.add("hidden");
+        return;
+      }
+      const resObj = (growData.reservoirs || []).find(r => normId(r.id) === rezId);
+      const connectedPlants = getConnectedPlantsForReservoir(rezId, false);
+      wrap.classList.remove("hidden");
+      if (label) {
+        label.textContent = `Log this reservoir fill across all ${connectedPlants.length} active plant(s) connected to ${resObj ? resObj.name : "this reservoir"}`;
+      }
+      if (!skipAutoSelect && cb && cb.checked && connectedPlants.length > 0) {
+        renderBatchSelector(connectedPlants.map(p => p.id));
+      }
+    };
+
+    window.onLogReservoirPropagateToggle = function () {
+      const cb = document.getElementById("logReservoirPropagateCheckbox");
+      const rezId = normId(document.getElementById("logReservoirId")?.value);
+      if (cb && cb.checked && rezId) {
+        const connectedPlants = getConnectedPlantsForReservoir(rezId, false);
+        if (connectedPlants.length > 0) {
+          renderBatchSelector(connectedPlants.map(p => p.id));
+        }
+      }
+    };
+
     window.applyRecipeToLog = function () {
       const recId = document.getElementById("logRecipeSelect").value;
       const rec = (growData.recipes || []).find(r => r.id === recId);
@@ -3992,6 +4421,8 @@
       });
 
       populateRecipeSelect();
+      populateLogReservoirSelect("");
+      document.getElementById("logReservoirVolume").value = "";
       const initialIds = preselectPlantId ? [preselectPlantId] : (selectedPlantId ? [selectedPlantId] : []);
       renderBatchSelector(initialIds);
       openModal("logModal");
@@ -4090,6 +4521,8 @@
       document.getElementById("logNotes").value = l.notes || "";
       document.getElementById("logError").classList.add("hidden");
       populateRecipeSelect();
+      populateLogReservoirSelect(l.reservoirId || "");
+      document.getElementById("logReservoirVolume").value = l.reservoirVolume || "";
       updateLeafVpdPreview();
 
       selectedTrainingTags = new Set(Array.isArray(l.trainingTags) ? l.trainingTags : []);
@@ -4131,7 +4564,19 @@
       const phVal = document.getElementById("logPh").value;
       const ecVal = document.getElementById("logEc").value.trim();
       const photoUrlVal = document.getElementById("logPhotoUrl").value.trim();
+      const reservoirIdVal = normId(document.getElementById("logReservoirId")?.value || "");
+      const reservoirVolumeVal = (document.getElementById("logReservoirVolume")?.value || "").trim();
       let notesVal = document.getElementById("logNotes").value.trim();
+
+      if (reservoirIdVal) {
+        const rezObj = (growData.reservoirs || []).find(r => normId(r.id) === reservoirIdVal);
+        if (rezObj) {
+          const fillTag = `[Reservoir Fill: ${rezObj.name}${reservoirVolumeVal ? ` • ${reservoirVolumeVal}` : ""}]`;
+          if (!notesVal.includes(fillTag)) {
+            notesVal = notesVal ? `${fillTag} ${notesVal}` : fillTag;
+          }
+        }
+      }
 
       if (routineId) {
         const rObj = (growData.routines || []).find(r => normId(r.id) === routineId);
@@ -4163,6 +4608,8 @@
             vpd: vpdVal,
             ph: phVal,
             ec: ecVal,
+            reservoirId: reservoirIdVal,
+            reservoirVolume: reservoirVolumeVal,
             trainingTags: Array.from(selectedTrainingTags),
             photoUrl: photoUrlVal,
             notes: notesVal,
@@ -4172,6 +4619,7 @@
           growData.logs[idx] = updatedLog;
         }
       } else {
+        const fillGroupId = reservoirIdVal ? `fill_${crypto.randomUUID()}` : "";
         for (const pid of targetIds) {
           const logId = `log_${crypto.randomUUID()}`;
           const plantHeight = overrides.has(pid) ? overrides.get(pid) : sharedHeight;
@@ -4186,6 +4634,9 @@
             vpd: vpdVal,
             ph: phVal,
             ec: ecVal,
+            reservoirId: reservoirIdVal,
+            reservoirVolume: reservoirVolumeVal,
+            fillGroupId,
             trainingTags: Array.from(selectedTrainingTags),
             photoUrl: photoUrlVal,
             notes: notesVal,
@@ -4244,6 +4695,14 @@
     };
 
     // Tents Modal CRUD
+    function populateTentReservoirDropdown(selectedId = "") {
+      const sel = document.getElementById("tentReservoirId");
+      if (!sel) return;
+      sel.innerHTML = `<option value="">-- None --</option>` +
+        (growData.reservoirs || []).map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}${r.capacity ? ` (${escapeHtml(r.capacity)})` : ""}</option>`).join("");
+      sel.value = normId(selectedId) || "";
+    }
+
     window.openTentsModal = function () {
       resetTentForm();
       renderTentsModalList();
@@ -4253,6 +4712,7 @@
     window.resetTentForm = function () {
       document.getElementById("tentEditId").value = "";
       document.getElementById("tentName").value = "";
+      populateTentReservoirDropdown("");
       document.getElementById("tentColor").value = "#38D996";
       document.getElementById("tentNotes").value = "";
       document.getElementById("tentTempMin").value = "72";
@@ -4266,6 +4726,7 @@
       if (!t) return;
       document.getElementById("tentEditId").value = t.id;
       document.getElementById("tentName").value = t.name || "";
+      populateTentReservoirDropdown(t.reservoirId || "");
       document.getElementById("tentColor").value = t.color || "#38D996";
       document.getElementById("tentNotes").value = t.notes || "";
       document.getElementById("tentTempMin").value = t.tempMin ?? "72";
@@ -4286,6 +4747,7 @@
       const payload = {
         id: tentId,
         name: document.getElementById("tentName").value.trim(),
+        reservoirId: normId(document.getElementById("tentReservoirId")?.value || ""),
         color: document.getElementById("tentColor").value || "#38D996",
         notes: document.getElementById("tentNotes").value.trim(),
         tempMin: Number(document.getElementById("tentTempMin").value || 72),
@@ -4511,26 +4973,26 @@
         el.innerHTML = `<div class="text-xs cb-text-muted text-center py-3">No routines configured yet. Use a preset above or create a custom routine.</div>`;
         return;
       }
-      const today = todayStr();
       el.innerHTML = list.map(r => {
         const ruleLabel = r.ruleType === "INTERVAL_DAYS"
           ? `Every ${r.intervalDays}d`
           : r.ruleType === "FLOWER_DAY" ? `Flower Day ${r.flowerDay}` : "Daily Cure";
         const isPaused = Boolean(r.paused);
+        const stagesLabel = Array.isArray(r.stages) && r.stages.length > 0 ? r.stages.join(", ") : "All Stages";
         return `
           <div class="p-3 rounded-xl bg-canopy-950/70 border ${isPaused ? "border-amber-400/25 opacity-75" : "border-mintglow-400/20"} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div class="min-w-0 space-y-0.5">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-bold truncate">${escapeHtml(r.title)}</span>
-                ${isPaused ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-amber-500/20 text-amber-200 border border-amber-400/35">Paused</span>` : ""}
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-psychviolet-500/25 text-purple-200 border border-psychviolet-400/35">${escapeHtml(ruleLabel)}</span>
+                ${isPaused ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/35">Paused</span>` : ""}
               </div>
-              <div class="text-[11px] cb-text-muted">${escapeHtml(ruleLabel)} • Stages: ${escapeHtml((r.stages || []).join(", ") || "All")}</div>
-              ${r.instructions ? `<div class="text-[11px] text-purple-200/90 truncate">${escapeHtml(r.instructions)}</div>` : ""}
+              <div class="text-[11px] cb-text-muted">Stages: ${escapeHtml(stagesLabel)}</div>
+              ${r.instructions ? `<div class="text-xs text-purple-200/85 truncate">${escapeHtml(r.instructions)}</div>` : ""}
             </div>
-            <div class="flex flex-wrap gap-1.5 shrink-0">
-              ${!isPaused ? `<button type="button" onclick="closeModal('routinesModal');openCompleteRoutineModal('${escapeHtml(r.id)}', '${today}')" class="px-2.5 py-1 text-xs cb-btn-primary">✓ Complete</button>` : ""}
-              <button type="button" onclick="editRoutineInModal('${escapeHtml(r.id)}')" class="px-2.5 py-1 text-xs cb-btn-secondary">Edit</button>
+            <div class="flex gap-1.5 shrink-0">
               <button type="button" onclick="toggleRoutinePaused('${escapeHtml(r.id)}')" class="px-2.5 py-1 text-xs cb-btn-secondary">${isPaused ? "Resume" : "Pause"}</button>
+              <button type="button" onclick="editRoutineInModal('${escapeHtml(r.id)}')" class="px-2.5 py-1 text-xs cb-btn-secondary">Edit</button>
               <button type="button" onclick="deleteRoutine('${escapeHtml(r.id)}')" class="px-2.5 py-1 text-xs rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-200 border border-rose-500/35">Delete</button>
             </div>
           </div>
@@ -4650,6 +5112,318 @@
               ${s.notes ? `<div class="text-xs cb-text-muted truncate">${escapeHtml(s.notes)}</div>` : ""}
             </div>
             <button type="button" onclick="deleteStrainNote('${escapeHtml(s.id)}')" class="px-2 py-1 text-xs rounded-lg bg-rose-900/60 text-rose-200 shrink-0">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // NUTRIENT & SUPPLY INVENTORY CRUD (Edit, Delete, Filter & Sync)
+    // =========================================================================
+    window.openInventoryModal = function () {
+      resetInventoryForm();
+      renderInventoryModalList();
+      openModal("inventoryModal");
+    };
+
+    window.resetInventoryForm = function () {
+      document.getElementById("invEditId").value = "";
+      document.getElementById("invName").value = "";
+      document.getElementById("invCategory").value = "Nutrient";
+      document.getElementById("invBrand").value = "";
+      document.getElementById("invContainerSize").value = "";
+      document.getElementById("invQuantity").value = "";
+      document.getElementById("invStatus").value = "In Stock";
+      document.getElementById("invNotes").value = "";
+      document.getElementById("invSubmitBtn").textContent = "+ Add Item";
+      document.getElementById("invCancelEditBtn").classList.add("hidden");
+    };
+
+    window.editInventoryInModal = function (itemId) {
+      const targetId = normId(itemId);
+      const item = (growData.inventory || []).find(i => normId(i.id) === targetId);
+      if (!item) return;
+      document.getElementById("invEditId").value = item.id;
+      document.getElementById("invName").value = item.name || "";
+      document.getElementById("invCategory").value = item.category || "Nutrient";
+      document.getElementById("invBrand").value = item.brand || "";
+      document.getElementById("invContainerSize").value = item.containerSize || "";
+      document.getElementById("invQuantity").value = item.quantity || "";
+      document.getElementById("invStatus").value = item.status || "In Stock";
+      document.getElementById("invNotes").value = item.notes || "";
+      document.getElementById("invSubmitBtn").textContent = "Update Item";
+      document.getElementById("invCancelEditBtn").classList.remove("hidden");
+    };
+
+    window.saveInventoryItem = function (e) {
+      e.preventDefault();
+      const editId = normId(document.getElementById("invEditId").value);
+      const itemId = editId || `inv_${crypto.randomUUID()}`;
+      const ts = nowIso();
+
+      growData.deletedInventory = (growData.deletedInventory || []).filter(d => normId(d.id || d) !== itemId);
+      growData.inventory = growData.inventory || [];
+
+      const payload = {
+        id: itemId,
+        name: document.getElementById("invName").value.trim(),
+        category: document.getElementById("invCategory").value,
+        brand: document.getElementById("invBrand").value.trim(),
+        containerSize: document.getElementById("invContainerSize").value.trim(),
+        quantity: document.getElementById("invQuantity").value.trim(),
+        status: document.getElementById("invStatus").value,
+        notes: document.getElementById("invNotes").value.trim(),
+        updatedAt: ts
+      };
+
+      const idx = growData.inventory.findIndex(i => normId(i.id) === itemId);
+      if (idx >= 0) {
+        growData.inventory[idx] = { ...growData.inventory[idx], ...payload };
+      } else {
+        growData.inventory.push(payload);
+      }
+
+      resetInventoryForm();
+      renderInventoryModalList();
+      persistAndRender(true);
+      showToast(editId ? `Updated "${payload.name}"` : `Added "${payload.name}" to inventory`);
+    };
+
+    window.deleteInventoryItem = async function (itemId) {
+      const targetId = normId(itemId);
+      if (!targetId) return;
+      const item = (growData.inventory || []).find(i => normId(i.id) === targetId);
+      const label = item ? item.name : "this inventory item";
+
+      const res = await askConfirm("Delete Inventory Item", `Remove "${label}" from your Nutrient & Supply Inventory?`);
+      if (!res.accepted) return;
+
+      const deletedAt = nowIso();
+      growData.deletedInventory = growData.deletedInventory || [];
+      growData.deletedInventory.push({ id: targetId, deletedAt });
+      growData.inventory = (growData.inventory || []).filter(i => normId(i.id) !== targetId);
+
+      if (normId(document.getElementById("invEditId")?.value) === targetId) {
+        resetInventoryForm();
+      }
+
+      renderInventoryModalList();
+      persistAndRender(true);
+      showToast(`Removed "${label}"`);
+    };
+
+    window.setInventoryCategoryFilter = function (cat) {
+      inventoryCategoryFilter = cat;
+      renderInventoryModalList();
+    };
+
+    function renderInventoryModalList() {
+      const filterBar = document.getElementById("inventoryFilterBar");
+      const countEl = document.getElementById("inventoryCountLabel");
+      const listEl = document.getElementById("inventoryModalList");
+      const allItems = growData.inventory || [];
+
+      const categories = ["ALL", "Nutrient", "Additive / Booster", "pH / Calibration", "Curing & Harvest Supply", "Grow Supply / Media"];
+      if (filterBar) {
+        filterBar.innerHTML = categories.map(c => {
+          const active = inventoryCategoryFilter === c;
+          return `<button type="button" onclick="setInventoryCategoryFilter('${c}')" class="px-2.5 py-1 rounded-full text-[11px] border transition ${active ? "bg-mintglow-400 text-canopy-950 font-semibold border-mintglow-400" : "cb-btn-secondary cb-text-muted"}">${c === "ALL" ? "All" : c}</button>`;
+        }).join("");
+      }
+
+      const filtered = allItems.filter(i => inventoryCategoryFilter === "ALL" || i.category === inventoryCategoryFilter);
+      if (countEl) countEl.textContent = `${filtered.length} item${filtered.length === 1 ? "" : "s"}`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-xs cb-text-muted text-center py-4">No nutrients or supplies in this category yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const statusCls = item.status === "Out of Stock"
+          ? "bg-rose-500/20 text-rose-200 border-rose-400/40"
+          : item.status === "Low Stock"
+            ? "bg-amber-500/20 text-amber-200 border-amber-400/40"
+            : "bg-emerald-500/20 text-emerald-200 border-emerald-400/40";
+
+        return `
+          <div class="p-3 rounded-xl bg-canopy-950/70 border border-mintglow-400/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold text-mintglow-300 truncate">${escapeHtml(item.name)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusCls}">${escapeHtml(item.status || "In Stock")}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-canopy-900 border border-mintglow-400/25">${escapeHtml(item.containerSize)}</span>
+              </div>
+              <div class="text-[11px] cb-text-muted">${escapeHtml(item.category)}${item.brand ? ` • ${escapeHtml(item.brand)}` : ""}${item.quantity ? ` • Stock: ${escapeHtml(item.quantity)}` : ""}</div>
+              ${item.notes ? `<div class="text-xs text-purple-200/85 truncate">${escapeHtml(item.notes)}</div>` : ""}
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" onclick="editInventoryInModal('${escapeHtml(item.id)}')" class="px-2.5 py-1 text-xs cb-btn-secondary">Edit</button>
+              <button type="button" onclick="deleteInventoryItem('${escapeHtml(item.id)}')" class="px-2.5 py-1 text-xs rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-200 border border-rose-500/35">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // RESERVOIRS MANAGEMENT MODAL (Create, Edit, Assign to Tents, Delete & Sync)
+    // =========================================================================
+    function renderReservoirTentCheckboxes(selectedTentIds = []) {
+      const wrap = document.getElementById("resTentCheckboxes");
+      if (!wrap) return;
+      const tents = growData.tents || [];
+      if (tents.length === 0) {
+        wrap.innerHTML = `<span class="cb-text-muted">No tents created yet — you can still assign this reservoir directly to plants.</span>`;
+        return;
+      }
+      const selSet = new Set(selectedTentIds.map(normId));
+      wrap.innerHTML = tents.map(t => `
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input type="checkbox" value="${escapeHtml(t.id)}" ${selSet.has(normId(t.id)) ? "checked" : ""} class="res-tent-cb rounded" />
+          <span>${escapeHtml(t.name)}</span>
+        </label>
+      `).join("");
+    }
+
+    window.openReservoirsModal = function () {
+      resetReservoirForm();
+      renderReservoirsModalList();
+      openModal("reservoirsModal");
+    };
+
+    window.resetReservoirForm = function () {
+      document.getElementById("resEditId").value = "";
+      document.getElementById("resName").value = "";
+      document.getElementById("resCapacity").value = "";
+      document.getElementById("resColor").value = "#22D3EE";
+      document.getElementById("resNotes").value = "";
+      document.getElementById("resSubmitBtn").textContent = "+ Save Reservoir";
+      document.getElementById("resCancelEditBtn").classList.add("hidden");
+      renderReservoirTentCheckboxes([]);
+    };
+
+    window.editReservoirInModal = function (resId) {
+      const targetId = normId(resId);
+      const rez = (growData.reservoirs || []).find(r => normId(r.id) === targetId);
+      if (!rez) return;
+      document.getElementById("resEditId").value = rez.id;
+      document.getElementById("resName").value = rez.name || "";
+      document.getElementById("resCapacity").value = rez.capacity || "";
+      document.getElementById("resColor").value = rez.color || "#22D3EE";
+      document.getElementById("resNotes").value = rez.notes || "";
+      document.getElementById("resSubmitBtn").textContent = "Update Reservoir";
+      document.getElementById("resCancelEditBtn").classList.remove("hidden");
+
+      const linkedTentIds = (growData.tents || [])
+        .filter(t => normId(t.reservoirId) === targetId)
+        .map(t => t.id);
+      renderReservoirTentCheckboxes(linkedTentIds);
+    };
+
+    window.saveReservoir = function (e) {
+      e.preventDefault();
+      const editId = normId(document.getElementById("resEditId").value);
+      const resId = editId || `rez_${crypto.randomUUID()}`;
+      const ts = nowIso();
+
+      growData.deletedReservoirs = (growData.deletedReservoirs || []).filter(d => normId(d.id || d) !== resId);
+      growData.reservoirs = growData.reservoirs || [];
+
+      const payload = {
+        id: resId,
+        name: document.getElementById("resName").value.trim(),
+        capacity: document.getElementById("resCapacity").value.trim(),
+        color: document.getElementById("resColor").value || "#22D3EE",
+        notes: document.getElementById("resNotes").value.trim(),
+        updatedAt: ts
+      };
+
+      const idx = growData.reservoirs.findIndex(r => normId(r.id) === resId);
+      if (idx >= 0) {
+        growData.reservoirs[idx] = { ...growData.reservoirs[idx], ...payload };
+      } else {
+        growData.reservoirs.push(payload);
+      }
+
+      // Sync tent assignments from checkboxes
+      const checkedTentIds = new Set(
+        Array.from(document.querySelectorAll(".res-tent-cb:checked")).map(cb => normId(cb.value))
+      );
+      growData.tents = (growData.tents || []).map(t => {
+        const tId = normId(t.id);
+        if (checkedTentIds.has(tId)) {
+          return { ...t, reservoirId: resId, updatedAt: ts };
+        }
+        if (normId(t.reservoirId) === resId) {
+          return { ...t, reservoirId: "", updatedAt: ts };
+        }
+        return t;
+      });
+
+      resetReservoirForm();
+      renderReservoirsModalList();
+      persistAndRender(true);
+      showToast(editId ? `Updated reservoir "${payload.name}"` : `Saved reservoir "${payload.name}"`);
+    };
+
+    window.deleteReservoir = async function (resId) {
+      const targetId = normId(resId);
+      if (!targetId) return;
+      const rez = (growData.reservoirs || []).find(r => normId(r.id) === targetId);
+      const label = rez ? rez.name : "this reservoir";
+
+      const res = await askConfirm("Delete Reservoir", `Delete "${label}"? Connected tents and plants will be unassigned cleanly.`);
+      if (!res.accepted) return;
+
+      const deletedAt = nowIso();
+      growData.deletedReservoirs = growData.deletedReservoirs || [];
+      growData.deletedReservoirs.push({ id: targetId, deletedAt });
+      growData.reservoirs = (growData.reservoirs || []).filter(r => normId(r.id) !== targetId);
+
+      growData.tents = (growData.tents || []).map(t =>
+        normId(t.reservoirId) === targetId ? { ...t, reservoirId: "", updatedAt: deletedAt } : t
+      );
+      growData.plants = (growData.plants || []).map(p =>
+        normId(p.reservoirId) === targetId ? { ...p, reservoirId: "", updatedAt: deletedAt } : p
+      );
+
+      if (normId(document.getElementById("resEditId")?.value) === targetId) {
+        resetReservoirForm();
+      }
+
+      renderReservoirsModalList();
+      persistAndRender(true);
+      showToast(`Deleted reservoir "${label}"`);
+    };
+
+    function renderReservoirsModalList() {
+      const el = document.getElementById("reservoirsModalList");
+      const list = growData.reservoirs || [];
+      if (list.length === 0) {
+        el.innerHTML = `<div class="text-xs cb-text-muted text-center py-3">No reservoirs created yet.</div>`;
+        return;
+      }
+
+      el.innerHTML = list.map(r => {
+        const rNorm = normId(r.id);
+        const linkedTents = (growData.tents || []).filter(t => normId(t.reservoirId) === rNorm);
+        const connectedPlants = getConnectedPlantsForReservoir(r.id, false);
+        const stats = getReservoirFillStats(r.id);
+        const cadence = stats.avgDaysBetween !== null ? `Avg fill every ${stats.avgDaysBetween}d` : `${stats.totalFills} fill(s)`;
+
+        return `
+          <div class="p-3 rounded-xl bg-canopy-950/70 border border-cyan-400/25 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" style="border-left: 3px solid ${escapeHtml(r.color || "#22D3EE")}">
+            <div class="min-w-0 space-y-0.5">
+              <div class="text-xs font-bold text-cyan-200 truncate">💧 ${escapeHtml(r.name)} ${r.capacity ? `<span class="font-mono font-normal cb-text-muted">(${escapeHtml(r.capacity)})</span>` : ""}</div>
+              <div class="text-[11px] font-mono cb-text-muted">${escapeHtml(cadence)} • ${connectedPlants.length} active plant(s)${linkedTents.length ? ` • Tents: ${escapeHtml(linkedTents.map(t => t.name).join(", "))}` : ""}</div>
+              ${r.notes ? `<div class="text-xs cb-text-muted truncate">${escapeHtml(r.notes)}</div>` : ""}
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" onclick="closeModal('reservoirsModal');openLogReservoirFillModal('${escapeHtml(r.id)}')" class="px-2.5 py-1 text-xs cb-btn-primary">+ Fill</button>
+              <button type="button" onclick="editReservoirInModal('${escapeHtml(r.id)}')" class="px-2.5 py-1 text-xs cb-btn-secondary">Edit</button>
+              <button type="button" onclick="deleteReservoir('${escapeHtml(r.id)}')" class="px-2.5 py-1 text-xs rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-200 border border-rose-500/35">Delete</button>
+            </div>
           </div>
         `;
       }).join("");
@@ -5000,6 +5774,7 @@
       renderSidebar();
       renderDueTodayBanner();
       renderTentOverview();
+      renderReservoirOverview();
       renderCalendar();
       renderPlantDetail();
       renderHarvestTable();
