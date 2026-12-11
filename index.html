@@ -8,7 +8,7 @@
   <!-- Sculpted Botanical Leaf-Crest & Tendril Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='16' y1='14' x2='80' y2='82' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%238EF7C8'/%3E%3Cstop offset='52%25' stop-color='%2338D996'/%3E%3Cstop offset='100%25' stop-color='%239B5DE5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='48' cy='48' r='43' fill='%230B2A28' stroke='url(%23g)' stroke-width='2.5'/%3E%3Cpath d='M18 50C13 33 23 19 37 16M78 50C83 33 73 19 59 16' stroke='url(%23g)' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3Cpath d='M48 18L43.5 36L48 56L52.5 36L48 18Z' fill='url(%23g)'/%3E%3Cpath d='M48 37L29 27L36 42L48 56L34 48L18 51L34 56L48 58L37 65L28 73L42 68L48 60L54 68L68 73L59 65L48 58L62 56L78 51L62 48L48 56L60 42L67 27L48 37Z' fill='url(%23g)'/%3E%3Cpath d='M48 58V85M48 58C45 67 41 74 37 82M48 58C51 67 55 74 59 82' stroke='url(%23g)' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
 
-  <!-- Fonts: Cinzel, Cormorant Garamond & Permanent Marker (Dripping Display Accent), Inter (UI), JetBrains Mono (Telemetry) -->
+  <!-- Architectural Serif, UI Sans & Telemetry Mono Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -91,7 +91,7 @@
       overflow-x: hidden;
     }
 
-    /* Ambient @stoneys_gardens canopy teal (#0B2A28), night-indigo (#131126), mint (#38D996) & violet (#7B42BC) backdrop */
+    /* Ambient deep canopy teal (#0B2A28), night-forest (#061817), deep indigo (#131126), mint glow & violet backdrop */
     .cb-canopy-backdrop {
       background-image:
         radial-gradient(circle at 10% 8%, rgba(56, 217, 150, 0.18), transparent 36%),
@@ -171,7 +171,7 @@
       color: var(--cb-text-muted);
     }
 
-    /* Dripping Botanical Display Wordmark */
+    /* Architectural Serif Display Wordmark with Botanical Drip Accent */
     .cultibook-wordmark {
       position: relative;
       display: inline-block;
@@ -340,10 +340,10 @@
 <body class="min-h-screen cb-canopy-backdrop antialiased">
 
   <!-- Toast Notification -->
-  <div id="cbToast" class="fixed bottom-5 right-5 z-[90] hidden max-w-sm px-4 py-2.5 rounded-xl bg-canopy-900 border border-mintglow-400/60 text-sm text-emerald-100 shadow-2xl"></div>
+  <div id="cbToast" class="fixed bottom-5 right-5 z-[95] hidden max-w-sm px-4 py-2.5 rounded-xl bg-canopy-900 border border-mintglow-400/60 text-sm text-emerald-100 shadow-2xl"></div>
 
   <!-- Custom Confirm Modal (Supports optional plant deletion choice when deleting a tent) -->
-  <div id="confirmModal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/75 p-4">
+  <div id="confirmModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/75 p-4">
     <div class="w-full max-w-md cb-surface cb-swirl-frame relative border border-mintglow-400/40 rounded-2xl p-5 shadow-2xl space-y-4">
       <h3 id="confirmTitle" class="text-base font-bold text-mintglow-300">Confirm Action</h3>
       <p id="confirmMessage" class="text-sm cb-text-muted leading-relaxed"></p>
@@ -379,7 +379,7 @@
         <circle cx="22" cy="22" r="2.2" fill="#38D996"/>
       </svg>
 
-      <!-- Sculpted Botanical Leaf-Crest & Tendril Emblem + Dripping Wordmark -->
+      <!-- Circular Leaf-Crest Emblem + Architectural Serif Dripping Wordmark -->
       <div class="relative flex flex-col items-center text-center mb-5">
         <div class="w-20 h-20 rounded-full bg-canopy-950 border border-mintglow-400/65 flex items-center justify-center shadow-lg shadow-psychviolet-500/25 mb-3">
           <svg class="w-16 h-16" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -399,7 +399,7 @@
           </svg>
         </div>
         <h1 class="text-2xl sm:text-3xl cultibook-wordmark cultibook-dripping leading-tight">CULTIBOOK</h1>
-        <p class="text-xs cb-text-muted mt-1">Botanical Cultivation &amp; Growth Ledger • @stoneys_gardens</p>
+        <p class="text-xs cb-text-muted mt-1">Botanical Cultivation &amp; Growth Ledger • Isolated Grower Vaults</p>
       </div>
 
       <!-- Sign In / Create Profile Tabs -->
@@ -411,7 +411,7 @@
       <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-medium mb-1">Grower Handle</label>
-          <input id="authHandle" type="text" required placeholder="e.g. stoney_grower" autocomplete="username" class="w-full cb-input" />
+          <input id="authHandle" type="text" required placeholder="e.g. botanical_gardener" autocomplete="username" class="w-full cb-input" />
         </div>
 
         <div>
@@ -430,7 +430,7 @@
             <span class="text-[11px] text-mintglow-400 font-mono">Firestore Auto-Sync</span>
           </div>
           <input id="authSyncId" type="text" required value="cultibook-ec090-main" class="w-full cb-input font-mono text-xs" />
-          <p class="text-[11px] cb-text-muted mt-1">Use the same Sync ID across devices (or open with <code class="text-mintglow-300">?sync=your-id</code>).</p>
+          <p class="text-[11px] cb-text-muted mt-1">Scoped per user + sync ID. Open with <code class="text-mintglow-300">?sync=your-id</code> to auto-enable.</p>
         </div>
 
         <div id="authError" class="hidden text-xs text-rose-400 bg-rose-950/60 border border-rose-500/40 rounded-lg px-3 py-2"></div>
@@ -570,7 +570,7 @@
             <button type="button" onclick="triggerImportJson()" class="py-1.5 px-2 text-[11px] font-medium cb-btn-secondary">Import JSON</button>
           </div>
           <input id="importJsonInput" type="file" accept=".json,application/json" onchange="handleImportJson(event)" class="hidden" />
-          <button type="button" onclick="loadDemoGarden()" class="w-full py-1.5 px-2 text-[11px] font-medium cb-btn-secondary border-psychviolet-400/50 text-purple-200">Load Demo Garden</button>
+          <button type="button" onclick="loadDemoData()" class="w-full py-1.5 px-2 text-[11px] font-medium cb-btn-secondary border-psychviolet-400/50 text-purple-200">Load Demo Data</button>
         </div>
 
       </div>
@@ -678,7 +678,7 @@
             <p id="detailPlantMeta" class="text-xs cb-text-muted mt-1"></p>
           </div>
 
-          <!-- One-Click Linear Stage Progression, Smoke Report & Edit Actions -->
+          <!-- One-Click Linear Stage Progression, Take Clone, Smoke Report & Edit Actions -->
           <div id="detailPlantActions" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
 
@@ -688,7 +688,10 @@
         <!-- Clone / Mother Lineage & Smoke Report Strip -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div id="detailLineageCard" class="p-3.5 rounded-xl bg-canopy-950/65 border border-mintglow-400/20 space-y-2">
-            <div class="text-xs font-bold text-mintglow-300 uppercase tracking-wider">Clone &amp; Mother Lineage</div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-mintglow-300 uppercase tracking-wider">Clone &amp; Mother Lineage</span>
+              <button type="button" id="takeCloneBtn" onclick="openTakeCloneModal(selectedPlantId)" class="hidden px-2.5 py-1 text-[11px] font-semibold cb-btn-primary">+ Take Clone</button>
+            </div>
             <div id="detailLineageBody" class="text-xs cb-text-muted space-y-1"></div>
           </div>
 
@@ -770,6 +773,7 @@
                 <th class="py-2.5 px-3">Dry Weight</th>
                 <th class="py-2.5 px-3">Retention</th>
                 <th class="py-2.5 px-3">Smoke &amp; Cure Notes</th>
+                <th class="py-2.5 px-3 text-right">Smoke Report</th>
               </tr>
             </thead>
             <tbody id="harvestTableBody" class="divide-y divide-mintglow-400/15"></tbody>
@@ -784,7 +788,7 @@
   <!-- 3. MODALS                                                             -->
   <!-- ===================================================================== -->
 
-  <!-- Plant Add/Edit Modal (Includes Mother/Clone Lineage & Smoke Report fields) -->
+  <!-- Plant Add/Edit Modal (Includes Mother/Clone Lineage & Strain Auto-Fill) -->
   <div id="plantModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 p-4 overflow-y-auto">
     <div class="w-full max-w-2xl cb-surface cb-swirl-frame relative border border-mintglow-400/40 rounded-2xl p-5 sm:p-6 shadow-2xl my-auto space-y-4">
       <div class="flex items-center justify-between">
@@ -796,11 +800,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium mb-1">Plant Name *</label>
-            <input id="plantName" type="text" required placeholder="e.g. Emerald Dream #01" class="w-full cb-input" />
+            <input id="plantName" type="text" required placeholder="e.g. Emerald Canopy #01" class="w-full cb-input" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Strain / Genetics</label>
-            <input id="plantStrain" type="text" list="strainLibraryDatalist" placeholder="e.g. Purple Haze x Mint Kush" class="w-full cb-input" />
+            <label class="block text-xs font-medium mb-1">Strain / Genetics (Auto-Fills from Library)</label>
+            <input id="plantStrain" type="text" list="strainLibraryDatalist" oninput="applyStrainLibraryAutofill()" placeholder="e.g. Mint Sherbet" class="w-full cb-input" />
             <datalist id="strainLibraryDatalist"></datalist>
           </div>
           <div>
@@ -879,7 +883,7 @@
 
         <div>
           <label class="block text-xs font-medium mb-1">General Plant &amp; Pheno Notes</label>
-          <textarea id="plantNotes" rows="2" placeholder="Phenotype notes, training plan, observations..." class="w-full cb-input"></textarea>
+          <textarea id="plantNotes" rows="2" placeholder="Phenotype notes, stretch %, pH/EC range, training response..." class="w-full cb-input"></textarea>
         </div>
 
         <div class="flex justify-between items-center pt-2">
@@ -893,22 +897,51 @@
     </div>
   </div>
 
-  <!-- Smoke Report Modal -->
+  <!-- Smoke Report Modal (With Plant Selector, Rating, Method, Cure Readiness, Aroma, Flavor, Effects, Burn/Ash, Bag Appeal & Notes) -->
   <div id="smokeReportModal" class="fixed inset-0 z-[72] hidden items-center justify-center bg-black/75 p-4 overflow-y-auto">
-    <div class="w-full max-w-lg cb-surface cb-swirl-frame relative border border-psychviolet-400/50 rounded-2xl p-5 sm:p-6 shadow-2xl my-auto space-y-4">
+    <div class="w-full max-w-xl cb-surface cb-swirl-frame relative border border-psychviolet-400/50 rounded-2xl p-5 sm:p-6 shadow-2xl my-auto space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base sm:text-lg font-bold text-purple-200">Smoke &amp; Cure Evaluation</h3>
-          <p id="smokeReportPlantLabel" class="text-xs cb-text-muted"></p>
+          <p id="smokeReportPlantLabel" class="text-xs cb-text-muted">Record consumption &amp; cure quality notes</p>
         </div>
         <button type="button" onclick="closeModal('smokeReportModal')" class="px-2.5 py-1 rounded-lg cb-btn-secondary text-xs">✕</button>
       </div>
       <form id="smokeReportForm" onsubmit="saveSmokeReport(event)" class="space-y-3">
-        <input type="hidden" id="smokeReportPlantId" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">Plant *</label>
+            <select id="smokeReportPlantSelect" onchange="onSmokeReportPlantChange()" class="w-full cb-input text-xs"></select>
+          </div>
           <div>
             <label class="block text-xs font-medium mb-1">Overall Rating (1–10)</label>
             <input id="smokeRating" type="number" min="1" max="10" step="0.5" placeholder="e.g. 8.5" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Method</label>
+            <select id="smokeMethod" class="w-full cb-input text-xs">
+              <option value="Flower / Joint">Flower / Joint</option>
+              <option value="Glass / Waterpipe">Glass / Waterpipe</option>
+              <option value="Dry Herb Vape">Dry Herb Vape</option>
+              <option value="Concentrate / Rosin">Concentrate / Rosin</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Cure Readiness</label>
+            <select id="smokeCureReadiness" class="w-full cb-input text-xs">
+              <option value="Early Sample">Early Sample</option>
+              <option value="2-Week Cure">2-Week Cure</option>
+              <option value="4+ Week Cured">4+ Week Cured</option>
+              <option value="Peak Reserve">Peak Reserve</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Burn / Ash Quality</label>
+            <input id="smokeAsh" type="text" placeholder="e.g. Clean light gray/white ash, oil ring" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Bag Appeal</label>
+            <input id="smokeBagAppeal" type="text" placeholder="e.g. Frosty dense calyxes, vibrant trim" class="w-full cb-input" />
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Aroma &amp; Terpenes</label>
@@ -925,7 +958,7 @@
         </div>
         <div>
           <label class="block text-xs font-medium mb-1">Cure &amp; Taster Notes</label>
-          <textarea id="smokeNotes" rows="2" placeholder="Cure duration, ash quality, bag appeal..." class="w-full cb-input"></textarea>
+          <textarea id="smokeNotes" rows="2" placeholder="Cure duration, smoothness, terpene longevity, notes..." class="w-full cb-input"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('smokeReportModal')" class="px-4 py-2 text-xs cb-btn-secondary">Cancel</button>
@@ -1059,7 +1092,7 @@
             <input id="logPhotoFile" type="file" accept="image/*" onchange="handleLogPhotoFile(event)" class="w-full text-xs cb-input file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-mintglow-400 file:text-canopy-950 file:font-semibold" />
           </div>
         </div>
-        <p class="text-[11px] cb-text-muted">Note: Uploaded local images preview &amp; stay in this browser session; <code class="text-mintglow-300">data:</code> URLs are automatically stripped before Firestore writes to keep documents under 1MB.</p>
+        <p class="text-[11px] cb-text-muted">Note: Uploaded local images preview &amp; stay in this browser session; <code class="text-mintglow-300">data:</code> URLs are stripped before Firestore writes to stay under 950KB.</p>
 
         <div>
           <label class="block text-xs font-medium mb-1">Notes &amp; Observations</label>
@@ -1219,13 +1252,13 @@
     </div>
   </div>
 
-  <!-- Strain & Pheno Notes Library Modal -->
+  <!-- Strain & Pheno Notes Library Modal (Stretch %, pH/EC range, Training Response, Terpenes, Cure Notes) -->
   <div id="strainsModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 p-4 overflow-y-auto">
     <div class="w-full max-w-2xl cb-surface cb-swirl-frame relative border border-mintglow-400/40 rounded-2xl p-5 sm:p-6 shadow-2xl my-auto space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base sm:text-lg font-bold text-mintglow-300">Strain &amp; Pheno Notes Library</h3>
-          <p class="text-xs cb-text-muted">Store breeder lineage, expected flower weeks, terpene profiles, and phenotype notes.</p>
+          <p class="text-xs cb-text-muted">Auto-fills strain, medium/notes, and cure guidance when adding or cloning plants.</p>
         </div>
         <button type="button" onclick="closeModal('strainsModal')" class="px-2.5 py-1 rounded-lg cb-btn-secondary text-xs">✕</button>
       </div>
@@ -1237,17 +1270,29 @@
             <input id="strainLibName" type="text" required placeholder="e.g. Mint Sherbet" class="w-full cb-input" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Lineage / Breeder</label>
-            <input id="strainLibLineage" type="text" placeholder="e.g. Kush Mints x Sunset Sherb" class="w-full cb-input" />
+            <label class="block text-xs font-medium mb-1">Stretch % &amp; Flower Wks</label>
+            <input id="strainLibStretch" type="text" placeholder="e.g. ~85% stretch • 8–9 wks" class="w-full cb-input" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Flower Weeks</label>
-            <input id="strainLibWeeks" type="text" placeholder="e.g. 8–9 wks" class="w-full cb-input" />
+            <label class="block text-xs font-medium mb-1">pH / EC Range</label>
+            <input id="strainLibFeedRange" type="text" placeholder="e.g. pH 5.8–6.2 • 1.8–2.2 EC" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Training Response</label>
+            <input id="strainLibTraining" type="text" placeholder="e.g. Loves topping & low-stress tie-downs" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Terpenes &amp; Aroma</label>
+            <input id="strainLibTerpenes" type="text" placeholder="e.g. Mint, limonene, sweet pine" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Cure Notes</label>
+            <input id="strainLibCure" type="text" placeholder="e.g. 10-day hang, 62% RH jar cure" class="w-full cb-input" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-medium mb-1">Phenotype &amp; Terpene Notes</label>
-          <input id="strainLibNotes" type="text" placeholder="Stretch ratio, feeding appetite, aromas, pheno keepers..." class="w-full cb-input" />
+          <label class="block text-xs font-medium mb-1">Phenotype &amp; Keeper Notes</label>
+          <input id="strainLibNotes" type="text" placeholder="Breeder lineage, canopy structure, pheno selection notes..." class="w-full cb-input" />
         </div>
         <div class="flex justify-end">
           <button type="submit" class="px-4 py-1.5 text-xs cb-btn-primary">+ Save Strain Note</button>
@@ -1268,6 +1313,7 @@
       <div class="space-y-1 text-xs cb-card p-3">
         <div><span class="cb-text-muted">Handle:</span> <span id="profileModalHandle" class="font-mono font-semibold text-mintglow-300"></span></div>
         <div><span class="cb-text-muted">Active Sync ID:</span> <span id="profileModalSyncId" class="font-mono"></span></div>
+        <div><span class="cb-text-muted">Vault Key:</span> <span id="profileModalVaultKey" class="font-mono text-[11px] break-all"></span></div>
       </div>
       <form id="updatePasscodeForm" onsubmit="updateGrowerPasscode(event)" class="space-y-3">
         <div>
@@ -1303,7 +1349,7 @@
 
         <div>
           <label class="block font-medium mb-1">Optional Firebase Config JSON Override</label>
-          <textarea id="cloudConfigJsonInput" rows="4" placeholder="Optional override JSON (defaults to embedded CultiBook cannalog-ec090 config)" class="w-full cb-input font-mono text-[11px]"></textarea>
+          <textarea id="cloudConfigJsonInput" rows="4" oninput="refreshCloudPathPreview()" placeholder="Optional override JSON (defaults to embedded CultiBook cannalog-ec090 config)" class="w-full cb-input font-mono text-[11px]"></textarea>
         </div>
 
         <div class="p-3 rounded-xl bg-canopy-950/75 border border-mintglow-400/20 font-mono text-[11px] space-y-1">
@@ -1315,7 +1361,8 @@
         <div id="cloudSetupGuideBox" class="p-3 rounded-xl bg-nightindigo-900/80 border border-psychviolet-400/35 space-y-1.5 text-[11px] cb-text-muted">
           <div class="font-semibold text-purple-200">Firebase Setup Checklist:</div>
           <div>1. Enable <strong>Anonymous</strong> sign-in in Firebase Console &rarr; Authentication &rarr; Sign-in method.</div>
-          <div>2. Create <strong>Cloud Firestore</strong> and publish your <code>firestore.rules</code> for <code>cultibook_app/profiles</code> and <code>artifacts/{appId}/public/data/cultibook_vaults/{vaultId}</code>.</div>
+          <div>2. Create <strong>Cloud Firestore</strong> and publish your <code>firestore.rules</code> for <code>cultibook_app/profiles</code> and <code>artifacts/cannalog-default/public/data/cultibook_vaults/{vaultId}</code>.</div>
+          <div>3. Keep documents under 950KB (large <code>data:</code> images are automatically stripped before cloud writes).</div>
         </div>
       </div>
 
@@ -1393,7 +1440,8 @@
 
     const DEFAULT_SYNC_ID = "cultibook-ec090-main";
     const APP_NAMESPACE = "cannalog-default";
-    const LOCAL_STORAGE_PREFIX = "cultibook_v2_";
+    const LOCAL_VAULT_PREFIX = "cultibook_vault_v1_";
+    const LOCAL_PROFILES_KEY = "cultibook_profiles_v1";
 
     // Embedded Firebase configuration for cannalog-ec090
     const DEFAULT_FIREBASE_CONFIG = {
@@ -1464,6 +1512,7 @@
     let tentFilter = "ALL";
     let stageFilter = "ALL";
     let selectedPlantId = null;
+    window.selectedPlantId = selectedPlantId;
     let calendarView = "Month";
     let calendarAnchorDate = todayStr();
     let chartMode = "height";
@@ -1487,14 +1536,14 @@
     function createEmptyGrowData() {
       return {
         tents: [],
-        deletedTents: {}, // Map of normalized tentId -> ISO deletion timestamp tombstone
         plants: [],
-        deletedPlants: {}, // Map of normalized plantId -> ISO deletion timestamp tombstone
         logs: [],
         routines: [],
         recipes: [],
-        strains: [],
         completedRoutines: [],
+        strains: [],
+        deletedPlants: [],
+        deletedTents: [],
         updatedAt: new Date().toISOString()
       };
     }
@@ -1557,7 +1606,6 @@
         .replace(/^_+|_+$/g, "") || "default";
     }
 
-    // Normalize IDs so string/number/whitespace differences never break matching or deletion
     function normId(val) {
       if (val === undefined || val === null) return "";
       return String(val).trim();
@@ -1591,18 +1639,23 @@
       URL.revokeObjectURL(url);
     }
 
-    // Local Storage Vault Persistence Helpers (per grower + syncId)
-    function getLocalVaultStorageKey(handle = currentUser?.handle, syncId = cloudConfig.syncId) {
-      return `${LOCAL_STORAGE_PREFIX}vault_${cleanSlug(handle || "grower")}_${cleanSlug(syncId || DEFAULT_SYNC_ID)}`;
+    // Strict Per-User / Per-Sync Local Storage Keys
+    function getVaultStorageKey(handle = currentUser?.cleanHandle || currentUser?.handle, syncId = cloudConfig.syncId) {
+      const cleanUser = cleanSlug(handle || "grower");
+      const cleanSync = cleanSlug(syncId || DEFAULT_SYNC_ID);
+      return `${LOCAL_VAULT_PREFIX}${cleanUser}_${cleanSync}`;
     }
 
-    function getLocalProfilesStorageKey() {
-      return `${LOCAL_STORAGE_PREFIX}profiles`;
+    function getVaultDocId(handle, syncId) {
+      const cleanUser = cleanSlug(handle || "grower");
+      const cleanSync = cleanSlug(syncId || DEFAULT_SYNC_ID);
+      return `vault_u_${cleanUser}_${cleanSync}`;
     }
 
     function saveVaultToLocalStorage() {
+      if (!currentUser) return;
       try {
-        const key = getLocalVaultStorageKey();
+        const key = getVaultStorageKey(currentUser.cleanHandle || currentUser.handle, cloudConfig.syncId);
         const serialized = {
           ...growData,
           logs: (growData.logs || []).map(sanitizeLogForCloud),
@@ -1614,9 +1667,9 @@
       }
     }
 
-    function loadVaultFromLocalStorage(handle = currentUser?.handle, syncId = cloudConfig.syncId) {
+    function loadVaultFromLocalStorage(handle = currentUser?.cleanHandle || currentUser?.handle, syncId = cloudConfig.syncId) {
       try {
-        const key = getLocalVaultStorageKey(handle, syncId);
+        const key = getVaultStorageKey(handle, syncId);
         const raw = localStorage.getItem(key);
         if (!raw) return null;
         return JSON.parse(raw);
@@ -1628,7 +1681,7 @@
 
     function saveProfilesToLocalStorage() {
       try {
-        localStorage.setItem(getLocalProfilesStorageKey(), JSON.stringify(localProfiles || []));
+        localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(localProfiles || []));
       } catch (err) {
         console.warn("Profile localStorage warning:", err);
       }
@@ -1636,7 +1689,7 @@
 
     function loadProfilesFromLocalStorage() {
       try {
-        const raw = localStorage.getItem(getLocalProfilesStorageKey());
+        const raw = localStorage.getItem(LOCAL_PROFILES_KEY);
         if (!raw) return [];
         const arr = JSON.parse(raw);
         return Array.isArray(arr) ? arr : [];
@@ -1658,7 +1711,7 @@
       return Number(Math.max(0, svpLeaf - actualVp).toFixed(2));
     }
 
-    // Salted SHA-256 Passcode Hashing
+    // Salted SHA-256 Passcode Hashing via Web Crypto
     async function hashPasscode(passcode, salt) {
       const encoder = new TextEncoder();
       const data = encoder.encode(`${salt}::${passcode}`);
@@ -1668,7 +1721,7 @@
         .join("");
     }
 
-    // Recursively strip undefined properties & normalize nested objects/arrays before setDoc()
+    // Recursively strip undefined fields & ensure clean Firestore types
     function sanitizeForFirestore(value) {
       if (value === undefined) return null;
       if (value === null || typeof value !== "object") return value;
@@ -1684,27 +1737,48 @@
       return clean;
     }
 
-    // Merge tombstones so deleted tents/plants are never resurrected by older snapshots/polls
-    function mergeTombstones(locMap = {}, remMap = {}) {
-      const merged = {};
-      const sources = [locMap || {}, remMap || {}];
-      for (const src of sources) {
-        if (!src || typeof src !== "object") continue;
-        for (const [k, ts] of Object.entries(src)) {
-          const idKey = normId(k);
-          if (!idKey) continue;
-          const prevMs = Date.parse(merged[idKey] || 0) || 0;
-          const nextMs = Date.parse(ts || 0) || Date.now();
-          if (nextMs >= prevMs) {
-            merged[idKey] = new Date(nextMs).toISOString();
+    // Tombstone Helpers (supports both array [{id, deletedAt}] and map formats)
+    function normalizeTombstoneList(listOrMap) {
+      const map = new Map();
+      if (Array.isArray(listOrMap)) {
+        for (const item of listOrMap) {
+          if (typeof item === "string") {
+            const idKey = normId(item);
+            if (idKey) map.set(idKey, new Date(0).toISOString());
+          } else if (item && typeof item === "object") {
+            const idKey = normId(item.id);
+            if (!idKey) continue;
+            const tsIso = item.deletedAt || item.updatedAt || new Date(0).toISOString();
+            const prevMs = Date.parse(map.get(idKey) || 0) || 0;
+            const nextMs = Date.parse(tsIso) || 0;
+            if (nextMs >= prevMs) map.set(idKey, new Date(nextMs || Date.now()).toISOString());
           }
         }
+      } else if (listOrMap && typeof listOrMap === "object") {
+        for (const [k, ts] of Object.entries(listOrMap)) {
+          const idKey = normId(k);
+          if (!idKey) continue;
+          const prevMs = Date.parse(map.get(idKey) || 0) || 0;
+          const nextMs = Date.parse(ts || 0) || Date.now();
+          if (nextMs >= prevMs) map.set(idKey, new Date(nextMs).toISOString());
+        }
       }
-      return merged;
+      return map;
     }
 
-    // Last-write-wins merge by record ID using updatedAt timestamps, respecting tombstones
-    function mergeRecordArray(localArr = [], remoteArr = [], tombstones = null) {
+    function mergeTombstones(locSrc, remSrc) {
+      const m1 = normalizeTombstoneList(locSrc);
+      const m2 = normalizeTombstoneList(remSrc);
+      const out = new Map(m1);
+      for (const [idKey, tsIso] of m2.entries()) {
+        const prevMs = Date.parse(out.get(idKey) || 0) || 0;
+        const nextMs = Date.parse(tsIso || 0) || 0;
+        if (nextMs >= prevMs) out.set(idKey, tsIso);
+      }
+      return Array.from(out.entries()).map(([id, deletedAt]) => ({ id, deletedAt }));
+    }
+
+    function mergeRecordArray(localArr = [], remoteArr = [], tombstoneMap = null) {
       const map = new Map();
       const listA = Array.isArray(localArr) ? localArr : [];
       const listB = Array.isArray(remoteArr) ? remoteArr : [];
@@ -1713,8 +1787,8 @@
         const key = normId(item?.id);
         if (!key) continue;
         const rec = { ...item, id: key };
-        if (tombstones && tombstones[key]) {
-          const tombMs = Date.parse(tombstones[key]) || 0;
+        if (tombstoneMap && tombstoneMap.has(key)) {
+          const tombMs = Date.parse(tombstoneMap.get(key) || 0) || 0;
           const recMs = Date.parse(rec.updatedAt || 0) || 0;
           if (tombMs >= recMs) continue;
         }
@@ -1725,8 +1799,8 @@
         const key = normId(rem?.id);
         if (!key) continue;
         const recRem = { ...rem, id: key };
-        if (tombstones && tombstones[key]) {
-          const tombMs = Date.parse(tombstones[key]) || 0;
+        if (tombstoneMap && tombstoneMap.has(key)) {
+          const tombMs = Date.parse(tombstoneMap.get(key) || 0) || 0;
           const remMs = Date.parse(recRem.updatedAt || 0) || 0;
           if (tombMs >= remMs) {
             map.delete(key);
@@ -1758,15 +1832,18 @@
     function mergeGrowData(localObj, remoteObj) {
       const loc = localObj || createEmptyGrowData();
       const rem = remoteObj || createEmptyGrowData();
-      const mergedTentTombstones = mergeTombstones(loc.deletedTents, rem.deletedTents);
-      const mergedPlantTombstones = mergeTombstones(loc.deletedPlants, rem.deletedPlants);
 
-      const mergedPlants = mergeRecordArray(loc.plants, rem.plants, mergedPlantTombstones).map(p => {
+      const mergedDeletedTents = mergeTombstones(loc.deletedTents, rem.deletedTents);
+      const mergedDeletedPlants = mergeTombstones(loc.deletedPlants, rem.deletedPlants);
+      const tentTombMap = normalizeTombstoneList(mergedDeletedTents);
+      const plantTombMap = normalizeTombstoneList(mergedDeletedPlants);
+
+      const mergedPlants = mergeRecordArray(loc.plants, rem.plants, plantTombMap).map(p => {
         const pId = normId(p.id);
         const pTent = normId(p.tentId);
         const pMother = normId(p.motherId);
-        const cleanTent = (pTent && mergedTentTombstones[pTent]) ? "" : pTent;
-        const cleanMother = (pMother && (mergedPlantTombstones[pMother] || pMother === pId)) ? "" : pMother;
+        const cleanTent = (pTent && tentTombMap.has(pTent)) ? "" : pTent;
+        const cleanMother = (pMother && (plantTombMap.has(pMother) || pMother === pId)) ? "" : pMother;
         return {
           ...p,
           id: pId,
@@ -1781,21 +1858,21 @@
         (rem.logs || []).map(sanitizeLogForCloud)
       ).filter(l => {
         const lPid = normId(l.plantId);
-        if (lPid && mergedPlantTombstones[lPid]) return false;
+        if (lPid && plantTombMap.has(lPid)) return false;
         if (lPid && !validPlantIds.has(lPid)) return false;
         return true;
       });
 
       const merged = {
-        tents: mergeRecordArray(loc.tents, rem.tents, mergedTentTombstones),
-        deletedTents: mergedTentTombstones,
+        tents: mergeRecordArray(loc.tents, rem.tents, tentTombMap),
         plants: mergedPlants,
-        deletedPlants: mergedPlantTombstones,
         logs: mergedLogs,
         routines: mergeRecordArray(loc.routines, rem.routines),
         recipes: mergeRecordArray(loc.recipes, rem.recipes),
-        strains: mergeRecordArray(loc.strains, rem.strains),
         completedRoutines: mergeRecordArray(loc.completedRoutines, rem.completedRoutines),
+        strains: mergeRecordArray(loc.strains, rem.strains),
+        deletedPlants: mergedDeletedPlants,
+        deletedTents: mergedDeletedTents,
         updatedAt: new Date(Math.max(Date.parse(loc.updatedAt || 0) || 0, Date.parse(rem.updatedAt || 0) || 0, Date.now())).toISOString()
       };
 
@@ -1807,7 +1884,7 @@
       return merged;
     }
 
-    // Toast & Custom Confirm (with optional tent-plant deletion checkbox)
+    // Toast & Custom Confirm
     window.showToast = function (msg) {
       const el = document.getElementById("cbToast");
       if (!el) return;
@@ -1900,10 +1977,6 @@
 
     // Local Profiles Registry
     let localProfiles = loadProfilesFromLocalStorage();
-
-    function getVaultDocId(handle, syncId) {
-      return `vault_u_${cleanSlug(handle)}_${cleanSlug(syncId || DEFAULT_SYNC_ID)}`;
-    }
 
     function isFirebaseConfigConfigured(cfg) {
       if (!cfg || typeof cfg !== "object") return false;
@@ -1999,13 +2072,14 @@
         saveProfilesToLocalStorage();
 
         if (currentUser) {
-          const existsIdx = localProfiles.findIndex(p => p.id === currentUser.cleanHandle);
+          const cleanUser = cleanSlug(currentUser.cleanHandle || currentUser.handle);
+          const existsIdx = localProfiles.findIndex(p => p.id === cleanUser);
           const rec = {
-            id: currentUser.cleanHandle,
-            handle: String(currentUser.handle || ""),
+            id: cleanUser,
+            handle: String(currentUser.handle || cleanUser),
             salt: String(currentUser.salt || ""),
             passHash: String(currentUser.passHash || ""),
-            syncId: String(currentUser.syncId || cloudConfig.syncId || DEFAULT_SYNC_ID),
+            syncId: String(cloudConfig.syncId || currentUser.syncId || DEFAULT_SYNC_ID),
             updatedAt: currentUser.updatedAt || nowIso()
           };
           if (existsIdx >= 0) {
@@ -2024,29 +2098,36 @@
       }
     }
 
-    // Live Snapshot Listener + Periodic Fallback Polling
-    async function attachVaultListener() {
+    function teardownVaultListeners() {
       if (vaultUnsubscribe) {
-        vaultUnsubscribe();
+        try { vaultUnsubscribe(); } catch (_) {}
         vaultUnsubscribe = null;
       }
       if (pollIntervalId) {
         clearInterval(pollIntervalId);
         pollIntervalId = null;
       }
+    }
+
+    // Live Snapshot Listener + Periodic Fallback Polling
+    async function attachVaultListener() {
+      teardownVaultListeners();
       if (!currentUser || !cloudConfig.enabled) return;
 
       const ok = await ensureFirebaseConnected();
       if (!ok || !fbDb) return;
 
-      const docId = getVaultDocId(currentUser.handle, cloudConfig.syncId);
+      const ownerHandle = cleanSlug(currentUser.cleanHandle || currentUser.handle);
+      const activeSyncId = cleanSlug(cloudConfig.syncId || DEFAULT_SYNC_ID);
+      const docId = getVaultDocId(ownerHandle, activeSyncId);
       const vaultRef = doc(fbDb, "artifacts", APP_NAMESPACE, "public", "data", "cultibook_vaults", docId);
 
       vaultUnsubscribe = onSnapshot(
         vaultRef,
         snap => {
+          if (!currentUser) return;
           if (snap.exists() && snap.data()?.data) {
-            const localDisk = loadVaultFromLocalStorage();
+            const localDisk = loadVaultFromLocalStorage(ownerHandle, activeSyncId);
             const baseLocal = localDisk ? mergeGrowData(growData, localDisk) : growData;
             growData = mergeGrowData(baseLocal, snap.data().data);
             saveVaultToLocalStorage();
@@ -2069,11 +2150,14 @@
     }
 
     async function pullAndMergeVault(silent = false) {
-      const localDisk = loadVaultFromLocalStorage();
+      if (!currentUser) return;
+      const ownerHandle = cleanSlug(currentUser.cleanHandle || currentUser.handle);
+      const activeSyncId = cleanSlug(cloudConfig.syncId || DEFAULT_SYNC_ID);
+      const localDisk = loadVaultFromLocalStorage(ownerHandle, activeSyncId);
       if (localDisk) {
         growData = mergeGrowData(growData, localDisk);
       }
-      if (!currentUser || !cloudConfig.enabled) {
+      if (!cloudConfig.enabled) {
         saveVaultToLocalStorage();
         ensureSelectionValid();
         renderAll();
@@ -2083,7 +2167,7 @@
       if (!ok || !fbDb) return;
       try {
         if (!silent) updateSyncIndicator("syncing", "Pulling...");
-        const docId = getVaultDocId(currentUser.handle, cloudConfig.syncId);
+        const docId = getVaultDocId(ownerHandle, activeSyncId);
         const vaultRef = doc(fbDb, "artifacts", APP_NAMESPACE, "public", "data", "cultibook_vaults", docId);
         const snap = await getDoc(vaultRef);
         if (snap.exists() && snap.data()?.data) {
@@ -2100,15 +2184,16 @@
     }
 
     async function pushVaultToCloud(silent = false) {
+      if (!currentUser) return;
       saveVaultToLocalStorage();
-      if (!currentUser || !cloudConfig.enabled) return;
+      if (!cloudConfig.enabled) return;
       const ok = await ensureFirebaseConnected();
       if (!ok || !fbDb) return;
       try {
         if (!silent) updateSyncIndicator("syncing", "Syncing...");
         growData.updatedAt = nowIso();
-        const ownerHandleValue = String(currentUser?.cleanHandle || currentUser?.handle || "grower");
-        const activeSyncIdValue = String(cloudConfig?.syncId || currentUser?.syncId || DEFAULT_SYNC_ID);
+        const ownerHandleValue = cleanSlug(currentUser.cleanHandle || currentUser.handle || "grower");
+        const activeSyncIdValue = cleanSlug(cloudConfig.syncId || currentUser.syncId || DEFAULT_SYNC_ID);
         const docId = getVaultDocId(ownerHandleValue, activeSyncIdValue);
         const vaultRef = doc(fbDb, "artifacts", APP_NAMESPACE, "public", "data", "cultibook_vaults", docId);
 
@@ -2192,6 +2277,7 @@
       const syncIdRaw = document.getElementById("authSyncId").value.trim() || DEFAULT_SYNC_ID;
 
       const cleanHandle = cleanSlug(handleRaw);
+      const cleanSync = cleanSlug(syncIdRaw);
       if (!cleanHandle || cleanHandle.length < 2) {
         errEl.textContent = "Please enter a valid Grower Handle (at least 2 characters).";
         errEl.classList.remove("hidden");
@@ -2207,6 +2293,14 @@
         errEl.classList.remove("hidden");
         return;
       }
+
+      // Tear down any prior session before switching vaults
+      teardownVaultListeners();
+      growData = createEmptyGrowData();
+      selectedPlantId = null;
+      tentFilter = "ALL";
+      stageFilter = "ALL";
+      plantMode = "active";
 
       cloudConfig.enabled = true;
       cloudConfig.syncId = syncIdRaw;
@@ -2245,12 +2339,10 @@
         await syncProfilesRegistry();
       }
 
-      const localSaved = loadVaultFromLocalStorage(currentUser.handle, cloudConfig.syncId);
-      if (localSaved) {
-        growData = mergeGrowData(createEmptyGrowData(), localSaved);
-      } else {
-        growData = createEmptyGrowData();
-      }
+      // Strictly scoped to this user + syncId vault (never bleeds another user's data)
+      const localSaved = loadVaultFromLocalStorage(cleanHandle, cleanSync);
+      growData = localSaved ? mergeGrowData(createEmptyGrowData(), localSaved) : createEmptyGrowData();
+      saveVaultToLocalStorage();
 
       activateWorkspace();
       await pullAndMergeVault(true);
@@ -2267,15 +2359,13 @@
     }
 
     window.signOutGrower = function () {
-      if (vaultUnsubscribe) {
-        vaultUnsubscribe();
-        vaultUnsubscribe = null;
-      }
-      if (pollIntervalId) {
-        clearInterval(pollIntervalId);
-        pollIntervalId = null;
-      }
+      teardownVaultListeners();
       currentUser = null;
+      growData = createEmptyGrowData();
+      selectedPlantId = null;
+      tentFilter = "ALL";
+      stageFilter = "ALL";
+      plantMode = "active";
       closeModal("profileModal");
       document.getElementById("appWorkspace").classList.add("hidden");
       document.getElementById("authGate").classList.remove("hidden");
@@ -2287,6 +2377,7 @@
       if (!currentUser) return;
       document.getElementById("profileModalHandle").textContent = `@${currentUser.cleanHandle}`;
       document.getElementById("profileModalSyncId").textContent = cloudConfig.syncId;
+      document.getElementById("profileModalVaultKey").textContent = getVaultStorageKey(currentUser.cleanHandle, cloudConfig.syncId);
       document.getElementById("newPasscodeInput").value = "";
       openModal("profileModal");
     };
@@ -2311,7 +2402,7 @@
       const sId = document.getElementById("cloudSyncIdInput")?.value?.trim() || DEFAULT_SYNC_ID;
       const pathEl = document.getElementById("cloudVaultPathPreview");
       if (pathEl) {
-        pathEl.textContent = `artifacts/${APP_NAMESPACE}/public/data/cultibook_vaults/${getVaultDocId(currentUser?.handle || "grower", sId)}`;
+        pathEl.textContent = `artifacts/${APP_NAMESPACE}/public/data/cultibook_vaults/${getVaultDocId(currentUser?.cleanHandle || currentUser?.handle || "grower", sId)}`;
       }
       const cfgEl = document.getElementById("cloudConfigStatusPreview");
       if (cfgEl) {
@@ -2338,21 +2429,21 @@
       if (currentUser) currentUser.syncId = cloudConfig.syncId;
       firebaseAuthBlocked = false;
       closeModal("cloudSyncModal");
+
+      if (currentUser) {
+        const localForSync = loadVaultFromLocalStorage(currentUser.cleanHandle || currentUser.handle, cloudConfig.syncId);
+        growData = localForSync ? mergeGrowData(createEmptyGrowData(), localForSync) : createEmptyGrowData();
+      }
+
       if (cloudConfig.enabled) {
         await pullAndMergeVault(false);
         await attachVaultListener();
         await pushVaultToCloud(true);
       } else {
-        if (vaultUnsubscribe) {
-          vaultUnsubscribe();
-          vaultUnsubscribe = null;
-        }
-        if (pollIntervalId) {
-          clearInterval(pollIntervalId);
-          pollIntervalId = null;
-        }
+        teardownVaultListeners();
         updateSyncIndicator("offline", "Cloud Sync Off");
       }
+      ensureSelectionValid();
       renderAll();
     };
 
@@ -2385,6 +2476,7 @@
           selectedPlantId = null;
         }
       }
+      window.selectedPlantId = selectedPlantId;
     }
 
     window.setPlantMode = function (mode) {
@@ -2424,6 +2516,7 @@
 
     window.selectPlant = function (plantId) {
       selectedPlantId = normId(plantId);
+      window.selectedPlantId = selectedPlantId;
       const targetPlant = (growData.plants || []).find(p => normId(p.id) === selectedPlantId);
       if (targetPlant) {
         plantMode = targetPlant.stage === "Harvested" ? "harvested" : "active";
@@ -2766,7 +2859,6 @@
               </div>
             </div>
 
-            <!-- Quick Actions Footer -->
             <div class="pt-2 border-t border-mintglow-400/15 flex items-center justify-between gap-1.5 flex-wrap">
               <button type="button" onclick="openLogTentModal('${escapeHtml(t.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold cb-btn-primary">+ Log Tent</button>
               <div class="flex items-center gap-1.5">
@@ -3067,6 +3159,7 @@
       const milestonesGrid = document.getElementById("detailMilestonesGrid");
       const lineageBody = document.getElementById("detailLineageBody");
       const smokeBody = document.getElementById("detailSmokeReportBody");
+      const takeCloneBtn = document.getElementById("takeCloneBtn");
 
       if (!plant) {
         nameEl.textContent = "No Plant Selected";
@@ -3075,6 +3168,7 @@
         metaEl.textContent = "Add a plant or select one from the sidebar to inspect analytics, lineage, photos, and logs.";
         actionsEl.innerHTML = "";
         milestonesGrid.innerHTML = "";
+        takeCloneBtn.classList.add("hidden");
         lineageBody.innerHTML = `<div>No specimen selected.</div>`;
         smokeBody.innerHTML = `<div>No specimen selected.</div>`;
         document.getElementById("photoGalleryGrid").innerHTML = `<div class="col-span-full text-xs cb-text-muted">No photos</div>`;
@@ -3132,6 +3226,7 @@
       `;
 
       // Clone / Mother Lineage rendering
+      takeCloneBtn.classList.remove("hidden");
       const motherPlant = plant.motherId
         ? (growData.plants || []).find(m => normId(m.id) === normId(plant.motherId))
         : null;
@@ -3152,17 +3247,18 @@
 
       // Smoke Report rendering
       const sr = plant.smokeReport || {};
-      const hasSmoke = sr.rating || sr.aroma || sr.flavor || sr.effects || sr.notes;
+      const hasSmoke = sr.rating || sr.method || sr.cureReadiness || sr.aroma || sr.flavor || sr.effects || sr.ash || sr.bagAppeal || sr.notes;
       if (!hasSmoke) {
         smokeBody.innerHTML = `<div>No smoke report recorded yet. Click <strong>Edit Smoke Report</strong> after curing to log aroma, flavor &amp; effects.</div>`;
       } else {
         smokeBody.innerHTML = `
           <div class="flex flex-wrap gap-2 text-purple-100">
             ${sr.rating ? `<span class="px-2 py-0.5 rounded bg-psychviolet-500/30 font-mono font-bold">★ ${escapeHtml(sr.rating)}/10</span>` : ""}
-            ${sr.aroma ? `<span><strong>Aroma:</strong> ${escapeHtml(sr.aroma)}</span>` : ""}
-            ${sr.flavor ? `<span><strong>Flavor:</strong> ${escapeHtml(sr.flavor)}</span>` : ""}
+            ${sr.method ? `<span class="px-2 py-0.5 rounded bg-canopy-950/80 border border-psychviolet-400/30">${escapeHtml(sr.method)}</span>` : ""}
+            ${sr.cureReadiness ? `<span class="px-2 py-0.5 rounded bg-canopy-950/80 border border-mintglow-400/30 text-mintglow-300">${escapeHtml(sr.cureReadiness)}</span>` : ""}
           </div>
-          ${sr.effects ? `<div class="text-purple-100/90"><strong>Effects:</strong> ${escapeHtml(sr.effects)}</div>` : ""}
+          ${(sr.aroma || sr.flavor) ? `<div class="text-purple-100/95">${sr.aroma ? `<strong>Aroma:</strong> ${escapeHtml(sr.aroma)}` : ""} ${sr.flavor ? `• <strong>Flavor:</strong> ${escapeHtml(sr.flavor)}` : ""}</div>` : ""}
+          ${(sr.effects || sr.ash || sr.bagAppeal) ? `<div class="text-purple-100/85">${sr.effects ? `<strong>Effects:</strong> ${escapeHtml(sr.effects)}` : ""} ${sr.ash ? `• <strong>Ash:</strong> ${escapeHtml(sr.ash)}` : ""} ${sr.bagAppeal ? `• <strong>Bag Appeal:</strong> ${escapeHtml(sr.bagAppeal)}` : ""}</div>` : ""}
           ${sr.notes ? `<div class="cb-text-muted">${escapeHtml(sr.notes)}</div>` : ""}
         `;
       }
@@ -3175,6 +3271,22 @@
       renderPlantLogsList(plantLogs);
       renderAnalyticsChart(plant, plantLogs);
     }
+
+    // + Take Clone Workflow (Pre-fills motherId, originType=Clone, strain & medium from mother)
+    window.openTakeCloneModal = function (motherId) {
+      const mother = (growData.plants || []).find(p => normId(p.id) === normId(motherId));
+      if (!mother) return;
+      openPlantModal(null);
+      document.getElementById("plantModalTitle").textContent = `Take Clone from ${mother.name}`;
+      document.getElementById("plantOriginType").value = "Clone";
+      document.getElementById("plantMotherId").value = mother.id;
+      document.getElementById("plantStrain").value = mother.strain || "";
+      document.getElementById("plantTentId").value = normId(mother.tentId) || "";
+      document.getElementById("plantStage").value = "Seedling";
+      document.getElementById("plantMedium").value = mother.medium || "";
+      const existingClones = (growData.plants || []).filter(c => normId(c.motherId) === normId(mother.id)).length;
+      document.getElementById("plantName").value = `${mother.name} Clone #${existingClones + 1}`;
+    };
 
     window.progressPlantStage = function (plantId, nextStage) {
       const targetId = normId(plantId);
@@ -3388,7 +3500,7 @@
       }
     }
 
-    // Harvest & Dry/Cure Comparison Table
+    // Harvest & Dry/Cure Comparison Table (With direct Smoke Report button per row)
     function renderHarvestTable() {
       const tbody = document.getElementById("harvestTableBody");
       const countEl = document.getElementById("harvestTableCount");
@@ -3398,7 +3510,7 @@
 
       countEl.textContent = `${records.length} record${records.length === 1 ? "" : "s"}`;
       if (records.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-5 px-3 text-center cb-text-muted">No harvest or dry/cure records yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-5 px-3 text-center cb-text-muted">No harvest or dry/cure records yet.</td></tr>`;
         return;
       }
 
@@ -3410,6 +3522,7 @@
         const retention = (wet && dry && wet > 0) ? `${((dry / wet) * 100).toFixed(1)}%` : "—";
         const smokeSummary = [
           p.smokeReport?.rating ? `★ ${p.smokeReport.rating}/10` : "",
+          p.smokeReport?.cureReadiness || "",
           p.smokeReport?.aroma ? `Aroma: ${p.smokeReport.aroma}` : "",
           p.cureNotes || ""
         ].filter(Boolean).join(" • ") || "—";
@@ -3424,6 +3537,9 @@
             <td class="py-2.5 px-3 font-mono">${dry !== null ? `${dry} ${unit}` : "—"}</td>
             <td class="py-2.5 px-3 font-mono text-mintglow-300">${retention}</td>
             <td class="py-2.5 px-3 max-w-xs truncate">${escapeHtml(smokeSummary)}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="openSmokeReportModal('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium cb-btn-secondary">${p.smokeReport?.rating ? "Edit Report" : "+ Smoke Report"}</button>
+            </td>
           </tr>
         `;
       }).join("");
@@ -3439,6 +3555,29 @@
       ]);
       dl.innerHTML = Array.from(names).map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
     }
+
+    window.applyStrainLibraryAutofill = function () {
+      const val = (document.getElementById("plantStrain")?.value || "").trim().toLowerCase();
+      if (!val) return;
+      const match = (growData.strains || []).find(s => String(s.name || "").trim().toLowerCase() === val);
+      if (!match) return;
+      const notesEl = document.getElementById("plantNotes");
+      const cureEl = document.getElementById("plantCureNotes");
+      const autoLine = [
+        match.stretchWeeks ? `Stretch/Cycle: ${match.stretchWeeks}` : "",
+        match.feedRange ? `Feed: ${match.feedRange}` : "",
+        match.training ? `Training: ${match.training}` : "",
+        match.terpenes ? `Terpenes: ${match.terpenes}` : "",
+        match.notes || ""
+      ].filter(Boolean).join(" • ");
+
+      if (notesEl && !notesEl.value.trim() && autoLine) {
+        notesEl.value = autoLine;
+      }
+      if (cureEl && !cureEl.value.trim() && match.cureNotes) {
+        cureEl.value = match.cureNotes;
+      }
+    };
 
     window.openPlantModal = function (editId = null) {
       refreshStrainDatalist();
@@ -3495,11 +3634,7 @@
       const stageVal = document.getElementById("plantStage").value;
       const motherId = normId(document.getElementById("plantMotherId").value);
 
-      // Clear deletion tombstone if re-creating with same ID
-      growData.deletedPlants = growData.deletedPlants || {};
-      if (growData.deletedPlants[plantId]) {
-        delete growData.deletedPlants[plantId];
-      }
+      growData.deletedPlants = (growData.deletedPlants || []).filter(d => normId(d.id || d) !== plantId);
 
       const existing = (growData.plants || []).find(p => normId(p.id) === plantId);
 
@@ -3541,7 +3676,6 @@
       showToast(`Saved ${payload.name}`);
     };
 
-    // Core plant deletion routine used by both modal and detail view
     window.deletePlantById = async function (plantId) {
       const targetId = normId(plantId);
       if (!targetId) return;
@@ -3557,8 +3691,8 @@
       if (!result.accepted) return;
 
       const deletedAt = nowIso();
-      growData.deletedPlants = growData.deletedPlants || {};
-      growData.deletedPlants[targetId] = deletedAt;
+      growData.deletedPlants = growData.deletedPlants || [];
+      growData.deletedPlants.push({ id: targetId, deletedAt });
 
       growData.plants = (growData.plants || [])
         .filter(p => normId(p.id) !== targetId)
@@ -3582,36 +3716,62 @@
       await deletePlantById(editId);
     };
 
-    // Smoke Report Modal
-    window.openSmokeReportModal = function (plantId) {
-      const targetId = normId(plantId);
-      const p = (growData.plants || []).find(item => normId(item.id) === targetId);
-      if (!p) return;
-      const sr = p.smokeReport || {};
-      document.getElementById("smokeReportPlantId").value = p.id;
-      document.getElementById("smokeReportPlantLabel").textContent = `${p.name} • ${p.strain || p.stage}`;
+    // Smoke Report Modal (With Plant Selector & Full Fields)
+    function fillSmokeReportFormForPlant(plantId) {
+      const p = (growData.plants || []).find(item => normId(item.id) === normId(plantId));
+      const sr = p?.smokeReport || {};
+      document.getElementById("smokeReportPlantLabel").textContent = p
+        ? `${p.name} • ${p.strain || p.stage}`
+        : "Record consumption & cure quality notes";
       document.getElementById("smokeRating").value = sr.rating ?? "";
+      document.getElementById("smokeMethod").value = sr.method || "Flower / Joint";
+      document.getElementById("smokeCureReadiness").value = sr.cureReadiness || "2-Week Cure";
+      document.getElementById("smokeAsh").value = sr.ash || "";
+      document.getElementById("smokeBagAppeal").value = sr.bagAppeal || "";
       document.getElementById("smokeAroma").value = sr.aroma || "";
       document.getElementById("smokeFlavor").value = sr.flavor || "";
       document.getElementById("smokeEffects").value = sr.effects || "";
       document.getElementById("smokeNotes").value = sr.notes || "";
+    }
+
+    window.openSmokeReportModal = function (plantId = null) {
+      const plants = growData.plants || [];
+      const sel = document.getElementById("smokeReportPlantSelect");
+      if (plants.length === 0) {
+        showToast("Add a plant first to record a smoke report");
+        return;
+      }
+      sel.innerHTML = plants.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.stage)})</option>`).join("");
+      const chosenId = normId(plantId) || normId(selectedPlantId) || normId(plants[0].id);
+      sel.value = chosenId;
+      fillSmokeReportFormForPlant(chosenId);
       openModal("smokeReportModal");
+    };
+
+    window.onSmokeReportPlantChange = function () {
+      const chosenId = document.getElementById("smokeReportPlantSelect").value;
+      fillSmokeReportFormForPlant(chosenId);
     };
 
     window.saveSmokeReport = function (e) {
       e.preventDefault();
-      const pid = normId(document.getElementById("smokeReportPlantId").value);
+      const pid = normId(document.getElementById("smokeReportPlantSelect").value);
       const p = (growData.plants || []).find(item => normId(item.id) === pid);
       if (!p) return;
 
       p.smokeReport = {
         rating: document.getElementById("smokeRating").value,
+        method: document.getElementById("smokeMethod").value,
+        cureReadiness: document.getElementById("smokeCureReadiness").value,
+        ash: document.getElementById("smokeAsh").value.trim(),
+        bagAppeal: document.getElementById("smokeBagAppeal").value.trim(),
         aroma: document.getElementById("smokeAroma").value.trim(),
         flavor: document.getElementById("smokeFlavor").value.trim(),
         effects: document.getElementById("smokeEffects").value.trim(),
         notes: document.getElementById("smokeNotes").value.trim()
       };
       p.updatedAt = nowIso();
+      selectedPlantId = p.id;
       closeModal("smokeReportModal");
       persistAndRender(true);
       showToast(`Saved smoke report for ${p.name}`);
@@ -4038,7 +4198,7 @@
       showToast("Log entry removed");
     };
 
-    // Tents Modal CRUD & Reliable Deletion with Tombstones + Plant Unassign/Delete Option
+    // Tents Modal CRUD & Tombstone-Protected Deletion + Plant Unassign/Delete Option
     window.openTentsModal = function () {
       resetTentForm();
       renderTentsModalList();
@@ -4075,10 +4235,7 @@
       const tentId = editId || `tent_${crypto.randomUUID()}`;
       const ts = nowIso();
 
-      growData.deletedTents = growData.deletedTents || {};
-      if (growData.deletedTents[tentId]) {
-        delete growData.deletedTents[tentId];
-      }
+      growData.deletedTents = (growData.deletedTents || []).filter(d => normId(d.id || d) !== tentId);
 
       const tentObj = {
         id: tentId,
@@ -4119,15 +4276,15 @@
       if (!decision.accepted) return;
 
       const deletedAt = nowIso();
-      growData.deletedTents = growData.deletedTents || {};
-      growData.deletedTents[targetId] = deletedAt;
+      growData.deletedTents = growData.deletedTents || [];
+      growData.deletedTents.push({ id: targetId, deletedAt });
       growData.tents = (growData.tents || []).filter(t => normId(t.id) !== targetId);
 
       if (decision.deleteAssignedPlants && assignedPlants.length > 0) {
         const removedPlantIds = new Set(assignedPlants.map(p => normId(p.id)));
-        growData.deletedPlants = growData.deletedPlants || {};
+        growData.deletedPlants = growData.deletedPlants || [];
         for (const rId of removedPlantIds) {
-          growData.deletedPlants[rId] = deletedAt;
+          growData.deletedPlants.push({ id: rId, deletedAt });
         }
         growData.plants = (growData.plants || []).filter(p => !removedPlantIds.has(normId(p.id)));
         growData.logs = (growData.logs || []).filter(l => !removedPlantIds.has(normId(l.plantId)));
@@ -4316,8 +4473,11 @@
       const sObj = {
         id: `strain_${crypto.randomUUID()}`,
         name: document.getElementById("strainLibName").value.trim(),
-        lineage: document.getElementById("strainLibLineage").value.trim(),
-        flowerWeeks: document.getElementById("strainLibWeeks").value.trim(),
+        stretchWeeks: document.getElementById("strainLibStretch").value.trim(),
+        feedRange: document.getElementById("strainLibFeedRange").value.trim(),
+        training: document.getElementById("strainLibTraining").value.trim(),
+        terpenes: document.getElementById("strainLibTerpenes").value.trim(),
+        cureNotes: document.getElementById("strainLibCure").value.trim(),
         notes: document.getElementById("strainLibNotes").value.trim(),
         updatedAt: nowIso()
       };
@@ -4346,16 +4506,26 @@
         el.innerHTML = `<div class="text-xs cb-text-muted text-center py-3">No strain notes saved yet.</div>`;
         return;
       }
-      el.innerHTML = list.map(s => `
-        <div class="p-3 rounded-xl bg-canopy-950/70 border border-mintglow-400/20 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-xs font-bold text-mintglow-300 truncate">${escapeHtml(s.name)} ${s.flowerWeeks ? `<span class="font-mono text-[10px] cb-text-muted">(${escapeHtml(s.flowerWeeks)})</span>` : ""}</div>
-            ${s.lineage ? `<div class="text-[11px] text-purple-200 truncate">Lineage: ${escapeHtml(s.lineage)}</div>` : ""}
-            ${s.notes ? `<div class="text-xs cb-text-muted mt-0.5 truncate">${escapeHtml(s.notes)}</div>` : ""}
+      el.innerHTML = list.map(s => {
+        const metaLine = [
+          s.stretchWeeks ? `Cycle: ${s.stretchWeeks}` : "",
+          s.feedRange ? `Feed: ${s.feedRange}` : "",
+          s.training ? `Training: ${s.training}` : "",
+          s.terpenes ? `Terpenes: ${s.terpenes}` : ""
+        ].filter(Boolean).join(" • ");
+
+        return `
+          <div class="p-3 rounded-xl bg-canopy-950/70 border border-mintglow-400/20 flex items-center justify-between gap-2">
+            <div class="min-w-0 space-y-0.5">
+              <div class="text-xs font-bold text-mintglow-300 truncate">${escapeHtml(s.name)}</div>
+              ${metaLine ? `<div class="text-[11px] text-purple-200 truncate">${escapeHtml(metaLine)}</div>` : ""}
+              ${s.cureNotes ? `<div class="text-[11px] font-mono cb-text-muted truncate">Cure: ${escapeHtml(s.cureNotes)}</div>` : ""}
+              ${s.notes ? `<div class="text-xs cb-text-muted truncate">${escapeHtml(s.notes)}</div>` : ""}
+            </div>
+            <button type="button" onclick="deleteStrainNote('${escapeHtml(s.id)}')" class="px-2 py-1 text-xs rounded-lg bg-rose-900/60 text-rose-200 shrink-0">✕</button>
           </div>
-          <button type="button" onclick="deleteStrainNote('${escapeHtml(s.id)}')" class="px-2 py-1 text-xs rounded-lg bg-rose-900/60 text-rose-200 shrink-0">✕</button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     // CSV Export Helpers (Logs & Harvests)
@@ -4403,11 +4573,11 @@
     window.exportHarvestsCsv = function () {
       const tentsById = new Map((growData.tents || []).map(t => [normId(t.id), t]));
       const rows = [
-        ["Plant", "Strain", "Origin", "Tent", "Stage", "Harvest Date", "Wet Weight", "Dry Weight", "Unit", "Retention %", "Smoke Rating", "Aroma", "Cure Notes"]
+        ["Plant", "Strain", "Origin", "Tent", "Stage", "Harvest Date", "Wet Weight", "Dry Weight", "Unit", "Retention %", "Smoke Rating", "Method", "Cure Readiness", "Aroma", "Flavor", "Effects", "Cure Notes"]
       ];
 
       for (const p of growData.plants || []) {
-        if (p.stage !== "Harvested" && p.stage !== "Drying/Curing" && !p.harvestDate && !p.dryWeight && !p.wetWeight) continue;
+        if (p.stage !== "Harvested" && p.stage !== "Drying/Curing" && !p.harvestDate && !p.dryWeight && !p.wetWeight && !p.smokeReport?.rating) continue;
         const t = tentsById.get(normId(p.tentId));
         const wet = Number(p.wetWeight || 0);
         const dry = Number(p.dryWeight || 0);
@@ -4424,7 +4594,11 @@
           p.weightUnit || "g",
           ret,
           p.smokeReport?.rating ?? "",
+          p.smokeReport?.method || "",
+          p.smokeReport?.cureReadiness || "",
           p.smokeReport?.aroma || "",
+          p.smokeReport?.flavor || "",
+          p.smokeReport?.effects || "",
           p.cureNotes || ""
         ]);
       }
@@ -4433,7 +4607,7 @@
       showToast("Exported harvests CSV");
     };
 
-    // Export / Import JSON & Demo Garden
+    // Export / Import JSON & Demo Data
     window.exportJsonBackup = function () {
       const bundle = {
         app: "CultiBook",
@@ -4475,7 +4649,7 @@
       reader.readAsText(file);
     };
 
-    window.loadDemoGarden = function () {
+    window.loadDemoData = function () {
       const t = todayStr();
       const demoTents = [
         { id: "tent_veg_1", name: "Canopy Tent A (Veg)", color: "#38D996", tempMin: 74, tempMax: 82, vpdMin: 0.8, vpdMax: 1.2, notes: "300W Mint LED", updatedAt: nowIso() },
@@ -4484,7 +4658,7 @@
       const demoPlants = [
         {
           id: "plant_demo_1",
-          name: "Stoney's OG #01",
+          name: "Emerald Canopy #01",
           strain: "OG Kush x Mint Haze",
           originType: "Mother",
           motherId: "",
@@ -4514,7 +4688,7 @@
         },
         {
           id: "plant_demo_3",
-          name: "Emerald Frost #03",
+          name: "Mint Sherbet #03",
           strain: "Mint Sherbet",
           originType: "Seed",
           motherId: "",
@@ -4530,10 +4704,14 @@
           cureNotes: "Hung 6 days at 62°F / 58% RH, cured in glass.",
           smokeReport: {
             rating: "9.0",
+            method: "Glass / Waterpipe",
+            cureReadiness: "2-Week Cure",
+            ash: "Clean light gray ash",
+            bagAppeal: "Dense frosty mint calyxes",
             aroma: "Cool garden mint & sweet citrus",
             flavor: "Smooth herbal frost with berry finish",
             effects: "Balanced uplift & deep calm",
-            notes: "White ash after 2-week jar cure."
+            notes: "Smooth pull with lingering sweet mint."
           },
           notes: "Dense trichome coverage.",
           updatedAt: nowIso()
@@ -4553,7 +4731,7 @@
         { id: "rc_d1", name: "Bloom Canopy Formula", ph: 6.0, ec: "2.0 EC / 1000 PPM", notes: "Bloom A+B + PK booster at day 21+", updatedAt: nowIso() }
       ];
       const demoStrains = [
-        { id: "st_d1", name: "Mint Sherbet", lineage: "Kush Mints x Sunset Sherbet", flowerWeeks: "8–9 wks", notes: "Frosty mint-citrus keeper pheno.", updatedAt: nowIso() }
+        { id: "st_d1", name: "Mint Sherbet", stretchWeeks: "~85% • 8–9 wks", feedRange: "pH 5.9–6.1 • 1.8–2.1 EC", training: "Topping + LST", terpenes: "Cool Mint, Citrus, Pine", cureNotes: "10-day hang, 62% RH jar cure", notes: "Frosty mint-citrus keeper pheno.", updatedAt: nowIso() }
       ];
 
       growData = mergeGrowData(growData, {
@@ -4569,7 +4747,7 @@
       plantMode = "active";
       selectedPlantId = "plant_demo_1";
       persistAndRender(true);
-      showToast("Loaded @stoneys_gardens demo garden");
+      showToast("Loaded CultiBook demo data");
     };
 
     // PDF Report Modal & jsPDF Export
