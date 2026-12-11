@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CultiBook — Botanical Cultivation & Growth Ledger</title>
+  <title>CultiBook — Botanical Cultivation &amp; Growth Ledger</title>
 
-  <!-- Sculpted Botanical Crest & Architectural Serif Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='16' y1='14' x2='80' y2='82' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%237ef0be'/%3E%3Cstop offset='55%25' stop-color='%2338D996'/%3E%3Cstop offset='100%25' stop-color='%237B42BC'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='48' cy='48' r='44' fill='%230B2A28' stroke='url(%23g)' stroke-width='3'/%3E%3Cpath d='M48 20L44 36L48 56L52 36L48 20Z' fill='url(%23g)'/%3E%3Cpath d='M48 38L30 28L37 42L48 56L35 48L20 51L35 56L48 58L38 64L29 72L42 67L48 60L54 67L67 72L58 64L48 58L61 56L76 51L61 48L48 56L59 42L66 28L48 38Z' fill='url(%23g)'/%3E%3Cpath d='M48 58V84M48 58C45 67 41 73 38 81M48 58C51 67 55 73 58 81' stroke='url(%23g)' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <!-- Sculpted Botanical Leaf-Crest & Tendril Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='16' y1='14' x2='80' y2='82' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%238EF7C8'/%3E%3Cstop offset='52%25' stop-color='%2338D996'/%3E%3Cstop offset='100%25' stop-color='%239B5DE5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='48' cy='48' r='43' fill='%230B2A28' stroke='url(%23g)' stroke-width='2.5'/%3E%3Cpath d='M18 50C13 33 23 19 37 16M78 50C83 33 73 19 59 16' stroke='url(%23g)' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3Cpath d='M48 18L43.5 36L48 56L52.5 36L48 18Z' fill='url(%23g)'/%3E%3Cpath d='M48 37L29 27L36 42L48 56L34 48L18 51L34 56L48 58L37 65L28 73L42 68L48 60L54 68L68 73L59 65L48 58L62 56L78 51L62 48L48 56L60 42L67 27L48 37Z' fill='url(%23g)'/%3E%3Cpath d='M48 58V85M48 58C45 67 41 74 37 82M48 58C51 67 55 74 59 82' stroke='url(%23g)' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
 
-  <!-- Fonts: Cinzel (Architectural Serif Wordmark), Inter (UI), JetBrains Mono (Telemetry) -->
+  <!-- Fonts: Cinzel & Cormorant Garamond (Architectural Serif Wordmark), Inter (UI), JetBrains Mono (Telemetry) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -22,7 +22,7 @@
         extend: {
           fontFamily: {
             sans: ["Inter", "system-ui", "sans-serif"],
-            serif: ["Cinzel", "Georgia", "serif"],
+            serif: ["Cinzel", "Cormorant Garamond", "Georgia", "serif"],
             mono: ["JetBrains Mono", "monospace"]
           },
           colors: {
@@ -59,11 +59,11 @@
 
   <style>
     :root {
-      --cb-bg: #061817;
+      --cb-bg: #0B2A28;
       --cb-surface: #0B2A28;
       --cb-surface-alt: #131126;
       --cb-card: rgba(11, 42, 40, 0.88);
-      --cb-card-hover: rgba(19, 17, 38, 0.94);
+      --cb-card-hover: rgba(19, 17, 38, 0.95);
       --cb-border: rgba(56, 217, 150, 0.28);
       --cb-text: #E9FBF3;
       --cb-text-muted: #98C2B4;
@@ -75,11 +75,11 @@
       --cb-bg: #EEF8F3;
       --cb-surface: #FFFFFF;
       --cb-surface-alt: #F4FAF7;
-      --cb-card: rgba(255, 255, 255, 0.95);
+      --cb-card: rgba(255, 255, 255, 0.96);
       --cb-card-hover: rgba(235, 250, 242, 0.99);
-      --cb-border: rgba(11, 42, 40, 0.16);
+      --cb-border: rgba(11, 42, 40, 0.18);
       --cb-text: #0B2A28;
-      --cb-text-muted: #3D665F;
+      --cb-text-muted: #365D56;
       --cb-accent: #139A64;
       --cb-violet: #6D35AE;
     }
@@ -91,12 +91,12 @@
       overflow-x: hidden;
     }
 
-    /* Ambient @stoneys_gardens canopy & indigo backdrop */
+    /* Ambient @stoneys_gardens canopy teal (#0B2A28), mint (#38D996) & violet (#7B42BC) backdrop */
     .cb-canopy-backdrop {
       background-image:
-        radial-gradient(circle at 12% 10%, rgba(56, 217, 150, 0.14), transparent 36%),
-        radial-gradient(circle at 88% 16%, rgba(123, 66, 188, 0.17), transparent 42%),
-        radial-gradient(circle at 50% 95%, rgba(11, 42, 40, 0.5), transparent 58%);
+        radial-gradient(circle at 12% 10%, rgba(56, 217, 150, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 16%, rgba(123, 66, 188, 0.19), transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(6, 24, 23, 0.62), transparent 58%);
     }
 
     .cb-surface {
@@ -118,8 +118,8 @@
       border-radius: 0.85rem;
       box-shadow:
         0 10px 26px -14px rgba(0, 0, 0, 0.65),
-        0 0 0 1px rgba(123, 66, 188, 0.10),
-        inset 0 1px 0 0 rgba(56, 217, 150, 0.12);
+        0 0 0 1px rgba(123, 66, 188, 0.12),
+        inset 0 1px 0 0 rgba(56, 217, 150, 0.14);
       transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.18s ease, transform 0.15s ease;
     }
 
@@ -129,10 +129,10 @@
       box-shadow:
         0 12px 30px -12px rgba(0, 0, 0, 0.72),
         0 0 18px -6px rgba(56, 217, 150, 0.24),
-        0 0 14px -8px rgba(123, 66, 188, 0.22);
+        0 0 14px -8px rgba(123, 66, 188, 0.24);
     }
 
-    /* Flowing organic botanical swirl border corners on panels & cards */
+    /* Flowing organic botanical swirl corner linework */
     .cb-swirl-frame::before,
     .cb-swirl-frame::after {
       content: "";
@@ -140,40 +140,39 @@
       pointer-events: none;
       width: 28px;
       height: 28px;
-      border-color: rgba(56, 217, 150, 0.42);
       transition: border-color 0.2s ease, opacity 0.2s ease;
-      opacity: 0.72;
+      opacity: 0.78;
     }
 
     .cb-swirl-frame::before {
       top: 5px;
       left: 5px;
-      border-top: 1.5px solid rgba(56, 217, 150, 0.48);
-      border-left: 1.5px solid rgba(123, 66, 188, 0.45);
+      border-top: 1.5px solid rgba(56, 217, 150, 0.52);
+      border-left: 1.5px solid rgba(123, 66, 188, 0.50);
       border-top-left-radius: 14px;
     }
 
     .cb-swirl-frame::after {
       bottom: 5px;
       right: 5px;
-      border-bottom: 1.5px solid rgba(123, 66, 188, 0.48);
-      border-right: 1.5px solid rgba(56, 217, 150, 0.45);
+      border-bottom: 1.5px solid rgba(123, 66, 188, 0.52);
+      border-right: 1.5px solid rgba(56, 217, 150, 0.50);
       border-bottom-right-radius: 14px;
     }
 
     .cb-swirl-frame:hover::before,
     .cb-swirl-frame:hover::after {
       opacity: 1;
-      border-color: rgba(56, 217, 150, 0.72);
+      border-color: rgba(56, 217, 150, 0.78);
     }
 
     .cb-text-muted {
       color: var(--cb-text-muted);
     }
 
-    /* Crisp Architectural Serif Wordmark */
+    /* Crisp Architectural Serif Wordmark with Mint-to-Violet Sheen */
     .cultibook-wordmark {
-      font-family: "Cinzel", Georgia, serif;
+      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
       font-weight: 800;
       letter-spacing: 0.11em;
       background: linear-gradient(125deg, #9CF7CE 0%, #38D996 48%, #B487EE 100%);
@@ -190,9 +189,9 @@
     }
 
     .cb-input {
-      background-color: rgba(6, 24, 23, 0.78);
+      background-color: rgba(6, 24, 23, 0.82);
       color: #E9FBF3;
-      border: 1px solid rgba(56, 217, 150, 0.30);
+      border: 1px solid rgba(56, 217, 150, 0.32);
       border-radius: 0.5rem;
       padding: 0.45rem 0.65rem;
       font-size: 0.875rem;
@@ -203,7 +202,7 @@
     html:not(.dark) .cb-input {
       background-color: #FFFFFF;
       color: #0B2A28;
-      border: 1px solid rgba(11, 42, 40, 0.22);
+      border: 1px solid rgba(11, 42, 40, 0.24);
     }
 
     .cb-input:focus {
@@ -212,7 +211,7 @@
     }
 
     .cb-btn-primary {
-      background: linear-gradient(135deg, #2AC987 0%, #179A63 100%);
+      background: linear-gradient(135deg, #38D996 0%, #179A63 100%);
       color: #051614;
       font-weight: 600;
       border-radius: 0.5rem;
@@ -226,7 +225,7 @@
     }
 
     .cb-btn-secondary {
-      background-color: rgba(19, 17, 38, 0.85);
+      background-color: rgba(19, 17, 38, 0.88);
       color: #E9FBF3;
       border: 1px solid rgba(123, 66, 188, 0.45);
       border-radius: 0.5rem;
@@ -261,7 +260,7 @@
       flex-direction: column;
       gap: 0.22rem;
       overflow: hidden;
-      background-color: rgba(6, 24, 23, 0.56);
+      background-color: rgba(6, 24, 23, 0.58);
     }
 
     html:not(.dark) .cal-day-cell {
@@ -283,11 +282,11 @@
       background: rgba(6, 24, 23, 0.45);
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(56, 217, 150, 0.32);
+      background: rgba(56, 217, 150, 0.34);
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: rgba(56, 217, 150, 0.55);
+      background: rgba(56, 217, 150, 0.58);
     }
 
     @media print {
@@ -333,7 +332,7 @@
   <!-- ===================================================================== -->
   <div id="authGate" class="min-h-screen flex items-center justify-center p-4">
     <div class="relative w-full max-w-md cb-surface cb-swirl-frame border border-mintglow-400/35 rounded-2xl p-6 sm:p-7 shadow-2xl shadow-psychviolet-500/15 overflow-hidden">
-      <!-- Flowing Organic Botanical Swirl Border SVG -->
+      <!-- Ornate Botanical Swirl Border Linework -->
       <svg class="pointer-events-none absolute top-0 left-0 w-24 h-24 text-mintglow-400/35" viewBox="0 0 96 96" fill="none">
         <path d="M6 90C6 42 42 6 90 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
         <path d="M16 68C16 34 34 16 68 16C52 24 38 38 30 56" stroke="#7B42BC" stroke-width="1.35" stroke-linecap="round"/>
@@ -347,7 +346,7 @@
         <circle cx="22" cy="22" r="2.2" fill="#38D996"/>
       </svg>
 
-      <!-- Emblem & Wordmark -->
+      <!-- Sculpted Botanical Leaf-Crest & Tendril Emblem + Serif Wordmark -->
       <div class="relative flex flex-col items-center text-center mb-5">
         <div class="w-20 h-20 rounded-full bg-canopy-950 border border-mintglow-400/65 flex items-center justify-center shadow-lg shadow-psychviolet-500/25 mb-3">
           <svg class="w-16 h-16" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -409,14 +408,14 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 2. MAIN WORKSPACE (CLEAN NON-OVERLAPPING TWO-COLUMN LAYOUT)           -->
+  <!-- 2. MAIN WORKSPACE (FIXED w-72 SIDEBAR + FLUID MAIN WORKSPACE)       -->
   <!-- ===================================================================== -->
   <div id="appWorkspace" class="hidden min-h-screen flex flex-col lg:flex-row">
 
     <!-- Mobile Backdrop (Shown only on < lg when drawer is open) -->
     <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-30 hidden bg-black/70 lg:hidden"></div>
 
-    <!-- LEFT SIDEBAR: Fixed 288px (w-72) on desktop, slide-over drawer on mobile -->
+    <!-- LEFT SIDEBAR: Fixed w-72 shrink-0 on desktop, slide-over drawer on mobile -->
     <aside id="appSidebar" class="fixed top-0 left-0 z-40 h-screen w-72 shrink-0 cb-surface border-r border-mintglow-400/30 shadow-xl shadow-black/50 flex flex-col transition-transform duration-200 -translate-x-full lg:sticky lg:translate-x-0 lg:z-10 overflow-hidden">
 
       <!-- Sidebar Top Branding -->
@@ -454,7 +453,7 @@
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <button type="button" onclick="toggleTheme()" title="Toggle Light/Dark Theme" class="px-2 py-1 rounded-lg cb-btn-secondary text-xs">🌓</button>
-            <button type="button" onclick="openProfileModal()" title="Profile & Passcode" class="px-2 py-1 rounded-lg cb-btn-secondary text-xs">Profile</button>
+            <button type="button" onclick="openProfileModal()" title="Profile &amp; Passcode" class="px-2 py-1 rounded-lg cb-btn-secondary text-xs">Profile</button>
             <button type="button" onclick="signOutGrower()" title="Sign Out" class="px-2 py-1 rounded-lg cb-btn-secondary text-xs text-rose-300">Out</button>
           </div>
         </div>
@@ -540,7 +539,7 @@
     </aside>
 
     <!-- =================================================================== -->
-    <!-- MAIN AREA (MIN-W-0 PREVENTS GRID/FLEX OVERFLOW)                     -->
+    <!-- MAIN AREA (min-w-0 prevents grid/flex overflow)                     -->
     <!-- =================================================================== -->
     <main class="flex-1 min-w-0 p-4 sm:p-6 space-y-5 max-w-[1440px] w-full mx-auto">
 
@@ -719,8 +718,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 3. MODALS (PLANT, LOG WITH BATCH & ROUTINE MODE, TENTS, ROUTINES,    -->
-  <!--    RECIPES, PROFILE, CLOUD SYNC, LIGHTBOX, PDF REPORT)                -->
+  <!-- 3. MODALS                                                             -->
   <!-- ===================================================================== -->
 
   <!-- Plant Add/Edit Modal -->
@@ -831,13 +829,16 @@
       </div>
 
       <!-- Routine Completion Detail Prompt Banner -->
-      <div id="routineCompletionBanner" class="hidden p-3.5 rounded-xl bg-psychviolet-500/20 border border-psychviolet-400/50 space-y-1.5">
+      <div id="routineCompletionBanner" class="hidden p-3.5 rounded-xl bg-psychviolet-500/20 border border-psychviolet-400/50 space-y-2">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <span class="text-[11px] font-bold uppercase tracking-wider text-purple-200">Routine Completion Details Required</span>
           <span id="routineCompletionMeta" class="text-[11px] font-mono text-mintglow-300"></span>
         </div>
         <div id="routineCompletionTitle" class="text-sm font-bold text-white"></div>
         <p id="routineCompletionHint" class="text-xs text-purple-100/90"></p>
+        <div class="pt-1 flex justify-end">
+          <button type="button" onclick="quickCompleteRoutineWithoutDetails()" class="px-2.5 py-1 rounded-lg text-[11px] font-medium cb-btn-secondary">Quick Complete (No Extra Details)</button>
+        </div>
       </div>
 
       <form id="logForm" onsubmit="saveLogEntry(event)" class="space-y-3.5">
@@ -940,7 +941,7 @@
             <input id="logPhotoFile" type="file" accept="image/*" onchange="handleLogPhotoFile(event)" class="w-full text-xs cb-input file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-mintglow-400 file:text-canopy-950 file:font-semibold" />
           </div>
         </div>
-        <p class="text-[11px] cb-text-muted">Note: Uploaded local images preview &amp; stay in this browser session; <code class="text-mintglow-300">data:</code> URLs are automatically stripped before Firestore sync to keep documents under 1MB.</p>
+        <p class="text-[11px] cb-text-muted">Note: Uploaded local images preview &amp; stay in this browser session; <code class="text-mintglow-300">data:</code> URLs are automatically stripped before Firestore writes to keep documents under 1MB.</p>
 
         <div>
           <label class="block text-xs font-medium mb-1">Notes &amp; Observations</label>
@@ -1140,17 +1141,24 @@
 
         <div>
           <label class="block font-medium mb-1">Shared Sync ID</label>
-          <input id="cloudSyncIdInput" type="text" class="w-full cb-input font-mono text-xs" />
+          <input id="cloudSyncIdInput" type="text" oninput="refreshCloudPathPreview()" class="w-full cb-input font-mono text-xs" />
         </div>
 
         <div>
           <label class="block font-medium mb-1">Optional Firebase Config JSON Override</label>
-          <textarea id="cloudConfigJsonInput" rows="4" placeholder='Optional override JSON (defaults to embedded CultiBook Firebase config)' class="w-full cb-input font-mono text-[11px]"></textarea>
+          <textarea id="cloudConfigJsonInput" rows="4" placeholder="Optional override JSON (defaults to embedded CultiBook cannalog-ec090 config)" class="w-full cb-input font-mono text-[11px]"></textarea>
         </div>
 
         <div class="p-3 rounded-xl bg-canopy-950/75 border border-mintglow-400/20 font-mono text-[11px] space-y-1">
           <div><span class="cb-text-muted">Vault Path:</span> <span id="cloudVaultPathPreview" class="text-mintglow-300 break-all"></span></div>
           <div><span class="cb-text-muted">Auth UID:</span> <span id="cloudAuthUidPreview">pending...</span></div>
+          <div><span class="cb-text-muted">Config Status:</span> <span id="cloudConfigStatusPreview">checking...</span></div>
+        </div>
+
+        <div id="cloudSetupGuideBox" class="p-3 rounded-xl bg-nightindigo-900/80 border border-psychviolet-400/35 space-y-1.5 text-[11px] cb-text-muted">
+          <div class="font-semibold text-purple-200">Firebase Setup Checklist:</div>
+          <div>1. Enable <strong>Anonymous</strong> sign-in in Firebase Console &rarr; Authentication &rarr; Sign-in method.</div>
+          <div>2. Create <strong>Cloud Firestore</strong> and publish your <code>firestore.rules</code> for <code>cultibook_app/profiles</code> and <code>artifacts/{appId}/public/data/cultibook_vaults/{vaultId}</code>.</div>
         </div>
       </div>
 
@@ -1229,17 +1237,17 @@
     const DEFAULT_SYNC_ID = "cultibook-ec090-main";
     const APP_NAMESPACE = "cannalog-default";
 
-    // Embedded default Firebase configuration so new devices sync automatically
+    // Embedded Firebase configuration for cannalog-ec090
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBUjvIz11h4hdbxWVa7GSBb0kSzqQCO4aE",
       authDomain: "cannalog-ec090.firebaseapp.com",
       projectId: "cannalog-ec090",
       storageBucket: "cannalog-ec090.firebasestorage.app",
       messagingSenderId: "873347770334",
-      appId: "1:873347770334:web:68a796cdde4990a56f1f4f"
+      appId: "1:873347770334:web:68a796cdde4990a56f1f4f",
+      measurementId: "G-5H6Q4C9WCX"
     };
 
-    const STAGES = ["Seedling", "Vegetative", "Flowering", "Drying/Curing", "Harvested"];
     const STAGE_META = {
       "Seedling": {
         code: "S",
@@ -1286,15 +1294,15 @@
     const CAL_VIEWS = ["Day", "Week", "Month", "3M", "6M", "12M"];
 
     // Application State
-    let currentUser = null; // { handle, cleanHandle, salt, passHash, syncId }
+    let currentUser = null;
     let growData = createEmptyGrowData();
-    let cloudSettings = {
+    const cloudConfig = {
       enabled: true,
       syncId: DEFAULT_SYNC_ID,
       customConfigJson: ""
     };
 
-    let plantMode = "active"; // "active" | "harvested"
+    let plantMode = "active";
     let tentFilter = "ALL";
     let stageFilter = "ALL";
     let selectedPlantId = null;
@@ -1306,7 +1314,7 @@
     // Log Modal State
     let batchSelectedPlantIds = new Set();
     let selectedTrainingTags = new Set();
-    let sessionLocalPhotos = new Map(); // logId -> dataUrl for local session preview only
+    let sessionLocalPhotos = new Map();
 
     // Firebase Runtime State
     let fbApp = null;
@@ -1315,8 +1323,7 @@
     let fbUid = null;
     let vaultUnsubscribe = null;
     let pollIntervalId = null;
-    let lastPushHash = "";
-    let isSyncing = false;
+    let firebaseAuthBlocked = false;
     let confirmResolver = null;
 
     function createEmptyGrowData() {
@@ -1378,8 +1385,7 @@
       const a = parseIsoDate(startStr);
       const b = parseIsoDate(endStr);
       if (!a || !b) return null;
-      const ms = b.getTime() - a.getTime();
-      return Math.floor(ms / 86400000);
+      return Math.floor((b.getTime() - a.getTime()) / 86400000);
     }
 
     function cleanSlug(val) {
@@ -1409,8 +1415,7 @@
       const svpLeaf = 0.61078 * Math.exp((17.27 * leafTempC) / (leafTempC + 237.3));
       const svpAir = 0.61078 * Math.exp((17.27 * airTempC) / (airTempC + 237.3));
       const actualVp = svpAir * (h / 100);
-      const vpd = svpLeaf - actualVp;
-      return Number(Math.max(0, vpd).toFixed(2));
+      return Number(Math.max(0, svpLeaf - actualVp).toFixed(2));
     }
 
     // Salted SHA-256 Passcode Hashing
@@ -1421,6 +1426,22 @@
       return Array.from(new Uint8Array(buf))
         .map(b => b.toString(16).padStart(2, "0"))
         .join("");
+    }
+
+    // Recursively strip undefined properties & normalize nested objects/arrays before setDoc()
+    function sanitizeForFirestore(value) {
+      if (value === undefined) return null;
+      if (value === null || typeof value !== "object") return value;
+      if (Array.isArray(value)) {
+        return value.map(item => sanitizeForFirestore(item));
+      }
+      const clean = {};
+      for (const [key, val] of Object.entries(value)) {
+        if (val !== undefined) {
+          clean[key] = sanitizeForFirestore(val);
+        }
+      }
+      return clean;
     }
 
     // Last-write-wins merge by record ID using updatedAt timestamps
@@ -1513,10 +1534,12 @@
 
     // Theme Toggle
     window.toggleTheme = function () {
-      const html = document.documentElement;
-      html.classList.toggle("dark");
+      document.documentElement.classList.toggle("dark");
       if (growthChartInstance) {
-        renderAnalyticsChart();
+        renderAnalyticsChart(
+          (growData.plants || []).find(p => p.id === selectedPlantId),
+          (growData.logs || []).filter(l => l.plantId === selectedPlantId)
+        );
       }
     };
 
@@ -1563,10 +1586,19 @@
       return `vault_u_${cleanSlug(handle)}_${cleanSlug(syncId || DEFAULT_SYNC_ID)}`;
     }
 
+    function isFirebaseConfigConfigured(cfg) {
+      if (!cfg || typeof cfg !== "object") return false;
+      const key = String(cfg.apiKey || "").trim();
+      const proj = String(cfg.projectId || "").trim();
+      if (!key || !proj) return false;
+      if (key.includes("YOUR_FIREBASE_API_KEY") || key.includes("CultiBookDefaultKey")) return false;
+      return true;
+    }
+
     function getActiveFirebaseConfig() {
-      if (cloudSettings.customConfigJson && cloudSettings.customConfigJson.trim()) {
+      if (cloudConfig.customConfigJson && cloudConfig.customConfigJson.trim()) {
         try {
-          const parsed = JSON.parse(cloudSettings.customConfigJson);
+          const parsed = JSON.parse(cloudConfig.customConfigJson);
           if (parsed && parsed.projectId) return parsed;
         } catch (err) {
           console.warn("Invalid custom Firebase JSON, falling back to default:", err);
@@ -1576,12 +1608,21 @@
     }
 
     async function ensureFirebaseConnected() {
-      if (!cloudSettings.enabled) {
+      if (!cloudConfig.enabled) {
         updateSyncIndicator("offline", "Cloud Sync Off");
         return false;
       }
+      const cfg = getActiveFirebaseConfig();
+      if (!isFirebaseConfigConfigured(cfg)) {
+        updateSyncIndicator("idle", "Local Mode (Add API Key)");
+        return false;
+      }
+      if (firebaseAuthBlocked) {
+        updateSyncIndicator("error", "Auth Key Notice");
+        return false;
+      }
+
       try {
-        const cfg = getActiveFirebaseConfig();
         if (!fbApp) {
           fbApp = initializeApp(cfg);
           fbAuth = getAuth(fbApp);
@@ -1601,7 +1642,11 @@
         }
         return true;
       } catch (err) {
-        console.warn("Firebase auth/init notice:", err);
+        const msg = String(err?.message || err || "");
+        if (msg.includes("api-key-not-valid")) {
+          firebaseAuthBlocked = true;
+        }
+        console.warn("Firebase auth/init notice:", msg);
         updateSyncIndicator("error", "Local Only (Auth Notice)");
         return false;
       }
@@ -1611,7 +1656,7 @@
       const dot = document.getElementById("syncDot");
       const text = document.getElementById("syncStatusText");
       const badge = document.getElementById("syncIdBadge");
-      if (badge) badge.textContent = cloudSettings.syncId || DEFAULT_SYNC_ID;
+      if (badge) badge.textContent = cloudConfig.syncId || DEFAULT_SYNC_ID;
       if (text) text.textContent = label;
       if (dot) {
         dot.className = "w-2.5 h-2.5 rounded-full shrink-0";
@@ -1636,10 +1681,10 @@
           const existsIdx = localProfiles.findIndex(p => p.id === currentUser.cleanHandle);
           const rec = {
             id: currentUser.cleanHandle,
-            handle: currentUser.handle,
-            salt: currentUser.salt,
-            passHash: currentUser.passHash,
-            syncId: currentUser.syncId,
+            handle: String(currentUser.handle || ""),
+            salt: String(currentUser.salt || ""),
+            passHash: String(currentUser.passHash || ""),
+            syncId: String(currentUser.syncId || cloudConfig.syncId || DEFAULT_SYNC_ID),
             updatedAt: currentUser.updatedAt || nowIso()
           };
           if (existsIdx >= 0) {
@@ -1649,64 +1694,62 @@
           } else {
             localProfiles.push(rec);
           }
-          await setDoc(profRef, { profiles: localProfiles, updatedAt: nowIso() }, { merge: true });
+          const safeProfilePayload = sanitizeForFirestore({ profiles: localProfiles, updatedAt: nowIso() });
+          await setDoc(profRef, safeProfilePayload, { merge: true });
         }
       } catch (err) {
         console.warn("Profiles registry sync error:", err);
       }
     }
 
-    // Vault Live Listener & Sync
+    // Live Snapshot Listener + Periodic Fallback Polling
     async function attachVaultListener() {
       if (vaultUnsubscribe) {
         vaultUnsubscribe();
         vaultUnsubscribe = null;
       }
-      if (!currentUser || !cloudSettings.enabled) return;
+      if (pollIntervalId) {
+        clearInterval(pollIntervalId);
+        pollIntervalId = null;
+      }
+      if (!currentUser || !cloudConfig.enabled) return;
 
       const ok = await ensureFirebaseConnected();
       if (!ok || !fbDb) return;
 
-      const docId = getVaultDocId(currentUser.handle, cloudSettings.syncId);
+      const docId = getVaultDocId(currentUser.handle, cloudConfig.syncId);
       const vaultRef = doc(fbDb, "artifacts", APP_NAMESPACE, "public", "data", "cultibook_vaults", docId);
 
       vaultUnsubscribe = onSnapshot(
         vaultRef,
         snap => {
-          if (!snap.exists()) return;
-          const payload = snap.data();
-          if (!payload || !payload.data) return;
-          const serialized = JSON.stringify(payload.data);
-          if (serialized === lastPushHash) {
+          if (snap.exists() && snap.data()?.data) {
+            growData = mergeGrowData(growData, snap.data().data);
+            ensureSelectionValid();
+            renderAll();
             updateSyncIndicator("synced", "Synced");
-            return;
           }
-          growData = mergeGrowData(growData, payload.data);
-          ensureSelectionValid();
-          renderAll();
-          updateSyncIndicator("synced", "Live Synced");
         },
         err => {
-          console.warn("Vault onSnapshot error:", err);
-          updateSyncIndicator("error", "Listener Fallback");
+          console.warn("Vault onSnapshot listener error:", err);
+          updateSyncIndicator("error", "Listener Notice");
         }
       );
 
-      if (pollIntervalId) clearInterval(pollIntervalId);
       pollIntervalId = setInterval(() => {
-        if (currentUser && cloudSettings.enabled && !isSyncing) {
+        if (currentUser && cloudConfig.enabled && !firebaseAuthBlocked) {
           pullAndMergeVault(true);
         }
-      }, 25000);
+      }, 45000);
     }
 
     async function pullAndMergeVault(silent = false) {
-      if (!currentUser || !cloudSettings.enabled) return;
+      if (!currentUser || !cloudConfig.enabled) return;
       const ok = await ensureFirebaseConnected();
       if (!ok || !fbDb) return;
       try {
         if (!silent) updateSyncIndicator("syncing", "Pulling...");
-        const docId = getVaultDocId(currentUser.handle, cloudSettings.syncId);
+        const docId = getVaultDocId(currentUser.handle, cloudConfig.syncId);
         const vaultRef = doc(fbDb, "artifacts", APP_NAMESPACE, "public", "data", "cultibook_vaults", docId);
         const snap = await getDoc(vaultRef);
         if (snap.exists() && snap.data()?.data) {
@@ -1722,14 +1765,15 @@
     }
 
     async function pushVaultToCloud(silent = false) {
-      if (!currentUser || !cloudSettings.enabled) return;
+      if (!currentUser || !cloudConfig.enabled) return;
       const ok = await ensureFirebaseConnected();
       if (!ok || !fbDb) return;
       try {
-        isSyncing = true;
         if (!silent) updateSyncIndicator("syncing", "Syncing...");
         growData.updatedAt = nowIso();
-        const docId = getVaultDocId(currentUser.handle, cloudSettings.syncId);
+        const ownerHandleValue = String(currentUser?.cleanHandle || currentUser?.handle || "grower");
+        const activeSyncIdValue = String(cloudConfig?.syncId || currentUser?.syncId || DEFAULT_SYNC_ID);
+        const docId = getVaultDocId(ownerHandleValue, activeSyncIdValue);
         const vaultRef = doc(fbDb, "artifacts", APP_NAMESPACE, "public", "data", "cultibook_vaults", docId);
 
         const existingSnap = await getDoc(vaultRef);
@@ -1741,27 +1785,26 @@
           ...merged,
           logs: (merged.logs || []).map(sanitizeLogForCloud)
         };
-        lastPushHash = JSON.stringify(cleanPayload);
 
-        await setDoc(vaultRef, {
-          ownerHandle: currentUser.cleanHandle,
-          syncId: cloudSettings.syncId,
+        const safeDocPayload = sanitizeForFirestore({
+          ownerHandle: ownerHandleValue,
+          syncId: activeSyncIdValue,
           updatedAt: nowIso(),
           data: cleanPayload
         });
 
+        await setDoc(vaultRef, safeDocPayload);
         updateSyncIndicator("synced", "Synced");
         if (!silent) showToast("Synced with CultiBook Cloud");
       } catch (err) {
         console.warn("Vault push error:", err);
         updateSyncIndicator("error", "Sync Notice");
-      } finally {
-        isSyncing = false;
       }
     }
 
     window.syncNow = async function () {
       if (!currentUser) return;
+      firebaseAuthBlocked = false;
       await syncProfilesRegistry();
       await pullAndMergeVault(false);
       await pushVaultToCloud(false);
@@ -1771,7 +1814,7 @@
       growData.updatedAt = nowIso();
       ensureSelectionValid();
       renderAll();
-      if (pushCloud && cloudSettings.enabled && currentUser) {
+      if (pushCloud && cloudConfig.enabled && currentUser) {
         pushVaultToCloud(true);
       }
     }
@@ -1827,58 +1870,41 @@
         return;
       }
 
-      cloudSettings.enabled = true;
-      cloudSettings.syncId = syncIdRaw;
+      cloudConfig.enabled = true;
+      cloudConfig.syncId = syncIdRaw;
       await syncProfilesRegistry();
 
       const existingProfile = localProfiles.find(p => p.id === cleanHandle);
 
-      if (authMode === "create") {
-        if (existingProfile) {
-          const computed = await hashPasscode(passcode, existingProfile.salt);
-          if (computed !== existingProfile.passHash) {
-            errEl.textContent = "A profile with this handle already exists. Sign in with its passcode.";
-            errEl.classList.remove("hidden");
-            return;
-          }
-          currentUser = { ...existingProfile, syncId: syncIdRaw };
-        } else {
-          const salt = crypto.randomUUID().replace(/-/g, "").slice(0, 16);
-          const passHash = await hashPasscode(passcode, salt);
-          currentUser = {
-            id: cleanHandle,
-            handle: handleRaw,
-            cleanHandle,
-            salt,
-            passHash,
-            syncId: syncIdRaw,
-            updatedAt: nowIso()
-          };
-          await syncProfilesRegistry();
+      if (authMode === "create" && existingProfile) {
+        const computed = await hashPasscode(passcode, existingProfile.salt);
+        if (computed !== existingProfile.passHash) {
+          errEl.textContent = "A profile with this handle already exists. Sign in with its passcode.";
+          errEl.classList.remove("hidden");
+          return;
         }
+        currentUser = { ...existingProfile, handle: handleRaw, cleanHandle, syncId: syncIdRaw };
+      } else if (existingProfile) {
+        const computed = await hashPasscode(passcode, existingProfile.salt);
+        if (computed !== existingProfile.passHash) {
+          errEl.textContent = "Incorrect passcode for this Grower Handle.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        currentUser = { ...existingProfile, handle: handleRaw, cleanHandle, syncId: syncIdRaw };
       } else {
-        if (existingProfile) {
-          const computed = await hashPasscode(passcode, existingProfile.salt);
-          if (computed !== existingProfile.passHash) {
-            errEl.textContent = "Incorrect passcode for this Grower Handle.";
-            errEl.classList.remove("hidden");
-            return;
-          }
-          currentUser = { ...existingProfile, syncId: syncIdRaw };
-        } else {
-          const salt = crypto.randomUUID().replace(/-/g, "").slice(0, 16);
-          const passHash = await hashPasscode(passcode, salt);
-          currentUser = {
-            id: cleanHandle,
-            handle: handleRaw,
-            cleanHandle,
-            salt,
-            passHash,
-            syncId: syncIdRaw,
-            updatedAt: nowIso()
-          };
-          await syncProfilesRegistry();
-        }
+        const salt = crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+        const passHash = await hashPasscode(passcode, salt);
+        currentUser = {
+          id: cleanHandle,
+          handle: handleRaw,
+          cleanHandle,
+          salt,
+          passHash,
+          syncId: syncIdRaw,
+          updatedAt: nowIso()
+        };
+        await syncProfilesRegistry();
       }
 
       activateWorkspace();
@@ -1915,7 +1941,7 @@
     window.openProfileModal = function () {
       if (!currentUser) return;
       document.getElementById("profileModalHandle").textContent = `@${currentUser.cleanHandle}`;
-      document.getElementById("profileModalSyncId").textContent = cloudSettings.syncId;
+      document.getElementById("profileModalSyncId").textContent = cloudConfig.syncId;
       document.getElementById("newPasscodeInput").value = "";
       openModal("profileModal");
     };
@@ -1936,23 +1962,38 @@
     };
 
     // Cloud Sync Modal
+    window.refreshCloudPathPreview = function () {
+      const sId = document.getElementById("cloudSyncIdInput")?.value?.trim() || DEFAULT_SYNC_ID;
+      const pathEl = document.getElementById("cloudVaultPathPreview");
+      if (pathEl) {
+        pathEl.textContent = `artifacts/${APP_NAMESPACE}/public/data/cultibook_vaults/${getVaultDocId(currentUser?.handle || "grower", sId)}`;
+      }
+      const cfgEl = document.getElementById("cloudConfigStatusPreview");
+      if (cfgEl) {
+        const activeCfg = getActiveFirebaseConfig();
+        cfgEl.textContent = isFirebaseConfigConfigured(activeCfg)
+          ? `Configured (${activeCfg.projectId})`
+          : "Starter template (add API key)";
+      }
+    };
+
     window.openCloudSyncModal = function () {
-      document.getElementById("cloudEnabledCheckbox").checked = cloudSettings.enabled;
-      document.getElementById("cloudSyncIdInput").value = cloudSettings.syncId || DEFAULT_SYNC_ID;
-      document.getElementById("cloudConfigJsonInput").value = cloudSettings.customConfigJson || "";
-      document.getElementById("cloudVaultPathPreview").textContent =
-        `artifacts/${APP_NAMESPACE}/public/data/cultibook_vaults/${getVaultDocId(currentUser?.handle || "grower", document.getElementById("cloudSyncIdInput").value)}`;
+      document.getElementById("cloudEnabledCheckbox").checked = cloudConfig.enabled;
+      document.getElementById("cloudSyncIdInput").value = cloudConfig.syncId || DEFAULT_SYNC_ID;
+      document.getElementById("cloudConfigJsonInput").value = cloudConfig.customConfigJson || "";
       document.getElementById("cloudAuthUidPreview").textContent = fbUid || "pending...";
+      refreshCloudPathPreview();
       openModal("cloudSyncModal");
     };
 
     window.applyCloudSyncSettings = async function () {
-      cloudSettings.enabled = document.getElementById("cloudEnabledCheckbox").checked;
-      cloudSettings.syncId = document.getElementById("cloudSyncIdInput").value.trim() || DEFAULT_SYNC_ID;
-      cloudSettings.customConfigJson = document.getElementById("cloudConfigJsonInput").value.trim();
-      if (currentUser) currentUser.syncId = cloudSettings.syncId;
+      cloudConfig.enabled = document.getElementById("cloudEnabledCheckbox").checked;
+      cloudConfig.syncId = document.getElementById("cloudSyncIdInput").value.trim() || DEFAULT_SYNC_ID;
+      cloudConfig.customConfigJson = document.getElementById("cloudConfigJsonInput").value.trim();
+      if (currentUser) currentUser.syncId = cloudConfig.syncId;
+      firebaseAuthBlocked = false;
       closeModal("cloudSyncModal");
-      if (cloudSettings.enabled) {
+      if (cloudConfig.enabled) {
         await pullAndMergeVault(false);
         await attachVaultListener();
         await pushVaultToCloud(true);
@@ -1960,6 +2001,10 @@
         if (vaultUnsubscribe) {
           vaultUnsubscribe();
           vaultUnsubscribe = null;
+        }
+        if (pollIntervalId) {
+          clearInterval(pollIntervalId);
+          pollIntervalId = null;
         }
         updateSyncIndicator("offline", "Cloud Sync Off");
       }
@@ -2022,13 +2067,13 @@
       toggleMobileSidebar(false);
     };
 
-    // Plant Stage Day Calculation for a given dateStr
+    // Plant Stage Day Calculation (Past & Today Only)
     function getStageDayForDate(plant, dateStr) {
       if (!plant || !dateStr) return null;
       const today = todayStr();
       if (dateStr > today) return null;
 
-      if (plant.stage === "Harvested" || dateStr >= (plant.harvestDate || "9999-99-99")) {
+      if (plant.stage === "Harvested" || (plant.harvestDate && dateStr >= plant.harvestDate)) {
         const hStart = plant.harvestDate || plant.flowerStartDate || plant.vegStartDate || plant.startDate;
         const d = daysBetween(hStart, dateStr);
         if (d !== null && d >= 0) return { code: "H", day: d + 1, stage: "Harvested" };
@@ -2170,11 +2215,7 @@
         });
 
         if (matchingPlants.length > 0) {
-          dueItems.push({
-            routine: r,
-            dateStr,
-            plants: matchingPlants
-          });
+          dueItems.push({ routine: r, dateStr, plants: matchingPlants });
         }
       }
       return dueItems;
@@ -2270,7 +2311,7 @@
       }).join("");
     }
 
-    // Calendar Navigation & Rendering (1-Month Step on Prev/Next, Past & Today Only Highlights/Day Counts)
+    // Calendar Navigation (1-Month Step on Prev/Next) & Past/Today-Only Highlights
     window.setCalendarView = function (view) {
       calendarView = view;
       renderCalendar();
@@ -2335,8 +2376,7 @@
         const firstOfMonth = new Date(year, month, 1, 12, 0, 0);
         const startOffset = firstOfMonth.getDay();
         const gridStart = new Date(year, month, 1 - startOffset, 12, 0, 0);
-        const totalCells = 42;
-        renderWeekOrMonthView(container, formatDateStr(gridStart), totalCells, scopedPlants, today, month);
+        renderWeekOrMonthView(container, formatDateStr(gridStart), 42, scopedPlants, today, month);
       } else {
         const countMap = { "3M": 3, "6M": 6, "12M": 12 };
         const mCount = countMap[calendarView] || 3;
@@ -2364,8 +2404,7 @@
             stageStyle = STAGE_META[info.stage] || null;
           }
         } else {
-          const p0 = scopedPlants[0];
-          const info = getStageDayForDate(p0, dateStr);
+          const info = getStageDayForDate(scopedPlants[0], dateStr);
           if (info) {
             stageStyle = STAGE_META[info.stage] || null;
           }
@@ -2412,7 +2451,7 @@
         html += `<div class="flex items-center justify-between gap-1 flex-nowrap min-w-0">`;
         html += `<span class="text-[11px] font-mono font-bold ${isToday ? "text-mintglow-300" : ""}">${dayNum}</span>`;
         if (isPastOrToday && badgeText && stageStyle) {
-          html += `<span class="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold shrink-0" style="background:rgba(6,24,23,0.75);color:${stageStyle.color};border:1px solid ${stageStyle.cellBorder}">${escapeHtml(badgeText)}</span>`;
+          html += `<span class="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold shrink-0" style="background:rgba(6,24,23,0.78);color:${stageStyle.color};border:1px solid ${stageStyle.cellBorder}">${escapeHtml(badgeText)}</span>`;
         }
         html += `</div>`;
 
@@ -2426,7 +2465,7 @@
         for (const rItem of dueRoutines.slice(0, 2)) {
           html += `<button type="button" onclick="openCompleteRoutineModal('${escapeHtml(rItem.routine.id)}', '${escapeHtml(dStr)}')" class="w-full text-left px-1.5 py-0.5 rounded text-[10px] font-medium bg-psychviolet-500/25 hover:bg-psychviolet-500/40 text-purple-200 border border-psychviolet-400/40 truncate">✓ ${escapeHtml(rItem.routine.title)}</button>`;
         }
-        if (doneRoutines.length > 0 && dStr <= today) {
+        if (doneRoutines.length > 0 && isPastOrToday) {
           html += `<div class="px-1.5 py-0.5 rounded text-[10px] text-mintglow-300/80 truncate">✔ ${doneRoutines.length} done</div>`;
         }
 
@@ -2620,15 +2659,9 @@
       plant.stage = nextStage;
       plant.updatedAt = nowIso();
 
-      if (nextStage === "Vegetative" && !plant.vegStartDate) {
-        plant.vegStartDate = today;
-      } else if (nextStage === "Flowering" && !plant.flowerStartDate) {
-        plant.flowerStartDate = today;
-      } else if (nextStage === "Drying/Curing" && !plant.harvestDate) {
-        plant.harvestDate = today;
-      } else if (nextStage === "Harvested" && !plant.harvestDate) {
-        plant.harvestDate = today;
-      }
+      if (nextStage === "Vegetative" && !plant.vegStartDate) plant.vegStartDate = today;
+      else if (nextStage === "Flowering" && !plant.flowerStartDate) plant.flowerStartDate = today;
+      else if ((nextStage === "Drying/Curing" || nextStage === "Harvested") && !plant.harvestDate) plant.harvestDate = today;
 
       growData.logs = growData.logs || [];
       growData.logs.push({
@@ -2641,12 +2674,7 @@
         updatedAt: nowIso()
       });
 
-      if (nextStage === "Harvested") {
-        plantMode = "harvested";
-      } else {
-        plantMode = "active";
-      }
-
+      plantMode = nextStage === "Harvested" ? "harvested" : "active";
       persistAndRender(true);
       showToast(`${plant.name} moved to ${nextStage}`);
     };
@@ -2758,8 +2786,8 @@
 
       const sorted = [...logs].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
       const isDark = document.documentElement.classList.contains("dark");
-      const gridColor = isDark ? "rgba(56, 217, 150, 0.12)" : "rgba(11, 42, 40, 0.12)";
-      const tickColor = isDark ? "#98C2B4" : "#3D665F";
+      const gridColor = isDark ? "rgba(56, 217, 150, 0.14)" : "rgba(11, 42, 40, 0.14)";
+      const tickColor = isDark ? "#B8DDD0" : "#234740";
 
       if (chartMode === "height") {
         const pts = sorted.filter(l => l.height !== undefined && l.height !== "" && !isNaN(Number(l.height)));
@@ -2961,7 +2989,7 @@
       showToast("Plant deleted");
     };
 
-    // Log Modal: Batch Logging + Interactive Routine Completion Prompt
+    // Log Modal: Multi-Plant Batch Logging + Interactive Routine Completion Prompt
     function clearRoutineHighlights() {
       ["fieldWrapHeight", "fieldWrapTemp", "fieldWrapRh", "fieldWrapSolution", "fieldWrapTraining"].forEach(id => {
         const el = document.getElementById(id);
@@ -3010,7 +3038,7 @@
 
       const quickBar = document.getElementById("batchQuickSelectBar");
       const quickButtons = [
-        `<button type="button" onclick="batchSelectAll()" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-mintglow-400/20 text-mintglow-200 border border-mintglow-400/35">All Shown</button>`,
+        `<button type="button" onclick="batchSelectAll()" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-mintglow-400/20 text-mintglow-200 border border-mintglow-400/35">All Active</button>`,
         `<button type="button" onclick="batchSelectStage('Vegetative')" class="px-2 py-0.5 rounded text-[10px] font-medium cb-btn-secondary">All Veg</button>`,
         `<button type="button" onclick="batchSelectStage('Flowering')" class="px-2 py-0.5 rounded text-[10px] font-medium cb-btn-secondary">All Flower</button>`
       ];
@@ -3132,7 +3160,6 @@
       reader.onload = () => {
         const dataUrl = String(reader.result || "");
         document.getElementById("logPhotoUrl").value = dataUrl;
-        window._pendingUploadedDataUrl = dataUrl;
       };
       reader.readAsDataURL(file);
     };
@@ -3150,7 +3177,6 @@
       document.getElementById("logDate").value = prefillDate || todayStr();
       document.getElementById("logLeafVpdValue").textContent = "—";
       document.getElementById("logError").classList.add("hidden");
-      window._pendingUploadedDataUrl = "";
       selectedTrainingTags.clear();
       document.querySelectorAll(".training-tag-btn").forEach(btn => {
         btn.className = "training-tag-btn px-2.5 py-1 rounded-full text-xs border border-mintglow-400/30 cb-btn-secondary";
@@ -3186,6 +3212,46 @@
       if (duePlantIds.length > 0) {
         renderBatchSelector(duePlantIds);
       }
+    };
+
+    window.quickCompleteRoutineWithoutDetails = function () {
+      const routineId = document.getElementById("logRoutineId").value;
+      const routineDate = document.getElementById("logRoutineDate").value || document.getElementById("logDate").value || todayStr();
+      const routine = (growData.routines || []).find(r => r.id === routineId);
+      if (!routine) return;
+
+      const targetIds = batchSelectedPlantIds.size > 0
+        ? Array.from(batchSelectedPlantIds)
+        : (selectedPlantId ? [selectedPlantId] : []);
+
+      growData.logs = growData.logs || [];
+      for (const pid of targetIds) {
+        growData.logs.push({
+          id: `log_${crypto.randomUUID()}`,
+          plantId: pid,
+          date: routineDate,
+          activity: "Observation",
+          notes: `[Routine: ${routine.title}] Quick completed`,
+          batchCount: targetIds.length,
+          createdAt: nowIso(),
+          updatedAt: nowIso()
+        });
+      }
+
+      growData.completedRoutines = growData.completedRoutines || [];
+      if (!growData.completedRoutines.some(c => c.routineId === routineId && c.date === routineDate)) {
+        growData.completedRoutines.push({
+          id: `done_${routineId}_${routineDate}`,
+          routineId,
+          date: routineDate,
+          completedAt: nowIso(),
+          updatedAt: nowIso()
+        });
+      }
+
+      closeModal("logModal");
+      persistAndRender(true);
+      showToast(`Completed "${routine.title}"`);
     };
 
     window.openEditLogModal = function (logId) {
@@ -3261,9 +3327,7 @@
 
       const overrides = new Map();
       document.querySelectorAll("[data-plant-height-id]").forEach(inp => {
-        if (inp.value !== "") {
-          overrides.set(inp.getAttribute("data-plant-height-id"), inp.value);
-        }
+        if (inp.value !== "") overrides.set(inp.getAttribute("data-plant-height-id"), inp.value);
       });
 
       growData.logs = growData.logs || [];
@@ -3287,9 +3351,7 @@
             notes: notesVal,
             updatedAt: nowIso()
           };
-          if (photoUrlVal.startsWith("data:")) {
-            sessionLocalPhotos.set(updatedLog.id, photoUrlVal);
-          }
+          if (photoUrlVal.startsWith("data:")) sessionLocalPhotos.set(updatedLog.id, photoUrlVal);
           growData.logs[idx] = updatedLog;
         }
       } else {
@@ -3314,9 +3376,7 @@
             createdAt: nowIso(),
             updatedAt: nowIso()
           };
-          if (photoUrlVal.startsWith("data:")) {
-            sessionLocalPhotos.set(logId, photoUrlVal);
-          }
+          if (photoUrlVal.startsWith("data:")) sessionLocalPhotos.set(logId, photoUrlVal);
           growData.logs.push(newLog);
         }
       }
@@ -3324,8 +3384,7 @@
       if (routineId) {
         growData.completedRoutines = growData.completedRoutines || [];
         const doneDate = routineDate || dateVal || todayStr();
-        const exists = growData.completedRoutines.some(c => c.routineId === routineId && c.date === doneDate);
-        if (!exists) {
+        if (!growData.completedRoutines.some(c => c.routineId === routineId && c.date === doneDate)) {
           growData.completedRoutines.push({
             id: `done_${routineId}_${doneDate}`,
             routineId,
@@ -3456,7 +3515,8 @@
       const ruleType = document.getElementById("routineRuleType").value;
       const stages = Array.from(document.querySelectorAll(".routine-stage-cb:checked")).map(cb => cb.value);
 
-      const rObj = {
+      growData.routines = growData.routines || [];
+      growData.routines.push({
         id: `routine_${crypto.randomUUID()}`,
         title,
         ruleType,
@@ -3464,9 +3524,7 @@
         flowerDay: Number(document.getElementById("routineFlowerDay").value || 21),
         stages,
         updatedAt: nowIso()
-      };
-      growData.routines = growData.routines || [];
-      growData.routines.push(rObj);
+      });
       document.getElementById("routineTitle").value = "";
       renderRoutinesModalList();
       persistAndRender(true);
@@ -3565,7 +3623,7 @@
         app: "CultiBook",
         exportedAt: nowIso(),
         grower: currentUser?.cleanHandle || "grower",
-        syncId: cloudSettings.syncId,
+        syncId: cloudConfig.syncId,
         data: growData
       };
       const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
@@ -3815,15 +3873,15 @@
       const urlSync = params.get("sync");
       if (urlSync && urlSync.trim()) {
         const cleanedSync = urlSync.trim();
-        cloudSettings.enabled = true;
-        cloudSettings.syncId = cleanedSync;
+        cloudConfig.enabled = true;
+        cloudConfig.syncId = cleanedSync;
         const authSyncInput = document.getElementById("authSyncId");
         if (authSyncInput) authSyncInput.value = cleanedSync;
       }
 
       updateSyncIndicator("syncing", "Connecting...");
       await syncProfilesRegistry();
-      updateSyncIndicator("idle", `Ready (${cloudSettings.syncId})`);
+      updateSyncIndicator("idle", `Ready (${cloudConfig.syncId})`);
     });
   </script>
 </body>
