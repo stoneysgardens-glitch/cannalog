@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CultiBook — Botanical Cultivation &amp; Growth Ledger</title>
 
-  <!-- Sculpted Botanical Leaf-Crest & Tendril Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='16' y1='14' x2='80' y2='82' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%238EF7C8'/%3E%3Cstop offset='52%25' stop-color='%2338D996'/%3E%3Cstop offset='100%25' stop-color='%239B5DE5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='48' cy='48' r='43' fill='%230B2A28' stroke='url(%23g)' stroke-width='2.5'/%3E%3Cpath d='M18 50C13 33 23 19 37 16M78 50C83 33 73 19 59 16' stroke='url(%23g)' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3Cpath d='M48 18L43.5 36L48 56L52.5 36L48 18Z' fill='url(%23g)'/%3E%3Cpath d='M48 37L29 27L36 42L48 56L34 48L18 51L34 56L48 58L37 65L28 73L42 68L48 60L54 68L68 73L59 65L48 58L62 56L78 51L62 48L48 56L60 42L67 27L48 37Z' fill='url(%23g)'/%3E%3Cpath d='M48 58V85M48 58C45 67 41 74 37 82M48 58C51 67 55 74 59 82' stroke='url(%23g)' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <!-- Brand Image Favicon (cb-logo.png) -->
+  <link rel="icon" type="image/png" href="cb-logo.png" />
+  <link rel="apple-touch-icon" href="cb-logo.png" />
 
   <!-- Architectural Serif, UI Sans & Telemetry Mono Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -382,24 +383,24 @@
       <!-- Circular Leaf-Crest Emblem + Architectural Serif Dripping Wordmark -->
       <div class="relative flex flex-col items-center text-center mb-5">
         <div class="w-20 h-20 rounded-full bg-canopy-950 border border-mintglow-400/65 flex items-center justify-center shadow-lg shadow-psychviolet-500/25 mb-3">
-          <svg class="w-16 h-16" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="cbAuthCrestGrad" x1="16" y1="14" x2="80" y2="82" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#8EF7C8"/>
-                <stop offset="52%" stop-color="#38D996"/>
-                <stop offset="100%" stop-color="#9B5DE5"/>
-              </linearGradient>
-            </defs>
-            <circle cx="48" cy="48" r="43" stroke="url(#cbAuthCrestGrad)" stroke-width="2" stroke-opacity="0.85"/>
-            <circle cx="48" cy="48" r="39" stroke="#38D996" stroke-width="0.7" stroke-opacity="0.35" stroke-dasharray="3 3"/>
-            <path d="M18 50C13 33 23 19 37 16M78 50C83 33 73 19 59 16" stroke="url(#cbAuthCrestGrad)" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M48 18L43.5 36L48 56L52.5 36L48 18Z" fill="url(#cbAuthCrestGrad)"/>
-            <path d="M48 37L29 27L36 42L48 56L34 48L18 51L34 56L48 58L37 65L28 73L42 68L48 60L54 68L68 73L59 65L48 58L62 56L78 51L62 48L48 56L60 42L67 27L48 37Z" fill="url(#cbAuthCrestGrad)"/>
-            <path d="M48 58V85M48 58C45 67 41 74 37 82M48 58C51 67 55 74 59 82" stroke="url(#cbAuthCrestGrad)" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
+      <!-- Circular Brand Logo (cb-logo.png) + Dripping Wordmark (cb-text-logo.png) -->
+      <div class="relative flex flex-col items-center text-center mb-5">
+        <div class="w-24 h-24 rounded-full bg-canopy-950/90 border border-mintglow-400/65 flex items-center justify-center shadow-lg shadow-psychviolet-500/25 mb-2.5 overflow-hidden p-1">
+          <img
+            src="cb-logo.png"
+            alt="CultiBook Emblem"
+            onerror="this.onerror=null;this.src='https://placehold.co/160x160/0B2A28/38D996?text=CB';"
+            class="w-full h-full object-contain rounded-full"
+          />
         </div>
-        <h1 class="text-2xl sm:text-3xl cultibook-wordmark cultibook-dripping leading-tight">CULTIBOOK</h1>
-        <p class="text-xs cb-text-muted mt-1">Botanical Cultivation &amp; Growth Ledger • Isolated Grower Vaults</p>
+        <img
+          src="cb-text-logo.png"
+          alt="CULTIBOOK"
+          onerror="this.style.display='none';document.getElementById('authWordmarkFallback').classList.remove('hidden');"
+          class="h-14 sm:h-16 w-auto max-w-[270px] object-contain drop-shadow-[0_4px_14px_rgba(56,217,150,0.35)]"
+        />
+        <h1 id="authWordmarkFallback" class="hidden text-2xl sm:text-3xl cultibook-wordmark cultibook-dripping leading-tight">CULTIBOOK</h1>
+        <p class="text-xs cb-text-muted mt-1.5">Botanical Cultivation &amp; Growth Ledger • Isolated Grower Vaults</p>
       </div>
 
       <!-- Sign In / Create Profile Tabs -->
@@ -450,15 +451,22 @@
       <!-- Sidebar Brand Header -->
       <div class="p-4 border-b border-mintglow-400/20 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-full bg-canopy-950 border border-mintglow-400/60 flex items-center justify-center shrink-0">
-            <svg class="w-8 h-8" viewBox="0 0 96 96" fill="none">
-              <circle cx="48" cy="48" r="42" stroke="#38D996" stroke-width="2.5"/>
-              <path d="M48 18L43.5 36L48 56L52.5 36L48 18Z" fill="#38D996"/>
-              <path d="M48 37L29 27L36 42L48 56L34 48L18 51L34 56L48 58L37 65L28 73L42 68L48 60L54 68L68 73L59 65L48 58L62 56L78 51L62 48L48 56L60 42L67 27L48 37Z" fill="#9B5DE5"/>
-            </svg>
+          <div class="w-11 h-11 rounded-full bg-canopy-950 border border-mintglow-400/60 flex items-center justify-center shrink-0 overflow-hidden p-0.5">
+            <img
+              src="cb-logo.png"
+              alt="CultiBook Logo"
+              onerror="this.onerror=null;this.src='https://placehold.co/96x96/0B2A28/38D996?text=CB';"
+              class="w-full h-full object-contain rounded-full"
+            />
           </div>
           <div class="min-w-0">
-            <div class="text-sm font-bold cultibook-wordmark truncate">CULTIBOOK</div>
+            <img
+              src="cb-text-logo.png"
+              alt="CULTIBOOK"
+              onerror="this.style.display='none';document.getElementById('sidebarWordmarkFallback').classList.remove('hidden');"
+              class="h-7 w-auto max-w-[148px] object-contain"
+            />
+            <div id="sidebarWordmarkFallback" class="hidden text-sm font-bold cultibook-wordmark truncate">CULTIBOOK</div>
             <div id="sidebarGrowerHandle" class="text-[11px] font-mono text-mintglow-300 truncate">@grower</div>
           </div>
         </div>
@@ -569,7 +577,13 @@
           <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Open Navigation Menu" class="lg:hidden w-10 h-10 rounded-xl cb-btn-secondary flex items-center justify-center text-base shrink-0">☰</button>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 id="mainHeaderTitle" class="text-lg sm:text-2xl cultibook-wordmark cultibook-dripping">CULTIBOOK GARDEN</h2>
+              <img
+                src="cb-text-logo.png"
+                alt="CULTIBOOK"
+                onerror="this.style.display='none';document.getElementById('mainWordmarkFallback').classList.remove('hidden');"
+                class="h-9 sm:h-11 w-auto max-w-[220px] object-contain drop-shadow-[0_2px_10px_rgba(56,217,150,0.3)]"
+              />
+              <h2 id="mainWordmarkFallback" class="hidden text-lg sm:text-2xl cultibook-wordmark cultibook-dripping">CULTIBOOK GARDEN</h2>
               <span id="selectedPlantPill" class="hidden px-2.5 py-0.5 rounded-full text-xs font-medium bg-mintglow-400/15 text-mintglow-300 border border-mintglow-400/40 truncate"></span>
             </div>
             <p id="mainHeaderSubtitle" class="text-xs cb-text-muted mt-0.5 truncate">Track canopies, Leaf VPD, lineage, strain notes, feeding recipes, routines &amp; harvest yields.</p>
