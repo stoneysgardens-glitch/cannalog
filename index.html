@@ -568,11 +568,11 @@
     <!-- =================================================================== -->
     <main class="flex-1 min-w-0 p-4 sm:p-6 space-y-5 max-w-[1440px] w-full mx-auto">
 
-      <!-- Top Header Bar -->
-      <header class="relative cb-card cb-swirl-frame px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 overflow-hidden">
+      <!-- Floating Top Header Bar (Sticky on Mobile & Fullscreen Desktop) -->
+      <header class="sticky top-2 sm:top-3 z-30 cb-card cb-swirl-frame px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 overflow-hidden backdrop-blur-md bg-[#0B2A28]/90 dark:bg-[#0B2A28]/90 shadow-xl shadow-black/40">
         <div class="flex items-center gap-3 min-w-0">
           <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Open Navigation Menu" class="lg:hidden w-10 h-10 rounded-xl cb-btn-secondary flex items-center justify-center text-base shrink-0">☰</button>
-          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-canopy-950 border-2 border-mintglow-400/70 flex items-center justify-center shrink-0 overflow-hidden p-0.5 ring-1 ring-psychviolet-500/35 shadow-lg shadow-psychviolet-500/20 lg:hidden">
+          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-canopy-950 border-2 border-mintglow-400/70 flex items-center justify-center shrink-0 overflow-hidden p-0.5 ring-1 ring-psychviolet-500/35 shadow-lg shadow-psychviolet-500/20 lg:hidden">
             <img
               src="cb-logo.png"
               alt="CultiBook Emblem"
@@ -581,17 +581,17 @@
             />
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-3 flex-wrap">
+            <div class="flex items-center gap-2.5 flex-wrap">
               <img
                 src="cb-text-logo.png"
                 alt="CULTIBOOK"
                 onerror="this.style.display='none';document.getElementById('mainWordmarkFallback').classList.remove('hidden');"
-                class="h-14 sm:h-16 w-auto max-w-[310px] object-contain drop-shadow-[0_3px_14px_rgba(56,217,150,0.38)]"
+                class="h-11 sm:h-13 w-auto max-w-[260px] object-contain drop-shadow-[0_3px_14px_rgba(56,217,150,0.38)]"
               />
-              <h2 id="mainWordmarkFallback" class="hidden text-xl sm:text-2xl cultibook-wordmark cultibook-dripping">CULTIBOOK GARDEN</h2>
+              <h2 id="mainWordmarkFallback" class="hidden text-lg sm:text-xl cultibook-wordmark cultibook-dripping">CULTIBOOK GARDEN</h2>
               <span id="selectedPlantPill" class="hidden px-2.5 py-0.5 rounded-full text-xs font-medium bg-mintglow-400/15 text-mintglow-300 border border-mintglow-400/40 truncate"></span>
             </div>
-            <p id="mainHeaderSubtitle" class="text-xs cb-text-muted mt-0.5 truncate">Track canopies, Leaf VPD, lineage, strain notes, feeding recipes, routines &amp; harvest yields.</p>
+            <p id="mainHeaderSubtitle" class="text-[11px] sm:text-xs cb-text-muted mt-0.5 truncate">Track canopies, Leaf VPD, harvest windows, lineage, recipes &amp; routines.</p>
           </div>
         </div>
 
@@ -666,7 +666,19 @@
           </div>
         </div>
 
-        <!-- Stage Color Legend (Past & Today Only) -->
+        <!-- Quick Calendar Plant & Tent Filter Bar -->
+        <div class="p-2.5 rounded-xl bg-canopy-950/60 border border-mintglow-400/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-semibold uppercase tracking-wider cb-text-muted shrink-0">Calendar Scope:</span>
+            <select id="calPlantSelect" onchange="onCalendarPlantFilterChange()" class="cb-input text-xs py-1 px-2.5 min-w-[180px]"></select>
+            <div id="calQuickPlantPills" class="flex flex-wrap gap-1"></div>
+          </div>
+          <div class="text-[11px] cb-text-muted shrink-0">
+            <span class="inline-flex items-center gap-1 text-amber-300 font-medium">🌾 Est. Harvest Window</span> shown from Flower Flip (+56–70d or strain cycle)
+          </div>
+        </div>
+
+        <!-- Stage Color Legend (Past & Today Only) & Harvest Window Legend -->
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] cb-text-muted pb-1 border-b border-mintglow-400/15">
           <div class="flex flex-wrap items-center gap-3">
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#38D996]"></span>Seedling (S#)</span>
@@ -674,8 +686,9 @@
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#A855F7]"></span>Flowering (F#)</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>Dry/Cure (D#)</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F43F5E]"></span>Harvested (H#)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border border-dashed border-amber-400 bg-amber-400/20"></span>Est. Harvest Window</span>
           </div>
-          <span>Stage day counts &amp; highlights shown for today &amp; past dates only</span>
+          <span>Stage day counts shown for today &amp; past dates; harvest windows project ahead</span>
         </div>
 
         <!-- Calendar Content Container -->
@@ -868,6 +881,13 @@
           <div>
             <label class="block text-xs font-medium mb-1">Flower Flip Date</label>
             <input id="plantFlowerDate" type="date" class="w-full cb-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Flowering Window (Days Min – Max)</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="plantFlowerDaysMin" type="number" min="35" max="140" placeholder="56" title="Min flower days (default 56)" class="w-full cb-input" />
+              <input id="plantFlowerDaysMax" type="number" min="35" max="150" placeholder="70" title="Max flower days (default 70)" class="w-full cb-input" />
+            </div>
           </div>
         </div>
 
@@ -1687,6 +1707,7 @@
     let tentFilter = "ALL";
     let stageFilter = "ALL";
     let selectedPlantId = null;
+    let calendarPlantScope = "SELECTED"; // "SELECTED" | "ALL_FILTERED" | specific plantId
     window.selectedPlantId = selectedPlantId;
     let calendarView = "Month";
     let calendarAnchorDate = todayStr();
@@ -2791,6 +2812,57 @@
       return null;
     }
 
+    function parseStrainFlowerDaysRange(strainName) {
+      if (!strainName) return null;
+      const match = (growData.strains || []).find(
+        s => String(s.name || "").trim().toLowerCase() === String(strainName).trim().toLowerCase()
+      );
+      if (!match || !match.stretchWeeks) return null;
+      const text = String(match.stretchWeeks);
+      const wkMatch = text.match(/(\d+)\s*(?:[-–to]+\s*(\d+))?\s*w/i);
+      if (wkMatch) {
+        const w1 = Number(wkMatch[1]);
+        const w2 = wkMatch[2] ? Number(wkMatch[2]) : w1 + 1;
+        if (w1 >= 5 && w1 <= 20) {
+          return { minDays: w1 * 7, maxDays: Math.max(w1 * 7, w2 * 7) };
+        }
+      }
+      const dayMatch = text.match(/(\d{2,3})\s*(?:[-–to]+\s*(\d{2,3}))?\s*d/i);
+      if (dayMatch) {
+        const d1 = Number(dayMatch[1]);
+        const d2 = dayMatch[2] ? Number(dayMatch[2]) : d1 + 7;
+        return { minDays: d1, maxDays: Math.max(d1, d2) };
+      }
+      return null;
+    }
+
+    function getEstimatedHarvestWindow(plant) {
+      if (!plant || !plant.flowerStartDate) return null;
+      const strainRange = parseStrainFlowerDaysRange(plant.strain);
+      const minDays = Number(plant.flowerDaysMin) > 0
+        ? Number(plant.flowerDaysMin)
+        : (strainRange?.minDays || 56);
+      const maxDays = Number(plant.flowerDaysMax) >= minDays
+        ? Number(plant.flowerDaysMax)
+        : (strainRange?.maxDays || Math.max(minDays + 14, 70));
+
+      const startDate = addDays(plant.flowerStartDate, minDays);
+      const endDate = addDays(plant.flowerStartDate, maxDays);
+      const today = todayStr();
+      const daysUntilStart = daysBetween(today, startDate);
+      const daysUntilEnd = daysBetween(today, endDate);
+
+      return {
+        startDate,
+        endDate,
+        minDays,
+        maxDays,
+        daysUntilStart,
+        daysUntilEnd,
+        isInWindowNow: today >= startDate && today <= endDate
+      };
+    }
+
     function getActiveStageOnDate(plant, dateStr) {
       const info = getStageDayForDate(plant, dateStr);
       if (info) return info.stage;
@@ -2852,6 +2924,7 @@
         const tent = (growData.tents || []).find(t => normId(t.id) === normId(p.tentId));
         const resObj = getEffectivePlantReservoir(p);
         const meta = STAGE_META[p.stage] || STAGE_META.Seedling;
+        const estHarvest = p.stage !== "Harvested" ? getEstimatedHarvestWindow(p) : null;
 
         return `
           <button type="button" onclick="selectPlant('${escapeHtml(p.id)}')" class="w-full text-left p-2.5 rounded-xl border transition ${isSel ? "bg-canopy-800/90 border-mintglow-400 ring-1 ring-mintglow-400/50" : "cb-card"}">
@@ -2863,7 +2936,8 @@
               <span class="truncate">${escapeHtml(p.strain || p.stage)}</span>
               <span class="font-mono shrink-0">${ageDays}d</span>
             </div>
-            ${tent ? `<div class="flex items-center gap-1 mt-1 text-[10px] cb-text-muted truncate"><span class="w-2 h-2 rounded-full shrink-0" style="background:${escapeHtml(tent.color || "#38D996")}"></span>${escapeHtml(tent.name)}</div>` : ""}
+            ${estHarvest ? `<div class="flex items-center justify-between gap-1 mt-0.5 text-[10px] text-amber-300/95 font-mono truncate"><span>🌾 Est. Harvest: ${escapeHtml(estHarvest.startDate.slice(5))}–${escapeHtml(estHarvest.endDate.slice(5))}</span></div>` : ""}
+            ${tent ? `<div class="flex items-center gap-1 mt-0.5 text-[10px] cb-text-muted truncate"><span class="w-2 h-2 rounded-full shrink-0" style="background:${escapeHtml(tent.color || "#38D996")}"></span>${escapeHtml(tent.name)}</div>` : ""}
             ${resObj ? `<div class="flex items-center gap-1 mt-0.5 text-[10px] text-cyan-300/90 truncate">💧 ${escapeHtml(resObj.name)}</div>` : ""}
           </button>
         `;
@@ -3030,6 +3104,7 @@
             const metricPart = heightLog
               ? `${Number(heightLog.height)}in`
               : (pLogs[0]?.date ? `Log ${pLogs[0].date.slice(5)}` : "No logs");
+            const estHarv = p.stage !== "Harvested" ? getEstimatedHarvestWindow(p) : null;
 
             return `
               <button type="button" onclick="selectPlantFromTent('${escapeHtml(p.id)}')" class="w-full text-left px-2.5 py-1.5 rounded-lg border transition flex items-center justify-between gap-2 ${isSelected ? "bg-canopy-800/90 border-mintglow-400/70" : "bg-canopy-950/65 hover:bg-canopy-850/75 border-mintglow-400/15"}">
@@ -3037,7 +3112,7 @@
                   <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold shrink-0" style="background:${sMeta.cellBg};color:${sMeta.color};border:1px solid ${sMeta.cellBorder}">${escapeHtml(phaseCode)}</span>
                   <div class="min-w-0">
                     <div class="text-xs font-semibold truncate">${escapeHtml(p.name)}</div>
-                    <div class="text-[10px] cb-text-muted truncate">${escapeHtml(p.strain || p.stage)}</div>
+                    <div class="text-[10px] cb-text-muted truncate">${escapeHtml(p.strain || p.stage)}${estHarv ? ` • 🌾 ${escapeHtml(estHarv.startDate.slice(5))}–${escapeHtml(estHarv.endDate.slice(5))}` : ""}</div>
                   </div>
                 </div>
                 <span class="text-[10px] font-mono text-mintglow-300 shrink-0">${escapeHtml(metricPart)}</span>
@@ -3310,9 +3385,84 @@
       }).join("");
     }
 
+    window.onCalendarPlantFilterChange = function () {
+      const sel = document.getElementById("calPlantSelect");
+      if (!sel) return;
+      const val = sel.value;
+      calendarPlantScope = val;
+      if (val !== "SELECTED" && val !== "ALL_FILTERED" && val !== "ALL_ACTIVE") {
+        selectedPlantId = normId(val);
+        window.selectedPlantId = selectedPlantId;
+        renderSidebar();
+        renderTentOverview();
+        renderPlantDetail();
+      }
+      renderCalendar();
+    };
+
+    window.setCalendarQuickScope = function (scopeVal) {
+      calendarPlantScope = scopeVal;
+      if (scopeVal !== "SELECTED" && scopeVal !== "ALL_FILTERED" && scopeVal !== "ALL_ACTIVE") {
+        selectedPlantId = normId(scopeVal);
+        window.selectedPlantId = selectedPlantId;
+        renderSidebar();
+        renderTentOverview();
+        renderPlantDetail();
+      }
+      renderCalendar();
+    };
+
+    function renderCalendarPlantFilterControls() {
+      const sel = document.getElementById("calPlantSelect");
+      const pillsEl = document.getElementById("calQuickPlantPills");
+      if (!sel || !pillsEl) return;
+
+      const allPlants = growData.plants || [];
+      const activePlants = allPlants.filter(p => p.stage !== "Harvested");
+      const selectedPlant = allPlants.find(p => normId(p.id) === normId(selectedPlantId));
+
+      let optionsHtml = `
+        <option value="SELECTED">Selected Plant${selectedPlant ? ` (${escapeHtml(selectedPlant.name)})` : ""}</option>
+        <option value="ALL_ACTIVE">All Active Plants (${activePlants.length})</option>
+        <option value="ALL_FILTERED">Sidebar Filtered Group (${getFilteredPlants().length})</option>
+      `;
+      if (allPlants.length > 0) {
+        optionsHtml += `<optgroup label="Jump to Specific Plant">` +
+          allPlants.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.stage)})</option>`).join("") +
+          `</optgroup>`;
+      }
+      sel.innerHTML = optionsHtml;
+
+      const validOption = Array.from(sel.options).some(o => o.value === calendarPlantScope);
+      if (!validOption) calendarPlantScope = "SELECTED";
+      sel.value = calendarPlantScope;
+
+      const quickPills = [
+        { id: "SELECTED", label: selectedPlant ? `Selected: ${selectedPlant.name}` : "Selected Plant" },
+        { id: "ALL_ACTIVE", label: `All Active (${activePlants.length})` },
+        ...activePlants.slice(0, 6).map(p => ({ id: normId(p.id), label: p.name }))
+      ];
+
+      pillsEl.innerHTML = quickPills.map(item => {
+        const isActive = calendarPlantScope === item.id || (item.id !== "SELECTED" && item.id !== "ALL_ACTIVE" && calendarPlantScope === "SELECTED" && normId(selectedPlantId) === item.id);
+        return `<button type="button" onclick="setCalendarQuickScope('${escapeHtml(item.id)}')" class="px-2 py-0.5 rounded-full text-[11px] border transition ${isActive ? "bg-mintglow-400 text-canopy-950 font-semibold border-mintglow-400" : "cb-btn-secondary cb-text-muted"}">${escapeHtml(item.label)}</button>`;
+      }).join("");
+    }
+
     function getCalendarScopedPlants() {
+      const allPlants = growData.plants || [];
+      if (calendarPlantScope === "ALL_ACTIVE") {
+        return allPlants.filter(p => p.stage !== "Harvested");
+      }
+      if (calendarPlantScope === "ALL_FILTERED") {
+        return getFilteredPlants();
+      }
+      if (calendarPlantScope !== "SELECTED") {
+        const specific = allPlants.find(p => normId(p.id) === normId(calendarPlantScope));
+        if (specific) return [specific];
+      }
       if (selectedPlantId) {
-        const found = (growData.plants || []).find(p => normId(p.id) === normId(selectedPlantId));
+        const found = allPlants.find(p => normId(p.id) === normId(selectedPlantId));
         return found ? [found] : [];
       }
       return getFilteredPlants();
@@ -3320,14 +3470,17 @@
 
     function renderCalendar() {
       renderCalendarViewButtons();
+      renderCalendarPlantFilterControls();
       const scopedPlants = getCalendarScopedPlants();
       const scopeBadge = document.getElementById("calScopeBadge");
       const titleEl = document.getElementById("calPeriodTitle");
       const container = document.getElementById("calendarContainer");
       const today = todayStr();
 
-      if (selectedPlantId && scopedPlants.length === 1) {
-        scopeBadge.textContent = `Single Plant: ${scopedPlants[0].name}`;
+      if (scopedPlants.length === 1) {
+        scopeBadge.textContent = `Plant: ${scopedPlants[0].name}`;
+      } else if (calendarPlantScope === "ALL_ACTIVE") {
+        scopeBadge.textContent = `All Active Plants (${scopedPlants.length})`;
       } else {
         scopeBadge.textContent = `Filtered Group (${scopedPlants.length} plants)`;
       }
@@ -3387,14 +3540,27 @@
       }
 
       const milestones = [];
+      const harvestWindowPlants = [];
       for (const p of scopedPlants) {
         if (p.startDate === dateStr) milestones.push(`Start: ${p.name}`);
         if (p.vegStartDate === dateStr) milestones.push(`Veg: ${p.name}`);
         if (p.flowerStartDate === dateStr) milestones.push(`Flower: ${p.name}`);
         if (p.harvestDate === dateStr) milestones.push(`Harvest: ${p.name}`);
+
+        if (p.stage !== "Harvested") {
+          const hw = getEstimatedHarvestWindow(p);
+          if (hw && dateStr >= hw.startDate && dateStr <= hw.endDate) {
+            harvestWindowPlants.push({
+              plant: p,
+              isStart: dateStr === hw.startDate,
+              isEnd: dateStr === hw.endDate,
+              window: hw
+            });
+          }
+        }
       }
 
-      return { dayLogs, dueRoutines, doneRoutines, badgeText, stageStyle, milestones };
+      return { dayLogs, dueRoutines, doneRoutines, badgeText, stageStyle, milestones, harvestWindowPlants };
     }
 
     function renderWeekOrMonthView(container, startDateStr, cellCount, scopedPlants, today, activeMonthIdx = null) {
@@ -3412,11 +3578,13 @@
         const isCurrentMonth = activeMonthIdx === null || dt.getMonth() === activeMonthIdx;
         const isToday = dStr === today;
         const isPastOrToday = dStr <= today;
-        const { dayLogs, dueRoutines, doneRoutines, badgeText, stageStyle, milestones } = getDayItems(dStr, scopedPlants, today);
+        const { dayLogs, dueRoutines, doneRoutines, badgeText, stageStyle, milestones, harvestWindowPlants } = getDayItems(dStr, scopedPlants, today);
 
         let inlineStyle = "";
         if (isPastOrToday && stageStyle) {
           inlineStyle = `background-color:${stageStyle.cellBg};border-color:${stageStyle.cellBorder};`;
+        } else if (harvestWindowPlants.length > 0) {
+          inlineStyle = `background-color:rgba(245, 158, 11, 0.11);border:1px dashed rgba(251, 191, 36, 0.55);`;
         }
         if (isToday) {
           inlineStyle += `box-shadow: inset 0 0 0 1.5px #38D996;`;
@@ -3427,9 +3595,15 @@
         html += `<span class="text-[11px] font-mono font-bold ${isToday ? "text-mintglow-300" : ""}">${dayNum}</span>`;
         if (isPastOrToday && badgeText && stageStyle) {
           html += `<span class="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold shrink-0" style="background:rgba(6,24,23,0.78);color:${stageStyle.color};border:1px solid ${stageStyle.cellBorder}">${escapeHtml(badgeText)}</span>`;
+        } else if (harvestWindowPlants.length > 0) {
+          html += `<span class="px-1 py-0.2 rounded text-[9px] font-mono font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40 shrink-0">🌾</span>`;
         }
         html += `</div>`;
 
+        for (const hwItem of harvestWindowPlants.slice(0, 2)) {
+          const prefix = hwItem.isStart ? "🌾 Est. Start:" : hwItem.isEnd ? "🌾 Est. End:" : "🌾 Harvest Win:";
+          html += `<div class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/20 text-amber-200 border border-amber-400/35 truncate" title="Estimated Harvest Window (${hwItem.window.startDate} to ${hwItem.window.endDate})">${escapeHtml(prefix)} ${escapeHtml(hwItem.plant.name)}</div>`;
+        }
         for (const m of milestones.slice(0, 2)) {
           html += `<div class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-mintglow-400/20 text-mintglow-200 truncate">★ ${escapeHtml(m)}</div>`;
         }
@@ -3452,7 +3626,7 @@
     }
 
     function renderDayView(container, dStr, scopedPlants, today) {
-      const { dayLogs, dueRoutines, badgeText, stageStyle, milestones } = getDayItems(dStr, scopedPlants, today);
+      const { dayLogs, dueRoutines, badgeText, stageStyle, milestones, harvestWindowPlants } = getDayItems(dStr, scopedPlants, today);
       const isPastOrToday = dStr <= today;
 
       let html = `<div class="cb-card p-4 space-y-3" style="${isPastOrToday && stageStyle ? `background-color:${stageStyle.cellBg};border-color:${stageStyle.cellBorder};` : ""}">`;
@@ -3464,6 +3638,10 @@
       html += `</div>`;
       html += `<button type="button" onclick="openLogModal(selectedPlantId, '${escapeHtml(dStr)}')" class="px-3 py-1.5 text-xs cb-btn-primary">+ Log on This Day</button>`;
       html += `</div>`;
+
+      if (harvestWindowPlants.length > 0) {
+        html += `<div class="flex flex-wrap gap-1.5">${harvestWindowPlants.map(hw => `<span class="px-2.5 py-1 rounded-lg text-xs bg-amber-500/20 text-amber-200 border border-amber-400/40">🌾 Est. Harvest Window: ${escapeHtml(hw.plant.name)} (${escapeHtml(hw.window.startDate)} – ${escapeHtml(hw.window.endDate)})</span>`).join("")}</div>`;
+      }
 
       if (milestones.length > 0) {
         html += `<div class="flex flex-wrap gap-1.5">${milestones.map(m => `<span class="px-2 py-1 rounded-lg text-xs bg-mintglow-400/20 text-mintglow-200">★ ${escapeHtml(m)}</span>`).join("")}</div>`;
@@ -3524,21 +3702,24 @@
         for (let day = 1; day <= daysInMonth; day++) {
           const dStr = `${y}-${String(m + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
           const isPastOrToday = dStr <= today;
-          const { dayLogs, dueRoutines, badgeText, stageStyle } = getDayItems(dStr, scopedPlants, today);
+          const { dayLogs, dueRoutines, badgeText, stageStyle, harvestWindowPlants } = getDayItems(dStr, scopedPlants, today);
           const tipParts = [dStr];
           if (isPastOrToday && badgeText) tipParts.push(`Day ${badgeText}`);
+          if (harvestWindowPlants.length) tipParts.push(`Est. Harvest: ${harvestWindowPlants.map(h => h.plant.name).join(", ")}`);
           if (dayLogs.length) tipParts.push(`${dayLogs.length} log(s)`);
           if (dueRoutines.length) tipParts.push(`${dueRoutines.length} routine(s)`);
 
           let cellStyle = "";
           if (isPastOrToday && stageStyle) {
             cellStyle = `background:${stageStyle.cellBg};color:${stageStyle.color};border:1px solid ${stageStyle.cellBorder};`;
+          } else if (harvestWindowPlants.length > 0) {
+            cellStyle = `background:rgba(245, 158, 11, 0.16);color:#FCD34D;border:1px dashed rgba(251, 191, 36, 0.6);`;
           }
           if (dStr === today) {
             cellStyle += `outline:1.5px solid #38D996;`;
           }
 
-          html += `<button type="button" title="${escapeHtml(tipParts.join(" • "))}" onclick="calendarAnchorDate='${dStr}';setCalendarView('Day');" class="h-6 rounded flex items-center justify-center relative ${!isPastOrToday ? "cb-text-muted" : "font-semibold"}" style="${cellStyle}">${day}</button>`;
+          html += `<button type="button" title="${escapeHtml(tipParts.join(" • "))}" onclick="calendarAnchorDate='${dStr}';setCalendarView('Day');" class="h-6 rounded flex items-center justify-center relative ${!isPastOrToday && harvestWindowPlants.length === 0 ? "cb-text-muted" : "font-semibold"}" style="${cellStyle}">${day}</button>`;
         }
 
         html += `</div></div>`;
@@ -3582,6 +3763,7 @@
       const tent = (growData.tents || []).find(t => normId(t.id) === normId(plant.tentId));
       const resObj = getEffectivePlantReservoir(plant);
       const resStats = resObj ? getReservoirFillStats(resObj.id) : null;
+      const estHarvest = getEstimatedHarvestWindow(plant);
 
       nameEl.textContent = plant.name;
       stageBadge.textContent = plant.stage;
@@ -3623,9 +3805,16 @@
           <div class="text-[11px] cb-text-muted">Flower Flip</div>
           <div class="text-xs font-mono font-semibold mt-0.5">${escapeHtml(plant.flowerStartDate || "—")}</div>
         </div>
-        <div class="p-3 rounded-xl bg-canopy-950/65 border border-mintglow-400/20">
-          <div class="text-[11px] cb-text-muted">Harvest / Dry</div>
-          <div class="text-xs font-mono font-semibold mt-0.5">${escapeHtml(plant.harvestDate || "—")} ${plant.dryWeight ? `(${plant.dryWeight}${plant.weightUnit || "g"})` : ""}</div>
+        <div class="p-3 rounded-xl bg-canopy-950/65 border ${estHarvest && plant.stage !== "Harvested" ? "border-amber-400/40" : "border-mintglow-400/20"}">
+          <div class="text-[11px] cb-text-muted">${plant.harvestDate ? "Harvest / Dry" : "Est. Harvest Window"}</div>
+          <div class="text-xs font-mono font-semibold mt-0.5 ${!plant.harvestDate && estHarvest ? "text-amber-300" : ""}">
+            ${plant.harvestDate
+              ? `${escapeHtml(plant.harvestDate)} ${plant.dryWeight ? `(${plant.dryWeight}${plant.weightUnit || "g"})` : ""}`
+              : (estHarvest
+                ? `🌾 ${escapeHtml(estHarvest.startDate)} – ${escapeHtml(estHarvest.endDate)} (${estHarvest.minDays}–${estHarvest.maxDays}d)`
+                : "Set Flower Flip date")}
+          </div>
+          ${!plant.harvestDate && estHarvest ? `<div class="text-[10px] cb-text-muted mt-0.5">${estHarvest.isInWindowNow ? "In harvest window now" : (estHarvest.daysUntilStart > 0 ? `Starts in ${estHarvest.daysUntilStart}d` : `Window ended ${Math.abs(estHarvest.daysUntilEnd)}d ago`)}</div>` : ""}
         </div>
       `;
 
@@ -3975,6 +4164,8 @@
       if (!match) return;
       const notesEl = document.getElementById("plantNotes");
       const cureEl = document.getElementById("plantCureNotes");
+      const minDaysEl = document.getElementById("plantFlowerDaysMin");
+      const maxDaysEl = document.getElementById("plantFlowerDaysMax");
       const autoLine = [
         match.stretchWeeks ? `Stretch/Cycle: ${match.stretchWeeks}` : "",
         match.feedRange ? `Feed: ${match.feedRange}` : "",
@@ -3988,6 +4179,11 @@
       }
       if (cureEl && !cureEl.value.trim() && match.cureNotes) {
         cureEl.value = match.cureNotes;
+      }
+      const parsedDays = parseStrainFlowerDaysRange(match.name);
+      if (parsedDays) {
+        if (minDaysEl && !minDaysEl.value) minDaysEl.value = String(parsedDays.minDays);
+        if (maxDaysEl && !maxDaysEl.value) maxDaysEl.value = String(parsedDays.maxDays);
       }
     };
 
@@ -4024,6 +4220,8 @@
         document.getElementById("plantStartDate").value = p.startDate || todayStr();
         document.getElementById("plantVegDate").value = p.vegStartDate || "";
         document.getElementById("plantFlowerDate").value = p.flowerStartDate || "";
+        document.getElementById("plantFlowerDaysMin").value = p.flowerDaysMin ?? "";
+        document.getElementById("plantFlowerDaysMax").value = p.flowerDaysMax ?? "";
         document.getElementById("plantMedium").value = p.medium || "";
         document.getElementById("plantHarvestDate").value = p.harvestDate || "";
         document.getElementById("plantWetWeight").value = p.wetWeight ?? "";
@@ -4040,6 +4238,8 @@
         document.getElementById("plantStartDate").value = todayStr();
         document.getElementById("plantStage").value = "Seedling";
         document.getElementById("plantOriginType").value = "Seed";
+        document.getElementById("plantFlowerDaysMin").value = "";
+        document.getElementById("plantFlowerDaysMax").value = "";
         document.getElementById("plantWeightUnit").value = "g";
         delBtn.classList.add("hidden");
       }
@@ -4070,6 +4270,8 @@
         startDate: document.getElementById("plantStartDate").value || todayStr(),
         vegStartDate: document.getElementById("plantVegDate").value,
         flowerStartDate: document.getElementById("plantFlowerDate").value,
+        flowerDaysMin: document.getElementById("plantFlowerDaysMin").value,
+        flowerDaysMax: document.getElementById("plantFlowerDaysMax").value,
         medium: document.getElementById("plantMedium").value.trim(),
         harvestDate: document.getElementById("plantHarvestDate").value,
         wetWeight: document.getElementById("plantWetWeight").value,
