@@ -137,8 +137,14 @@ const ACTIONS = {
   plant:id => { ui.view = 'plants'; ui.plant = id; window.scrollTo(0, 0); },
   back:() => { ui.plant = null; },
   toggleHarvested:() => { ui.showHarvested = !ui.showHarvested; },
-  day:id => { ui.day = id; },
-  month:n => { const [y, m] = ui.month.split('-').map(Number); ui.month = fmt(new Date(y, m - 1 + Number(n), 1, 12)).slice(0, 7); ui.day = ui.month + '-01'; },
+  day:id => { ui.day = id; if (ui.span > 1) setTimeout(() => document.getElementById('dayinfo')?.scrollIntoView({ behavior:'smooth' })); },
+  month:n => {
+    if (n === '0') { ui.month = today().slice(0, 7); ui.day = today(); return; }
+    const [y, m] = ui.month.split('-').map(Number);
+    ui.month = fmt(new Date(y, m - 1 + Number(n), 1, 12)).slice(0, 7);
+    ui.day = ui.month + '-01';
+  },
+  span:n => { ui.span = Number(n); },
   done:id => { upsert('completedRoutines', { id:`done_${id}_${today()}`, routineId:id, date:today(), completedAt:new Date().toISOString() }); save(); },
   newLog:date => editLog({ date }),
   logPlant:id => editLog({ plantIds:[id] }),
@@ -159,6 +165,7 @@ document.addEventListener('click', e => {
   ACTIONS[b.dataset.act](b.dataset.id);
   render();
 });
+document.addEventListener('change', e => { if (e.target.id === 'calplant') { ui.calPlant = e.target.value; render(); } });
 document.getElementById('file').onchange = async e => {
   const file = e.target.files[0];
   e.target.value = '';

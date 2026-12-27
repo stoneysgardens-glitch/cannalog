@@ -1,5 +1,6 @@
 // Screens. Every value from your data goes through esc() before it reaches the page.
-const ui = { view:'home', plant:null, month:today().slice(0, 7), day:today(), showHarvested:false };
+const ui = { view:'home', plant:null, month:today().slice(0, 7), day:today(), span:1, calPlant:'', showHarvested:false };
+const PHASE = { Seedling:'#86efac', Vegetative:'#38bdf8', Flowering:'#c084fc', 'Drying/Curing':'#fbbf24', Harvested:'#fb7185' };
 const TABS = [['home','Home'],['calendar','Calendar'],['plants','Plants'],['water','Water'],['harvests','Harvests'],['more','More']];
 
 const btn = (act, label, id = '', cls = '') => `<button type="button" class="${cls}" data-act="${act}" data-id="${esc(id)}">${label}</button>`;
@@ -55,18 +56,34 @@ const VIEWS = {
       <section class="card"><h2>Recent logs</h2><div class="list">${[...db.logs].sort(newestFirst).slice(0, 5).map(l => logItem(l, true)).join('') || '<div class="mute">No logs yet.</div>'}</div></section></div>`;
   },
   calendar() {
-    const [y, m] = ui.month.split('-').map(Number), first = new Date(y, m - 1, 1, 12), count = new Date(y, m, 0).getDate();
-    const cells = Array(first.getDay()).fill('<span></span>');
-    for (let d = 1; d <= count; d++) {
-      const date = `${ui.month}-${String(d).padStart(2, '0')}`, n = db.logs.filter(l => l.date === date).length;
-      cells.push(`<button type="button" data-act="day" data-id="${date}" aria-pressed="${date === ui.day}" aria-label="${nice(date)}, ${n} logs" style="${date === today() ? 'border-color:var(--violet)' : ''}">${d}<small>${n ? '●' : ''}</small></button>`);
-    }
-    const logs = db.logs.filter(l => l.date === ui.day).sort(newestFirst);
-    return `${head(first.toLocaleDateString(undefined, { month:'long', year:'numeric' }), btn('month', '‹', '-1') + btn('month', '›', '1'))}
-      <div class="grid"><section class="card"><div class="cal mute">${'SMTWTFS'.split('').map(x => `<span>${x}</span>`).join('')}</div><div class="cal">${cells.join('')}</div></section>
-      <section class="card"><div class="row between"><h2>${nice(ui.day)}</h2>${btn('newLog', '+ Log', ui.day)}</div>
+    const [y, m] = ui.month.split('-').map(Number);
+    const chosen = byId('plants', ui.calPlant);
+    const plants = chosen ? [chosen] : db.plants;
+    const logged = new Set(db.logs.filter(l => !chosen || l.plantId === chosen.id).map(l => l.date));
+    // Longer views end on the chosen month, so they look back over the grow.
+    const months = Array.from({ length:ui.span }, (_, i) => new Date(y, m - ui.span + i, 1, 12));
+    const month = first => {
+      const key = fmt(first).slice(0, 7), count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+      const cells = Array(first.getDay()).fill('<span></span>');
+      for (let d = 1; d <= count; d++) {
+        const date = `${key}-${String(d).padStart(2, '0')}`;
+        const found = STAGES.filter(s => plants.some(p => phaseOn(p, date) === s));
+        const fill = found.length ? `background:linear-gradient(90deg,${found.map((s, i) => `${PHASE[s]} ${i / found.length * 100}% ${(i + 1) / found.length * 100}%`).join(',')})` : '';
+        cells.push(`<button type="button" class="${found.length ? 'phase' : ''}${date === today() ? ' today' : ''}" data-act="day" data-id="${date}" aria-pressed="${date === ui.day}" aria-label="${nice(date)}${found.length ? ', ' + found.join(' and ') : ''}${logged.has(date) ? ', has logs' : ''}" style="${fill}">${d}<small>${logged.has(date) ? '●' : ''}</small></button>`);
+      }
+      return `<section class="card"><h3>${first.toLocaleDateString(undefined, { month:'long', year:'numeric' })}</h3><div class="cal mute">${'SMTWTFS'.split('').map(x => `<span>${x}</span>`).join('')}</div><div class="cal">${cells.join('')}</div></section>`;
+    };
+    const logs = db.logs.filter(l => l.date === ui.day && (!chosen || l.plantId === chosen.id)).sort(newestFirst);
+    const phases = plants.map(p => ({ p, s:phaseOn(p, ui.day) })).filter(x => x.s);
+    return `${head('Calendar', btn('month', '‹', String(-ui.span)) + btn('month', 'Today', '0') + btn('month', '›', String(ui.span)))}
+      <div class="row">${[1, 3, 6, 12].map(n => `<button type="button" data-act="span" data-id="${n}" aria-pressed="${ui.span === n}">${n} mo</button>`).join('')}</div>
+      <label class="field">Show<select id="calplant"><option value="">All plants</option>${db.plants.map(p => `<option value="${esc(p.id)}" ${p.id === ui.calPlant ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <div class="row mute">${STAGES.map(s => `<span><span class="dot" style="background:${PHASE[s]}"></span> ${s}</span>`).join('')}<span>● Logged</span></div>
+      <div class="months${ui.span > 1 ? ' many' : ''}">${months.map(month).join('')}</div>
+      <section class="card" id="dayinfo"><div class="row between"><h2>${nice(ui.day)}</h2>${btn('newLog', '+ Log', ui.day)}</div>
+      <div class="list">${phases.map(x => `<div class="item"><div>${esc(x.p.name)}</div><span class="tag"><span class="dot" style="background:${PHASE[x.s]}"></span> ${x.s}</span></div>`).join('') || '<div class="mute">No plants were growing on this day.</div>'}</div>
       ${ui.day === today() ? `<h3>Due</h3><div class="list">${dueList(ui.day)}</div>` : ''}
-      <div class="list">${logs.map(l => logItem(l, true)).join('') || '<div class="mute">No logs on this day.</div>'}</div></section></div>`;
+      <h3>Logs</h3><div class="list">${logs.map(l => logItem(l, true)).join('') || '<div class="mute">No logs on this day.</div>'}</div></section>`;
   },
   plants() {
     const p = ui.plant && byId('plants', ui.plant);

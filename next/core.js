@@ -100,6 +100,17 @@ function stageInfo(p, date = today()) {
   if (p.vegStartDate && date >= p.vegStartDate) return since(p.vegStartDate, 'Vegetative');
   return since(p.startDate, 'Seedling');
 }
+// The phase a plant was in on a given day, for calendar history. Null outside its grow.
+function phaseOn(p, date) {
+  if (!p.startDate || date < p.startDate || date > today()) return null;
+  if (p.harvestDate && date >= p.harvestDate) {
+    if (date === p.harvestDate) return 'Harvested';
+    return p.stage === 'Drying/Curing' ? 'Drying/Curing' : null;
+  }
+  if (p.flowerStartDate && date >= p.flowerStartDate) return 'Flowering';
+  if (p.vegStartDate && date >= p.vegStartDate) return 'Vegetative';
+  return 'Seedling';
+}
 function harvestWindow(p) {
   if (!p.flowerStartDate || p.stage !== 'Flowering') return null;
   const min = Number(p.flowerDaysMin) > 0 ? Number(p.flowerDaysMin) : 56;

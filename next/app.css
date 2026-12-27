@@ -40,8 +40,14 @@ button:hover{background:rgba(255,255,255,.14)}button:active{transform:scale(.97)
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .cal button{padding:0;border-radius:12px;min-height:48px;line-height:1.1}
-.cal button[aria-pressed=true]{background:rgba(124,245,196,.22);border-color:var(--mint)}
-.cal small{display:block;height:8px;color:var(--mint);font-size:9px}
+.cal small{display:block;height:8px;color:inherit;font-size:9px}
+.cal button.phase{color:#061016;border-color:transparent}
+.cal button.today{border:2px solid #fff}
+.cal button[aria-pressed=true]{outline:3px solid #fff;outline-offset:-3px}
+button[aria-pressed=true]:not(.cal button){border-color:var(--mint);color:var(--mint)}
+.months{display:grid;grid-template-columns:minmax(0,560px);gap:14px}
+.months.many{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.many .card{padding:12px;gap:8px}.many .cal{gap:2px}.many .cal button{min-height:36px;border-radius:8px;font-size:12px}
 label.field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mute);min-width:0}
 input,select,textarea{width:100%;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#0a1821;padding:8px 12px;font-size:16px}
 input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--mint);flex:none}
