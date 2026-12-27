@@ -10,10 +10,12 @@ const empty = text => `<div class="card mute">${text}</div>`;
 function chart(points, unit, label) {
   if (points.length < 2) return `<div class="mute">Log ${label.toLowerCase()} on two days to see a trend.</div>`;
   const ys = points.map(p => p.y), lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
-  const x0 = parseDay(points[0].x), width = parseDay(points[points.length - 1].x) - x0 || 1;
-  const d = points.map((p, i) => `${i ? 'L' : 'M'}${(4 + 312 * (parseDay(p.x) - x0) / width).toFixed(1)} ${(92 - 80 * (p.y - lo) / span).toFixed(1)}`).join('');
+  const at = x => typeof x === 'number' ? x * 1000 : parseDay(x);
+  const tick = x => typeof x === 'number' ? new Date(x * 1000).toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' }) : nice(x);
+  const x0 = at(points[0].x), width = at(points[points.length - 1].x) - x0 || 1;
+  const d = points.map((p, i) => `${i ? 'L' : 'M'}${(4 + 312 * (at(p.x) - x0) / width).toFixed(1)} ${(92 - 80 * (p.y - lo) / span).toFixed(1)}`).join('');
   return `<svg class="chart" viewBox="0 0 320 100" preserveAspectRatio="none" role="img" aria-label="${label} from ${lo} to ${hi} ${unit}"><path d="${d}" fill="none" stroke="#7cf5c4" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
-  <div class="row between mute"><span>${nice(points[0].x)}</span><span>${lo}–${hi} ${unit}</span><span>${nice(points[points.length - 1].x)}</span></div>`;
+  <div class="row between mute"><span>${tick(points[0].x)}</span><span>${lo}–${hi} ${unit}</span><span>${tick(points[points.length - 1].x)}</span></div>`;
 }
 // One point per day (the newest entry of that day).
 function series(logs, value) {
@@ -22,8 +24,16 @@ function series(logs, value) {
   return [...days].map(([x, y]) => ({ x, y })).sort((a, b) => a.x.localeCompare(b.x));
 }
 
+function liveBlock(feed, last) {
+  const mins = Math.max(0, Math.round((Date.now() / 1000 - last[0]) / 60));
+  const age = mins < 60 ? `${mins} min ago` : `${Math.floor(mins / 60)} h ago`;
+  return `<div class="${mins > 90 ? 'warn' : 'mute'}">From your controller, ${age}</div>
+    <h3>Temperature, last 24 h</h3>${chart(feed.map(p => ({ x:p[0], y:p[1] })), '°F', 'Temperature')}
+    <h3>Humidity, last 24 h</h3>${chart(feed.map(p => ({ x:p[0], y:p[2] })), '%', 'Humidity')}`;
+}
 function tentCard(t) {
-  const r = tentReading(t.id), plants = db.plants.filter(p => p.tentId === t.id && p.stage !== 'Harvested');
+  const feed = (window.readings?.[t.id] || []).filter(p => p[0] > Date.now() / 1000 - 86400), last = feed.at(-1);
+  const r = last ? { date:fmt(new Date(last[0] * 1000)), temp:last[1], rh:last[2], vpd:leafVpd(last[1], last[2]) } : tentReading(t.id), plants = db.plants.filter(p => p.tentId === t.id && p.stage !== 'Harvested');
   const alerts = r ? tentAlerts(t, r) : [], hasTargets = [t.tempMin, t.tempMax, t.vpdMin, t.vpdMax].some(v => num(v) !== null);
   const c = alerts.length ? 'var(--amber)' : 'var(--mint)';
   return `<section class="card">
@@ -31,7 +41,7 @@ function tentCard(t) {
     ${r ? `<div class="ringwrap"><div class="ring" style="--p:${Math.min(100, (r.vpd || 0) / 2 * 100)};--c:${c}"><div><span class="big">${r.vpd ?? '—'}</span><span class="mute">VPD kPa</span></div></div>
       <div><div class="big">${r.temp ?? '—'}°F</div><div class="mute">Temperature</div></div><div><div class="big">${r.rh ?? '—'}%</div><div class="mute">Humidity</div></div></div>
       ${alerts.map(a => `<div class="warn">! ${esc(a)}</div>`).join('') || (hasTargets ? '<div class="ok">✓ Within your targets</div>' : '<div class="mute">No targets set for this tent.</div>')}
-      <div class="mute">Last reading logged ${nice(r.date)}</div>` : '<div class="mute">No temperature or humidity logged yet.</div>'}
+      ${last ? liveBlock(feed, last) : `<div class="mute">Last reading logged ${nice(r.date)}</div>`}` : '<div class="mute">No temperature or humidity logged yet.</div>'}
     <div class="list">${plants.map(p => { const s = stageInfo(p); return `<div class="item"><div>${esc(p.name)}<div class="mute">${s ? `${esc(s.stage)}, day ${s.day}` : esc(p.stage)}</div></div>${btn('plant', 'Open', p.id)}</div>`; }).join('') || '<div class="mute">No plants in this tent.</div>'}</div>
     ${plants.length ? btn('logTent', '+ Log this tent', t.id) : ''}
   </section>`;

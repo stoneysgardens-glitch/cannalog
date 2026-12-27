@@ -58,8 +58,28 @@ function receive(snap) {
   db = merged;
   keepLocal();
   if (!same(merged, remote)) soon(); else if (!pending) show('Synced');
+  watchReadings();
   if (changed) render();
 }
+
+// Controller readings, kept in one document per tent per day (UTC).
+let feeds = [], feedKey = '';
+function watchReadings() {
+  const days = [1, 0].map(n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10));
+  const tents = user ? db.tents.map(t => t.id) : [];
+  const key = user ? `${user.uid} ${tents} ${days}` : '';
+  if (key === feedKey) return;
+  feedKey = key;
+  feeds.forEach(off => off());
+  const got = {};
+  window.readings = {};
+  feeds = tents.flatMap(tent => days.map(day => F.onSnapshot(F.doc(store, 'cultibook_users', user.uid, 'readings', `${tent}_${day}`), snap => {
+    try { got[`${tent}_${day}`] = snap.exists() ? JSON.parse(snap.data().points) : []; } catch (e) { return; }
+    window.readings[tent] = days.flatMap(d => got[`${tent}_${d}`] || []);
+    if (ui.view === 'home') render();
+  }, () => { /* no access yet: the tent card keeps showing logged readings */ })));
+}
+setInterval(() => { watchReadings(); if (user && ui.view === 'home') render(); }, 60000);
 
 A.onAuthStateChanged(auth, next => {
   stop?.();
@@ -72,6 +92,7 @@ A.onAuthStateChanged(auth, next => {
     ref = F.doc(store, 'cultibook_users', user.uid);
     stop = F.onSnapshot(ref, receive, e => show(e.code === 'permission-denied' ? 'Not syncing: the database rules are blocking this account' : 'Waiting to sync'));
   }
+  watchReadings();
   render();
 });
 
@@ -115,6 +136,7 @@ document.addEventListener('click', async e => {
   clearTimeout(timer);
   if (pending && !(await push())) { toast('Some changes have not synced yet, so you are still signed in.'); return; }
   stop?.(); ref = null;
+  feeds.forEach(off => off()); feeds = []; feedKey = ''; window.readings = {};
   clearLocal();
   await A.signOut(auth);
 });
