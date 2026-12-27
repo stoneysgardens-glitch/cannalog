@@ -62,6 +62,26 @@ function receive(snap) {
   if (changed) render();
 }
 
+// Readings for one day picked on the calendar, in this device's time zone.
+const asked = new Map();
+window.dayReadings = {};
+window.loadDay = async date => {
+  if (!user || date > fmt(new Date()) || Date.now() - (asked.get(date) || 0) < (date === fmt(new Date()) ? 6e5 : 864e5)) return;
+  asked.set(date, Date.now());
+  const [y, m, d] = date.split('-').map(Number), owner = user.uid;
+  const days = [-1, 0, 1].map(n => new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10));
+  const got = {};
+  try {
+    for (const tent of db.tents.map(t => t.id)) {
+      const snaps = await Promise.all(days.map(day => F.getDoc(F.doc(store, 'cultibook_users', owner, 'readings', `${tent}_${day}`))));
+      got[tent] = snaps.flatMap(s => s.exists() ? JSON.parse(s.data().points) : []).filter(p => fmt(new Date(p[0] * 1000)) === date);
+    }
+  } catch (e) { asked.delete(date); return; }
+  if (user?.uid !== owner) return;
+  window.dayReadings[date] = got;
+  if (ui.view === 'calendar') render();
+};
+
 // Controller readings, kept in one document per tent per day (UTC).
 let feeds = [], feedKey = '';
 function watchReadings() {
@@ -136,6 +156,7 @@ document.addEventListener('click', async e => {
   clearTimeout(timer);
   if (pending && !(await push())) { toast('Some changes have not synced yet, so you are still signed in.'); return; }
   stop?.(); ref = null;
+  asked.clear(); window.dayReadings = {};
   feeds.forEach(off => off()); feeds = []; feedKey = ''; window.readings = {};
   clearLocal();
   await A.signOut(auth);

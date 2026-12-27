@@ -74,9 +74,9 @@ function editRecord(kind, id) {
 }
 
 const LOG_FIELDS = [['date','Date','date'],['activity','Activity','select',ACTIVITIES],['height','Height (in)','number'],['temp','Temp (°F)','number'],['rh','Humidity (%)','number'],['ph','pH','number'],['ec','EC','number'],['reservoirId','Reservoir fill','select',[]],['reservoirVolume','Fill volume'],['tags','Training tags (comma separated)'],['notes','Notes','area']];
-function editLog({ id, plantIds = [], date = today(), reservoirId = '' } = {}) {
+function editLog({ id, plantIds = [], date = today(), reservoirId = '', activity:preset } = {}) {
   const old = id && byId('logs', id);
-  const start = old ? { ...old, activity:activity(old), temp:logTemp(old) ?? '' } : { date, activity:reservoirId ? 'Feeding / Watering' : 'Observation', reservoirId };
+  const start = old ? { ...old, activity:activity(old), temp:logTemp(old) ?? '' } : { date, activity:preset || (reservoirId ? 'Feeding / Watering' : 'Observation'), reservoirId };
   start.tags = (start.trainingTags || []).join(', ');
   const fields = LOG_FIELDS.map(f => f[0] === 'reservoirId' ? [f[0], f[1], f[2], pick('reservoirs')] : f);
   const plants = activePlants();
@@ -132,19 +132,33 @@ function csv() {
   return rows.map(r => r.map(cell).join(',')).join('\n');
 }
 
+// On a phone the day details sit under the calendar, so bring them into view.
+const showDay = () => { if (innerWidth < 900) setTimeout(() => document.getElementById('dayinfo')?.scrollIntoView({ behavior:'smooth', block:'nearest' })); };
+
 const ACTIONS = {
   tab:id => { ui.view = id; ui.plant = null; window.scrollTo(0, 0); },
   plant:id => { ui.view = 'plants'; ui.plant = id; window.scrollTo(0, 0); },
   back:() => { ui.plant = null; },
   toggleHarvested:() => { ui.showHarvested = !ui.showHarvested; },
-  day:id => { ui.day = id; if (ui.span > 1) setTimeout(() => document.getElementById('dayinfo')?.scrollIntoView({ behavior:'smooth' })); },
+  day:id => { ui.day = id; showDay(); },
+  goDay:id => { ui.day = id; ui.month = id.slice(0, 7); showDay(); },
+  stepDay:n => { ui.day = addDays(ui.day, Number(n)); ui.month = ui.day.slice(0, 7); },
   month:n => {
     if (n === '0') { ui.month = today().slice(0, 7); ui.day = today(); return; }
     const [y, m] = ui.month.split('-').map(Number);
     ui.month = fmt(new Date(y, m - 1 + Number(n), 1, 12)).slice(0, 7);
-    ui.day = ui.month + '-01';
+    ui.day = ui.month === today().slice(0, 7) ? today() : ui.month + '-01';
   },
-  span:n => { ui.span = Number(n); },
+  calView:id => { ui.calView = id; },
+  kpi:id => { ui.kpi = ui.kpi === id ? '' : id; },
+  metric:id => { ui.metric = id; },
+  tentTab:id => { ui.tent = id; },
+  openDay:date => { ui.view = 'calendar'; ui.day = date; ui.month = date.slice(0, 7); ui.calView = 'month'; ui.calFilter = ''; window.scrollTo(0, 0); },
+  quick:kind => {
+    const tent = byId('tents', ui.tent) || db.tents[0];
+    editLog({ plantIds:activePlants().filter(p => p.tentId === tent.id).map(p => p.id), activity:kind === 'Water' ? 'Feeding / Watering' : 'Observation' });
+    sheet.querySelector(`[name=${{ Water:'ph', Height:'height', Note:'notes' }[kind]}]`)?.focus();
+  },
   done:id => { upsert('completedRoutines', { id:`done_${id}_${today()}`, routineId:id, date:today(), completedAt:new Date().toISOString() }); save(); },
   newLog:date => editLog({ date }),
   logPlant:id => editLog({ plantIds:[id] }),
@@ -165,7 +179,24 @@ document.addEventListener('click', e => {
   ACTIONS[b.dataset.act](b.dataset.id);
   render();
 });
-document.addEventListener('change', e => { if (e.target.id === 'calplant') { ui.calPlant = e.target.value; render(); } });
+document.addEventListener('change', e => { if (e.target.id === 'calfilter') { ui.calFilter = e.target.value; render(); } });
+document.addEventListener('click', e => {
+  const track = e.target.closest('.track');
+  if (!track) return;
+  const box = track.getBoundingClientRect(), days = Number(track.dataset.days);
+  const d = Math.min(days, Math.max(1, Math.floor((e.clientX - box.left) / box.width * days) + 1));
+  ACTIONS.day(`${track.dataset.month}-${String(d).padStart(2, '0')}`);
+  render();
+});
+// Swipe the month left or right.
+let touch = null;
+document.addEventListener('touchstart', e => { touch = e.target.closest('.swipe') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive:true });
+document.addEventListener('touchend', e => {
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch[0], dy = e.changedTouches[0].clientY - touch[1];
+  touch = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { ACTIONS.month(dx < 0 ? '1' : '-1'); render(); }
+});
 document.getElementById('file').onchange = async e => {
   const file = e.target.files[0];
   e.target.value = '';
