@@ -148,7 +148,7 @@ function tentAlerts(t, r) {
 }
 
 function dueOn(date) {
-  return db.routines.filter(r => !r.paused && !db.completedRoutines.some(c => c.routineId === r.id && c.date === date))
+  return db.routines.filter(r => !r.paused && !db.completedRoutines.some(c => c.routineId === r.id && c.date === date && !c.undone))
     .map(r => ({ routine:r, plants:activePlants().filter(p => {
       const stage = stageInfo(p, date)?.stage || p.stage;
       if (r.stages?.length && !r.stages.includes(stage)) return false;

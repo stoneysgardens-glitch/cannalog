@@ -152,14 +152,19 @@ const ACTIONS = {
   calView:id => { ui.calView = id; },
   kpi:id => { ui.kpi = ui.kpi === id ? '' : id; },
   metric:id => { ui.metric = id; },
-  tentTab:id => { ui.tent = id; },
+  tentTab:id => { ui.tent = id; ui.homePlant = null; },
   openDay:date => { ui.view = 'calendar'; ui.day = date; ui.month = date.slice(0, 7); ui.calView = 'month'; ui.calFilter = ''; window.scrollTo(0, 0); },
   quick:kind => {
-    const tent = byId('tents', ui.tent) || db.tents[0];
-    editLog({ plantIds:activePlants().filter(p => p.tentId === tent.id).map(p => p.id), activity:kind === 'Water' ? 'Feeding / Watering' : 'Observation' });
+    const tent = homeTent(), plants = activePlants().filter(p => p.tentId === tent?.id);
+    const sel = plants.find(p => p.id === ui.homePlant) || plants[0];
+    editLog({ plantIds:sel ? [sel.id] : [], activity:kind === 'Water' ? 'Feeding / Watering' : 'Observation' });
     sheet.querySelector(`[name=${{ Water:'ph', Height:'height', Note:'notes' }[kind]}]`)?.focus();
   },
-  done:id => { upsert('completedRoutines', { id:`done_${id}_${today()}`, routineId:id, date:today(), completedAt:new Date().toISOString() }); save(); },
+  weekDay:date => { ui.weekDay = date; },
+  homePlant:id => { const p = byId('plants', id); ui.homePlant = id; if (p?.tentId) ui.tent = p.tentId; },
+  showAlert:v => { const [tent, metric] = v.split('|'); ui.tent = tent; ui.metric = metric; ui.kpi = ''; ui.hour = 23; },
+  undone:id => { upsert('completedRoutines', { id:`done_${id}_${today()}`, routineId:id, date:today(), undone:true }); save(); },
+  done:id => { upsert('completedRoutines', { id:`done_${id}_${today()}`, routineId:id, date:today(), completedAt:new Date().toISOString(), undone:false }); save(); },
   newLog:date => editLog({ date }),
   logPlant:id => editLog({ plantIds:[id] }),
   logTent:id => editLog({ plantIds:activePlants().filter(p => p.tentId === id).map(p => p.id) }),
@@ -179,6 +184,7 @@ document.addEventListener('click', e => {
   ACTIONS[b.dataset.act](b.dataset.id);
   render();
 });
+document.addEventListener('input', e => { if (e.target.id === 'scrub') scrubTo(Number(e.target.value)); });
 document.addEventListener('change', e => { if (e.target.id === 'calfilter') { ui.calFilter = e.target.value; render(); } });
 document.addEventListener('click', e => {
   const track = e.target.closest('.track');

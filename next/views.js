@@ -39,8 +39,8 @@ function attention() {
   return db.tents.flatMap(t => {
     const r = current(t);
     if (!r) return [];
-    const out = tentAlerts(t, r).map(a => `${t.name}: ${a}`);
-    if (r.stale) out.push(`${t.name}: no new controller reading for over 90 minutes`);
+    const out = tentAlerts(t, r).map(a => ({ text:`${t.name}: ${a}`, tent:t.id, metric:a.startsWith('VPD') ? 'vpd' : 'temp' }));
+    if (r.stale) out.push({ text:`${t.name}: no new controller reading for over 90 minutes`, tent:t.id, metric:'temp' });
     return out;
   });
 }
@@ -48,95 +48,187 @@ const harvests = () => activePlants().map(p => ({ p, w:harvestWindow(p) })).filt
   .map(x => ({ ...x, days:daysBetween(today(), x.w.from) })).sort((a, b) => a.days - b.days);
 const countdown = days => days === null ? '—' : days > 0 ? `~${days}` : 'Now';
 
+// What a tent's controller (or log) says on a metric, for checking against targets.
+const TARGET = { temp:['tempMin', 'tempMax'], vpd:['vpdMin', 'vpdMax'] };
+const hasTargets = t => [t.tempMin, t.tempMax, t.vpdMin, t.vpdMax].some(v => num(v) !== null);
+const TENT_COLORS = ['#7cf5c4', '#a78bfa', '#ffc46b'], TENT_DASH = ['', '7 5', '2 4'];
+const homeTent = () => byId('tents', ui.tent) || db.tents[0];
+
 function kpis(alerts, due, next) {
   const tile = (id, value, label, cls) => `<button type="button" class="kpi ${cls}" data-act="kpi" data-id="${id}" aria-pressed="${ui.kpi === id}"><span class="big">${value}</span><span>${label}</span></button>`;
   const growing = activePlants();
+  const stages = STAGES.map(s => [s, growing.filter(p => (stageInfo(p)?.stage || p.stage) === s).length]).filter(x => x[1]);
   const details = {
-    grow:db.tents.map(t => `${growing.filter(p => p.tentId === t.id).length} in ${t.name}`).join(', ') || 'No tents yet.',
-    alert:alerts.join('. ') || 'Nothing is out of range.',
-    due:due.map(d => d.routine.title).join(', ') || 'No routines due.',
-    harv:next ? `${next.p.name} could be ready from ${nice(next.w.from)}. This is an estimate.` : 'No plants in flower with a flower date.'
+    grow:(db.tents.map(t => `${growing.filter(p => p.tentId === t.id).length} in ${t.name}`).join(', ') || 'No tents yet.') +
+      (stages.length ? `: ${stages.map(([s, n]) => `${n} ${s.toLowerCase()}`).join(', ')}.` : ''),
+    alert:alerts.map(a => a.text).join('. ') || 'Nothing is out of range.',
+    due:due.length ? `Still to do: ${due.map(d => d.routine.title).join(', ')}.` : 'Everything due today is done.',
+    harv:next ? `${next.p.name} could be ready from ${nice(next.w.from)}. This is an estimate from its flower time.` : 'No plants in flower with a flower date.'
   };
-  return `<div class="kpis">${tile('grow', growing.length, 'Growing', 'ok')}${tile('alert', alerts.length, alerts.length === 1 ? 'Alert' : 'Alerts', alerts.length ? 'warn' : '')}${tile('due', due.length, 'Due today', '')}${tile('harv', countdown(next ? next.days : null), 'Days to cut', 'violet')}</div>
-    ${ui.kpi ? `<div class="detail">${esc(details[ui.kpi])}</div>` : ''}`;
+  const jump = ui.kpi === 'alert' && alerts.length ? btn('showAlert', 'Show it on the chart', alerts[0].tent + '|' + alerts[0].metric, 'warnbtn') : '';
+  return `<div class="stack tight"><div class="kpis">${tile('grow', growing.length, 'Growing', 'ok')}${tile('alert', alerts.length, alerts.length === 1 ? 'Alert' : 'Alerts', alerts.length ? 'warn' : '')}${tile('due', due.length, 'Due today', '')}${tile('harv', countdown(next ? next.days : null), 'Days to cut', 'violet')}</div>
+    ${ui.kpi ? `<div class="detail stack tight"><div>${esc(details[ui.kpi])}</div>${jump}</div>` : ''}</div>`;
 }
 function weekStrip() {
   const days = Array.from({ length:7 }, (_, i) => addDays(today(), i - 6));
-  return `<div class="week">${days.map(date => {
+  const pick = days.includes(ui.weekDay) ? ui.weekDay : today();
+  const logs = db.logs.filter(l => l.date === pick);
+  const kinds = [...new Set(logs.map(activity))];
+  const growing = STAGES.slice(0, 4).map(s => [s, db.plants.filter(p => phaseOn(p, pick) === s).length]).filter(x => x[1]);
+  const note = `${nice(pick)}: ${logs.length ? `${logs.length} ${logs.length === 1 ? 'log' : 'logs'} (${kinds.join(', ')}).` : pick === today() ? 'Nothing logged yet today.' : 'Nothing logged.'}` +
+    (growing.length ? ` Growing: ${growing.map(([s, n]) => `${n} ${s.toLowerCase()}`).join(', ')}.` : '');
+  return `<div class="stack tight"><div class="week">${days.map(date => {
     const found = STAGES.filter(s => db.plants.some(p => phaseOn(p, date) === s));
     const logged = db.logs.some(l => l.date === date);
     const fill = found.length ? `linear-gradient(90deg,${found.map((s, i) => `${PHASE[s]} ${i / found.length * 100}% ${(i + 1) / found.length * 100}%`).join(',')})` : 'transparent';
-    return `<button type="button" data-act="openDay" data-id="${date}" class="${date === today() ? 'now' : ''}" aria-label="${nice(date)}${logged ? ', has logs' : ''}, open in calendar"><small>${parseDay(date).toLocaleDateString(undefined, { weekday:'narrow' })}</small>${parseDay(date).getDate()}<i style="background:${fill}"></i><small class="ok">${logged ? '●' : '&nbsp;'}</small></button>`;
-  }).join('')}</div>`;
+    return `<button type="button" data-act="weekDay" data-id="${date}" class="${date === today() ? 'now' : ''}" aria-pressed="${date === pick}" aria-label="${nice(date)}${logged ? ', has logs' : ''}"><small>${parseDay(date).toLocaleDateString(undefined, { weekday:'narrow' })}</small>${parseDay(date).getDate()}<i style="background:${fill}"></i><small class="ok">${logged ? '●' : '&nbsp;'}</small></button>`;
+  }).join('')}</div>
+    <div class="row between daynote"><span class="mute">${esc(note)}</span>${btn('openDay', 'Open day', pick, 'small')}</div></div>`;
 }
-function compare() {
-  const [, unit, value] = METRICS[ui.metric];
-  const sets = db.tents.map((t, i) => ({ t, c:['#7cf5c4', '#a78bfa', '#ffc46b'][i % 3], dash:['', '7 5', '2 4'][i % 3], pts:feedFor(t.id).map(p => [p[0], value(p)]).filter(p => p[1] !== null) }));
-  const all = sets.flatMap(s => s.pts);
-  let body = '<div class="mute">The chart starts once your controllers have sent two readings.</div>';
-  if (all.length > 1) {
-    const xs = all.map(p => p[0]), ys = all.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 || 1, h = Math.max(...ys) - y0 || 1;
-    const at = p => `${(4 + 312 * (p[0] - x0) / w).toFixed(1)} ${(92 - 80 * (p[1] - y0) / h).toFixed(1)}`;
-    const time = x => new Date(x * 1000).toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' });
-    body = `<svg class="chart tall" viewBox="0 0 320 100" preserveAspectRatio="none" role="img" aria-label="${METRICS[ui.metric][0]} over the last 24 hours, from ${y0} to ${Math.max(...ys)}${unit}">${sets.map(s => s.pts.length > 1
-      ? `<path d="M${s.pts.map(at).join('L')}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-dasharray="${s.dash}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`
-      : s.pts.length ? `<path d="M${at(s.pts[0])}h.1" stroke="${s.c}" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` : '').join('')}</svg>
-      <div class="row between mute"><span>${time(x0)}</span><span>${y0}–${Math.max(...ys)}${unit}</span><span>${time(Math.max(...xs))}</span></div>`;
-  }
-  return `<section class="card"><h2>All tents, last 24 h</h2><div class="seg">${Object.entries(METRICS).map(([k, m]) => `<button type="button" data-act="metric" data-id="${k}" aria-pressed="${ui.metric === k}">${m[0]}</button>`).join('')}</div>
-    <div class="row">${sets.map(s => `<span style="color:${s.c}">${s.dash ? '┅' : '━'} ${esc(s.t.name)} ${s.pts.length ? s.pts.at(-1)[1] + unit : 'no data'}</span>`).join('')}</div>${body}</section>`;
+// The tent's own readings: controller feed if there is one, else the newest log.
+function tentStatus(t) {
+  const r = current(t), alerts = r ? tentAlerts(t, r) : [];
+  if (!r) return { r, text:'No readings yet', cls:'mute', alerts };
+  if (r.stale) return { r, text:'No new reading for 90+ min', cls:'warn', alerts };
+  if (alerts.length) return { r, text:alerts[0].split(' is ')[0] + ' out of range', cls:'warn', alerts };
+  return { r, text:hasTargets(t) ? 'In range' : 'No targets set', cls:hasTargets(t) ? 'ok' : 'mute', alerts };
 }
-// One block per hour: in target, outside it, or no reading.
-function hourStrip(t) {
+function rightNow() {
+  if (!db.tents.length) return '';
+  const focus = homeTent();
+  return `<section class="card"><div class="row between"><h2>Right now</h2><span class="mute">Tap a tent to focus it</span></div>
+    <div class="ttiles">${db.tents.map(t => {
+      const { r, text, cls } = tentStatus(t), warn = cls === 'warn';
+      const c = warn ? 'var(--amber)' : color(t.color);
+      return `<button type="button" class="ttile ${warn ? 'alert' : ''}" data-act="tentTab" data-id="${esc(t.id)}" aria-pressed="${t.id === focus.id}" style="--tc:${color(t.color)}">
+        <b class="row"><span class="dot" style="background:${color(t.color)}"></span>${esc(t.name)}</b>
+        <span class="row nowrap"><span class="ring small" style="--p:${Math.min(100, (r?.vpd || 0) / 2 * 100)};--c:${c}"><span><b>${r?.vpd ?? '—'}</b><small>VPD</small></span></span>
+        <span class="stack none"><span class="mid">${fmtVal('temp', r?.temp)}°F</span><span class="mute">${r?.rh == null ? '—' : Math.round(r.rh)}% RH</span></span></span>
+        <span class="${cls} strong">${esc(text)}</span><small class="mute">${r ? esc(r.source) : 'Log a reading or connect a controller'}</small></button>`;
+    }).join('')}</div></section>`;
+}
+// Every routine due today, with whether it has been ticked off.
+function todayList() {
+  const date = today();
+  const open = new Set(dueOn(date).map(d => d.routine.id));
+  const ticked = db.completedRoutines.filter(c => c.date === date && !c.undone).map(c => byId('routines', c.routineId)).filter(Boolean);
+  return [...dueOn(date).map(d => ({ r:d.routine, plants:d.plants, done:false })), ...ticked.filter(r => !open.has(r.id)).map(r => ({ r, plants:[], done:true }))];
+}
+function todayCard(items) {
+  const done = items.filter(x => x.done).length;
+  return `<section class="card"><div class="row between"><h2>To do today</h2><span class="mute">${items.length ? `${done} of ${items.length} done` : ''}</span></div>
+    ${items.length ? `<span class="bar thin"><i style="width:${done / items.length * 100}%;background:linear-gradient(90deg,var(--mint),var(--violet))"></i></span>` : ''}
+    ${items.map(x => `<button type="button" class="task" data-act="${x.done ? 'undone' : 'done'}" data-id="${esc(x.r.id)}" aria-pressed="${x.done}"><span class="box">${x.done ? '✓' : ''}</span><span class="stack none${x.done ? ' faded' : ''}"><span>${esc(x.r.title)}</span><span class="mute">${x.done ? 'Done' : esc(x.plants.map(p => p.name).join(', '))}</span></span></button>`).join('') || '<div class="mute">Nothing due today.</div>'}</section>`;
+}
+// The 24 hours, oldest first: each hour's average of the given value, or null.
+function hourly(t, value) {
   const feed = feedFor(t.id), now = Date.now() / 1000;
-  if (!feed.length) return '';
-  const hasTargets = [t.tempMin, t.tempMax, t.vpdMin, t.vpdMax].some(v => num(v) !== null);
-  const hours = Array.from({ length:24 }, (_, i) => {
-    const pts = feed.filter(p => Math.min(23, Math.floor((now - p[0]) / 3600)) === 23 - i);
-    if (!pts.length) return null;
-    const avg = n => Number((pts.reduce((s, p) => s + p[n], 0) / pts.length).toFixed(1));
-    return tentAlerts(t, { temp:avg(1), vpd:leafVpd(avg(1), avg(2)) }).length === 0;
+  return Array.from({ length:24 }, (_, i) => {
+    const vals = feed.filter(p => Math.min(23, Math.floor((now - p[0]) / 3600)) === 23 - i).map(value).filter(v => v !== null);
+    return vals.length ? Number((vals.reduce((s, v) => s + v, 0) / vals.length).toFixed(2)) : null;
   });
-  const known = hours.filter(h => h !== null), temps = feed.map(p => p[1]), hi = Math.max(...temps), lo = Math.min(...temps);
-  const score = hasTargets ? `In range ${Math.round(known.filter(Boolean).length / known.length * 100)}% of ${known.length} h` : 'Set targets to score';
-  return `<div class="row between"><h3>Hour by hour</h3><span class="mute">${score}</span></div>
-    <div class="hours" role="img" aria-label="Last 24 hours, ${score}">${hours.map(h => `<i class="${h === null ? '' : !hasTargets ? 'data' : h ? 'in' : 'out'}"></i>`).join('')}</div>
-    <div class="row between"><div><div class="big">${hi}°</div><div class="mute">High</div></div><div><div class="big">${lo}°</div><div class="mute">Low</div></div><div><div class="big">${(hi - lo).toFixed(1)}°</div><div class="mute">Swing</div></div></div>`;
 }
-function plantTile(p) {
+const fmtVal = (m, v) => v === null || v === undefined ? '—' : m === 'vpd' ? Number(v).toFixed(2) : String(Math.round(v * 10) / 10);
+function climateCard() {
+  if (!db.tents.length) return '';
+  const focus = homeTent(), m = ui.metric, [mname, unit, value] = METRICS[m];
+  const sets = db.tents.map((t, i) => ({ t, c:TENT_COLORS[i % 3], dash:TENT_DASH[i % 3], on:t.id === focus.id,
+    pts:feedFor(t.id).map(p => [p[0], value(p)]).filter(p => p[1] !== null), hours:hourly(t, value) }));
+  const all = sets.flatMap(s => s.pts);
+  const keys = TARGET[m], band = keys && [num(focus[keys[0]]), num(focus[keys[1]])];
+  let body = '<div class="mute">The chart starts once your controllers have sent two readings.</div>', hourBits = '';
+  if (all.length > 1) {
+    const now = Date.now() / 1000, x0 = now - 86400;
+    const ys = [...all.map(p => p[1]), ...(band || []).filter(v => v !== null)];
+    let lo = Math.min(...ys), hi = Math.max(...ys);
+    const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
+    const X = s => (4 + 312 * (s - x0) / 86400).toFixed(1), Y = v => (132 - 122 * (v - lo) / (hi - lo)).toFixed(1);
+    const bandSvg = band && (band[0] !== null || band[1] !== null) ? (() => {
+      const top = Y(band[1] ?? hi), bottom = Y(band[0] ?? lo);
+      return `<rect x="0" width="320" y="${top}" height="${Math.max(0, bottom - top).toFixed(1)}" fill="rgba(124,245,196,.11)"/>`;
+    })() : '';
+    const hour = ui.hour ?? 23, hx = (4 + 312 * hour / 23).toFixed(1);
+    body = `<svg class="chart tall" viewBox="0 0 320 140" preserveAspectRatio="none" role="img" aria-label="${mname} over the last 24 hours for each tent">${bandSvg}${[...sets].sort((a, b) => a.on - b.on).map(s => s.pts.length > 1
+      ? `<path d="M${s.pts.map(p => `${X(p[0])} ${Y(p[1])}`).join('L')}" fill="none" stroke="${s.c}" stroke-width="${s.on ? 3 : 2}" opacity="${s.on ? 1 : 0.4}" stroke-dasharray="${s.dash}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`
+      : s.pts.length ? `<path d="M${X(s.pts[0][0])} ${Y(s.pts[0][1])}h.1" stroke="${s.c}" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` : '').join('')}
+      <line id="scrubline" x1="${hx}" x2="${hx}" y1="0" y2="140" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+      <label for="scrub" class="mute">Slide to read any hour</label>
+      <input id="scrub" type="range" min="0" max="23" step="1" value="${hour}">
+      <div class="row between mute"><span>24 h ago</span><span>Now</span></div>
+      ${band && (band[0] !== null || band[1] !== null) ? `<div class="mute">Shaded: your ${esc(focus.name)} target, ${band[0] ?? '…'} to ${band[1] ?? '…'}${unit}</div>` : `<div class="mute">No ${mname.toLowerCase()} target set for ${esc(focus.name)}.</div>`}`;
+    // Hour by hour for the focused tent.
+    const fs = sets.find(s => s.on), vals = fs.hours.filter(v => v !== null), scored = hasTargets(focus);
+    const ht = hourly(focus, p => p[1]), hh = hourly(focus, p => p[2]);
+    const okHour = i => ht[i] === null ? null : tentAlerts(focus, { temp:ht[i], vpd:leafVpd(ht[i], hh[i]) }).length === 0;
+    const marks = Array.from({ length:24 }, (_, i) => fs.hours[i] === null ? '' : !scored ? 'data' : okHour(i) ? 'in' : 'out');
+    const known = marks.filter(Boolean).length, inr = marks.filter(x => x === 'in').length;
+    const score = scored ? `In range ${inr} of ${known} h` : 'Set targets to score';
+    hourBits = vals.length ? `<div class="row between"><h3 style="color:${fs.c}">${esc(focus.name)}, hour by hour</h3><span class="mute">${score}</span></div>
+      <div class="hours" role="img" aria-label="${esc(focus.name)}, last 24 hours, ${score}">${marks.map((c, i) => `<i class="${c}${i === hour ? ' sel' : ''}"></i>`).join('')}</div>
+      <div class="three"><div><div class="mid">${fmtVal(m, Math.max(...vals))}${unit}</div><div class="mute">High</div></div><div><div class="mid">${fmtVal(m, Math.min(...vals))}${unit}</div><div class="mute">Low</div></div><div><div class="mid">${fmtVal(m, Math.max(...vals) - Math.min(...vals))}${m === 'temp' ? '°' : m === 'hum' ? '%' : ''}</div><div class="mute">Swing</div></div></div>` : '';
+    window.scrubData = { unit, m, sets:sets.map(s => ({ id:s.t.id, hours:s.hours })) };
+  }
+  const hour = ui.hour ?? 23;
+  return `<section class="card"><div class="row between"><h2>Climate, last 24 h</h2><span class="mute">From your controllers</span></div>
+    <div class="seg">${Object.entries(METRICS).map(([k, mm]) => `<button type="button" data-act="metric" data-id="${k}" aria-pressed="${m === k}">${mm[0]}</button>`).join('')}</div>
+    <div class="row legend-now"><b id="scrubwhen">${all.length < 2 || hour === 23 ? 'Now' : `${23 - hour} h ago`}</b>${sets.map(s => `<span style="color:${s.c}">${s.dash ? '┅' : '━'} ${esc(s.t.name)} <span id="scrub_${esc(s.t.id)}">${s.pts.length ? fmtVal(m, s.hours[hour] ?? s.pts.at(-1)[1]) + unit : 'no data'}</span></span>`).join('')}</div>
+    ${body}${hourBits}</section>`;
+}
+// Move the chart's marker without redrawing the page, so the slider keeps working while dragged.
+function scrubTo(hour) {
+  ui.hour = hour;
+  const d = window.scrubData, x = (4 + 312 * hour / 23).toFixed(1), line = document.getElementById('scrubline');
+  if (line) { line.setAttribute('x1', x); line.setAttribute('x2', x); }
+  const when = document.getElementById('scrubwhen');
+  if (when) when.textContent = hour === 23 ? 'Now' : `${23 - hour} h ago`;
+  d?.sets.forEach(s => { const el = document.getElementById('scrub_' + s.id); if (el) el.textContent = s.hours[hour] === null ? '—' : fmtVal(d.m, s.hours[hour]) + d.unit; });
+  document.querySelectorAll('.hours i').forEach((el, i) => el.classList.toggle('sel', i === hour));
+}
+function plantTile(p, sel) {
   const s = stageInfo(p), w = harvestWindow(p);
   const pct = w && s ? Math.min(100, Math.round(s.day / daysBetween(p.flowerStartDate, w.from) * 100)) : null;
   const c = PHASE[s?.stage] || PHASE.Seedling;
-  return `<button type="button" class="ptile" data-act="plant" data-id="${esc(p.id)}" style="border-top-color:${c}"><b>${esc(p.name)}</b><span class="mute">${s ? `${esc(s.stage)} · day ${s.day}` : esc(p.stage)}</span>${pct === null ? '' : `<span class="bar" title="Flower progress, estimated"><i style="width:${pct}%;background:${c}"></i></span>`}</button>`;
+  return `<button type="button" class="ptile" data-act="homePlant" data-id="${esc(p.id)}" aria-pressed="${sel}" style="border-top-color:${c}"><b>${esc(p.name)}</b><span class="mute">${s ? `${esc(s.stage)} · day ${s.day}` : esc(p.stage)}</span>${pct === null ? '' : `<span class="bar" title="Flower progress, estimated"><i style="width:${pct}%;background:${c}"></i></span>`}</button>`;
 }
-function tentPanel() {
-  const t = byId('tents', ui.tent) || db.tents[0];
+function plantNote(p) {
+  const s = stageInfo(p), w = harvestWindow(p), last = logsFor(p.id)[0];
+  return [s && `${s.stage} day ${s.day}.`, last ? `Last log ${nice(last.date)}: ${activity(last)}${last.notes ? ', ' + last.notes : ''}.` : 'No logs yet.',
+    w && `Could be ready ${nice(w.from)} to ${nice(w.to)} (estimate).`].filter(Boolean).join(' ');
+}
+function focusCard() {
+  const t = homeTent();
   if (!t) return '';
-  const r = current(t), plants = activePlants().filter(p => p.tentId === t.id);
-  const alerts = r ? tentAlerts(t, r) : [], hasTargets = [t.tempMin, t.tempMax, t.vpdMin, t.vpdMax].some(v => num(v) !== null);
-  return `<section class="card">
-    <div class="seg">${db.tents.map(x => `<button type="button" data-act="tentTab" data-id="${esc(x.id)}" aria-pressed="${x.id === t.id}"><span class="dot" style="background:${color(x.color)}"></span> ${esc(x.name)}</button>`).join('')}</div>
-    ${r ? `<div class="ringwrap"><div class="ring" style="--p:${Math.min(100, (r.vpd || 0) / 2 * 100)};--c:${alerts.length ? 'var(--amber)' : 'var(--mint)'}"><div><span class="big">${r.vpd ?? '—'}</span><span class="mute">VPD kPa</span></div></div>
-      <div><div class="big">${r.temp ?? '—'}°F</div><div class="mute">Temperature</div></div><div><div class="big">${r.rh ?? '—'}%</div><div class="mute">Humidity</div></div></div>
-      ${alerts.map(a => `<div class="warn">! ${esc(a)}</div>`).join('') || (hasTargets ? '<div class="ok">✓ Within your targets</div>' : '<div class="mute">No targets set for this tent.</div>')}
-      <div class="${r.stale ? 'warn' : 'mute'}">${r.source}</div>` : '<div class="mute">No temperature or humidity yet.</div>'}
-    ${hourStrip(t)}
-    <div class="ptiles">${plants.map(plantTile).join('') || '<div class="mute">No plants in this tent.</div>'}</div>
-    <div class="row quick">${plants.length ? ['Water', 'Height', 'Note'].map(k => btn('quick', k, k)).join('') : ''}${btn('editTent', 'Edit tent', t.id)}</div>
-  </section>`;
+  const plants = activePlants().filter(p => p.tentId === t.id);
+  const sel = plants.find(p => p.id === ui.homePlant) || plants[0];
+  return `<section class="card"><div class="row between"><h2>${esc(t.name)} plants</h2><span class="mute">${plants.length} ${plants.length === 1 ? 'plant' : 'plants'}</span></div>
+    <div class="ptiles">${plants.map(p => plantTile(p, p === sel)).join('') || '<div class="mute">No plants in this tent.</div>'}</div>
+    ${sel ? `<div class="detail stack tight"><div class="row between"><b>${esc(sel.name)}</b>${btn('plant', 'Open plant', sel.id, 'small')}</div><div class="mute">${esc(plantNote(sel))}</div></div>
+    <div class="three">${['Water', 'Height', 'Note'].map(k => btn('quick', k, k)).join('')}</div>` : ''}
+    <div class="row">${btn('logTent', 'Log whole tent', t.id, 'small')}${btn('editTent', 'Edit tent', t.id, 'small')}</div></section>`;
 }
 function waterCard() {
   const fills = db.reservoirs.map(r => ({ r, f:fillStats(r.id) }));
   if (!fills.length) return '';
   return `<section class="card"><h2>Water since last fill</h2>${fills.map(({ r, f }) => {
     const pct = f?.every > 0 ? Math.min(100, Math.round(f.since / f.every * 100)) : 0, late = f?.every > 0 && f.since >= f.every;
-    return `<div><div class="row between"><span>${esc(r.name)}</span><span class="${late ? 'warn' : 'mute'}">${f ? `${f.since} days${f.every > 0 ? ` of ~${f.every}` : ''}` : 'No fills logged'}</span></div>
-      <span class="bar"><i style="width:${pct}%;background:${late ? 'var(--amber)' : '#2dd4bf'}"></i></span></div>`;
-  }).join('')}${btn('tab', 'Open reservoirs', 'water')}</section>`;
+    const tents = db.tents.filter(t => t.reservoirId === r.id).map(t => t.name).join(', ');
+    return `<div class="row nowrap"><div class="grow"><div class="row between"><span>${esc(r.name)}</span><span class="${late ? 'warn' : 'mute'}">${f ? `${f.since} days${f.every > 0 ? ` of ~${f.every}` : ''}` : 'No fills logged'}</span></div>
+      <span class="bar"><i style="width:${pct}%;background:${late ? 'var(--amber)' : '#2dd4bf'}"></i></span>${tents ? `<small class="mute">${esc(tents)}</small>` : ''}</div>${btn('fill', 'Log fill', r.id, 'small')}</div>`;
+  }).join('')}</section>`;
 }
 function harvestCard(list) {
   if (!list.length) return '';
-  return `<section class="card"><h2>Harvest countdown</h2><div class="list">${list.slice(0, 4).map(x => `<div class="item"><div>${esc(x.p.name)}<div class="mute">Estimated ${nice(x.w.from)} – ${nice(x.w.to)}</div></div><span class="big violet">${countdown(x.days)}${x.days > 0 ? '<span class="mute"> days</span>' : ''}</span></div>`).join('')}</div></section>`;
+  return `<section class="card"><div class="row between"><h2>Harvest countdown</h2><span class="mute">Estimates</span></div>${list.slice(0, 4).map(x => {
+    const s = stageInfo(x.p), pct = s ? Math.min(100, Math.round(s.day / daysBetween(x.p.flowerStartDate, x.w.from) * 100)) : 0;
+    return `<button type="button" class="hrow" data-act="homePlant" data-id="${esc(x.p.id)}"><span class="row between"><span>${esc(x.p.name)}</span><span class="mid violet">${countdown(x.days)}${x.days > 0 ? '<span class="mute"> days</span>' : ''}</span></span>
+      <span class="bar thin"><i style="width:${pct}%;background:#c084fc"></i></span><small class="mute">Window ${nice(x.w.from)} – ${nice(x.w.to)}</small></button>`;
+  }).join('')}</section>`;
+}
+function liveBadge() {
+  if (!db.tents.length) return '';
+  const live = db.tents.filter(t => { const last = feedFor(t.id).at(-1); return last && Date.now() / 1000 - last[0] < 5400; }).length;
+  const text = !live ? 'No live controller data' : live === db.tents.length ? (live === 1 ? 'Controller live' : `${live === 2 ? 'Both' : 'All'} controllers live`) : `${live} of ${db.tents.length} controllers live`;
+  return `<span class="live ${live ? 'on' : ''}"><i></i>${text}</span>`;
 }
 
 function dueList(date) {
@@ -253,15 +345,15 @@ function dayPanel(plants) {
 const VIEWS = {
   home() {
     if (!db.plants.length && !db.tents.length) return `${head('Welcome')}<div class="card"><h2>Bring in your records</h2><div>Choose the JSON backup you exported from CultiBook.</div>${btn('import', 'Import backup', '', 'primary')}<div class="mute">Or add a tent under More to start fresh.</div></div>`;
-    const alerts = attention(), due = dueOn(today()), upcoming = harvests();
-    return `${head('Overview', `<span class="mute">${new Date().toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' })}</span>`)}
-      ${kpis(alerts, due, upcoming[0])}${weekStrip()}
-      <div class="columns">
-        <div class="stack">${alerts.length ? `<section class="card alert"><h2 class="warn">Needs attention</h2>${alerts.map(a => `<div>${esc(a)}</div>`).join('')}</section>` : ''}
-          <section class="card"><h2>To do today</h2><div class="list">${dueList(today())}</div></section>
-          ${tentPanel()}</div>
-        <div class="stack">${compare()}${waterCard()}${harvestCard(upcoming)}
-          <section class="card"><h2>Recent logs</h2><div class="list">${[...db.logs].sort(newestFirst).slice(0, 4).map(l => logItem(l, true)).join('') || '<div class="mute">No logs yet.</div>'}</div></section></div>
+    const alerts = attention(), items = todayList(), upcoming = harvests();
+    const due = items.filter(x => !x.done).map(x => ({ routine:x.r }));
+    return `<div class="row between home-head"><div><div class="mute">${new Date().toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' })}</div><h1>Overview</h1></div>${liveBadge()}</div>
+      <div class="home-top">${kpis(alerts, due, upcoming[0])}${weekStrip()}</div>
+      <div class="home-grid">
+        <div class="stack">${rightNow()}${todayCard(items)}</div>
+        <div class="stack">${climateCard()}${focusCard()}</div>
+        <div class="stack">${waterCard()}${harvestCard(upcoming)}
+          <section class="card"><h2>Latest logs</h2><div class="list">${[...db.logs].sort(newestFirst).slice(0, 4).map(l => logItem(l, true)).join('') || '<div class="mute">No logs yet.</div>'}</div></section></div>
       </div>`;
   },
   calendar() {
